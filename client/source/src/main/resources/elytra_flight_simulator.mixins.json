@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.betterelytra.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FlightPlanComputerMixin",
+    "FAConfigDisplayMixin",
+    "HiddenHudMixin",
+    "FAHudScopeMixin",
+    "FAHudColorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

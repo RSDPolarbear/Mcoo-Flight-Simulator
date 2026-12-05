@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "elytra_flight_simulator",
+  "version": "${version}",
+  "name": "鞘翅模拟飞行",
+  "description": "Elytra flight simulation: Airbus-style altitude callouts, a unified settings screen, and a single-jar bundle of FlightAssistant and Do a Barrel Roll.",
+  "authors": [
+    "鞘翅模拟飞行"
+  ],
+  "license": "MIT",
+  "icon": "assets/elytra_flight_simulator/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "preLaunch": [
+      "dev.betterelytra.BetterElytraPreLaunch"
+    ],
+    "client": [
+      "dev.betterelytra.BetterElytraFlightClient"
+    ],
+    "modmenu": [
+      "dev.betterelytra.compat.BetterElytraModMenu"
+    ]
+  },
+  "mixins": [
+    "elytra_flight_simulator.mixins.json"
+  ],
+  "jars": [
+    {
+      "file": "META-INF/jars/flightassistant-3.2.0+mc26.2.jar"
+    },
+    {
+      "file": "META-INF/jars/do_a_barrel_roll-3.8.4+26.2.jar"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

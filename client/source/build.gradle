@@ -1,0 +1,71 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.4'
+    id 'maven-publish'
+}
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/releases/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Compile against individual Fabric API modules; the full bundle above supplies them at runtime.
+    compileOnly "net.fabricmc.fabric-api:fabric-lifecycle-events-v1:${project.fabric_lifecycle_version}"
+    compileOnly "net.fabricmc.fabric-api:fabric-key-mapping-api-v1:${project.fabric_keymapping_version}"
+    compileOnly "net.fabricmc.fabric-api:fabric-networking-api-v1:${project.fabric_networking_version}"
+
+    // Prototype only: HiOre is an optional, separately installed LGPL-3.0 mod.
+    // The jar is deliberately compileOnly and is not embedded in this mod.
+    compileOnly files('libs/hiore-26.46.56+26.2.jar')
+    compileOnly "net.fabricmc.fabric-api:fabric-command-api-v2:3.1.0+00cb03469e"
+
+    // Optional ModMenu entry point. Never bundled.
+    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}

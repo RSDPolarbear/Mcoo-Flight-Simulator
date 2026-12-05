@@ -1,0 +1,667 @@
+@page {
+  size: A4;
+  margin: 16mm 15mm 17mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 10.4pt;
+}
+
+body {
+  margin: 0;
+  color: #1b2733;
+  font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  line-height: 1.62;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+p {
+  margin: 0.42em 0 0.6em;
+}
+
+strong {
+  color: #102a43;
+}
+
+code {
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+  background: #eef2f6;
+  color: #22506d;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 0.9em;
+}
+
+/* ---------- cover ---------- */
+
+.cover {
+  min-height: 245mm;
+  padding: 24mm 21mm 18mm;
+  background: #0d2235;
+  color: #f2f6f8;
+  border-radius: 3mm;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+
+.cover::before {
+  content: "";
+  position: absolute;
+  right: -35mm;
+  top: -35mm;
+  width: 125mm;
+  height: 125mm;
+  border: 1px solid rgba(226, 168, 83, 0.45);
+  border-radius: 50%;
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  right: 13mm;
+  top: 25mm;
+  width: 54mm;
+  height: 54mm;
+  border: 1px solid rgba(226, 168, 83, 0.28);
+  border-radius: 50%;
+}
+
+.cover-kicker {
+  color: #e2a853;
+  font-size: 8.5pt;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+
+.cover h1 {
+  margin: 26mm 0 0;
+  color: #ffffff;
+  font-size: 39pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  border: 0;
+  padding: 0;
+}
+
+.cover-title {
+  margin-top: 3mm;
+  color: #dce8ef;
+  font-size: 22pt;
+  font-weight: 300;
+  letter-spacing: 0.24em;
+}
+
+.cover-line {
+  width: 28mm;
+  height: 1.2mm;
+  margin: 12mm 0 9mm;
+  background: #e2a853;
+}
+
+.cover-lead {
+  max-width: 104mm;
+  color: #c8d8e3;
+  font-size: 11.5pt;
+  line-height: 1.75;
+}
+
+.cover-meta {
+  position: absolute;
+  left: 21mm;
+  right: 21mm;
+  bottom: 20mm;
+  display: flex;
+  gap: 12mm;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 6mm;
+}
+
+.cover-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4mm;
+}
+
+.cover-meta span {
+  color: #8fa8b8;
+  font-size: 7.5pt;
+  letter-spacing: 0.1em;
+}
+
+.cover-meta strong {
+  color: #f2f6f8;
+  font-size: 9pt;
+  font-weight: 500;
+}
+
+.page-break {
+  page-break-after: always;
+}
+
+/* ---------- headings ---------- */
+
+h1 {
+  margin: 0 0 7mm;
+  padding: 0 0 3.2mm;
+  color: #102a43;
+  font-size: 22pt;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  border-bottom: 1.1mm solid #e2a853;
+  page-break-after: avoid;
+}
+
+h2 {
+  margin: 7.2mm 0 3.2mm;
+  color: #173f5f;
+  font-size: 13.6pt;
+  line-height: 1.35;
+  padding-left: 3mm;
+  border-left: 1.1mm solid #2e6f95;
+  page-break-after: avoid;
+}
+
+h3 {
+  margin: 5mm 0 2mm;
+  color: #173f5f;
+  font-size: 11.4pt;
+  page-break-after: avoid;
+}
+
+/* ---------- cards ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+  margin: 5mm 0 7mm;
+}
+
+.card {
+  padding: 6mm 6mm 5mm;
+  border: 1px solid #d8e1e8;
+  border-top: 1.2mm solid #2e6f95;
+  border-radius: 1.6mm;
+  background: #f8fafb;
+  page-break-inside: avoid;
+}
+
+.card:nth-child(2) {
+  border-top-color: #d09a45;
+}
+
+.card-tag {
+  display: inline-block;
+  margin-bottom: 2.5mm;
+  padding: 0.7mm 2.2mm;
+  background: #e7f0f5;
+  color: #215b7a;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.card-tag.amber {
+  background: #f6eddd;
+  color: #8a5b1f;
+}
+
+.card h3 {
+  margin: 0 0 2mm;
+  font-size: 13pt;
+}
+
+.card p {
+  margin: 0 0 2mm;
+  font-size: 9.4pt;
+}
+
+.muted {
+  color: #657887;
+  font-size: 8.8pt !important;
+}
+
+.section-label {
+  display: inline-block;
+  margin: 4mm 0 1.2mm;
+  color: #8a5b1f;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- lists ---------- */
+
+ul, ol {
+  margin: 0.5em 0 1em;
+  padding-left: 5.2mm;
+}
+
+li {
+  margin: 0.28em 0;
+}
+
+li::marker {
+  color: #2e6f95;
+}
+
+/* ---------- tables ---------- */
+
+.table-wrap {
+  margin: 3mm 0 5mm;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2.5mm 0 5mm;
+  font-size: 9pt;
+  page-break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+}
+
+th {
+  padding: 2.3mm 2.6mm;
+  background: #173f5f;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid #173f5f;
+}
+
+td {
+  padding: 2.1mm 2.6mm;
+  border: 1px solid #d9e2e9;
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) td {
+  background: #f5f8fa;
+}
+
+td:first-child {
+  text-align: center;
+  color: #2e6f95;
+  font-weight: 700;
+}
+
+/* ---------- callouts ---------- */
+
+.callout {
+  margin: 4mm 0 5mm;
+  padding: 3.6mm 4.4mm;
+  border-left: 1.3mm solid #2e6f95;
+  background: #f2f7fa;
+  page-break-inside: avoid;
+}
+
+.callout p {
+  margin: 1mm 0 0;
+  font-size: 9.2pt;
+}
+
+.callout strong {
+  color: #173f5f;
+}
+
+.callout.warn {
+  border-left-color: #c58a2d;
+  background: #fbf6ec;
+}
+
+.callout.danger {
+  border-left-color: #b44135;
+  background: #fcf1ef;
+}
+
+.callout.tip {
+  border-left-color: #3d7c5d;
+  background: #f0f7f3;
+}
+
+.callout.info {
+  border-left-color: #2e6f95;
+}
+
+/* ---------- key values ---------- */
+
+.kv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 3.5mm 0 5mm;
+  border: 1px solid #d9e2e9;
+  background: #d9e2e9;
+}
+
+.kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+  padding: 2.5mm 3.2mm;
+  background: #ffffff;
+}
+
+.kv span {
+  color: #657887;
+  font-size: 8.8pt;
+}
+
+.kv strong {
+  color: #173f5f;
+  font-size: 9pt;
+  text-align: right;
+}
+
+/* ---------- tips ---------- */
+
+.tips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5mm;
+  margin: 4mm 0 6mm;
+}
+
+.tip-item {
+  display: flex;
+  gap: 3.2mm;
+  padding: 3.6mm 4mm;
+  border: 1px solid #dde6ec;
+  background: #fbfcfd;
+  page-break-inside: avoid;
+}
+
+.tip-item b {
+  color: #d09a45;
+  font-size: 12pt;
+  line-height: 1.2;
+}
+
+.tip-item p {
+  margin: 0;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+
+.tip-item strong {
+  font-size: 9.2pt;
+}
+
+/* ---------- faq ---------- */
+
+.faq {
+  margin: 3mm 0 5mm;
+}
+
+.faq-q {
+  margin-top: 4mm;
+  color: #173f5f;
+  font-weight: 700;
+  font-size: 10pt;
+  page-break-after: avoid;
+}
+
+.faq-a {
+  margin: 1.4mm 0 0;
+  padding-left: 4mm;
+  border-left: 1px solid #d9e2e9;
+  color: #33475a;
+  font-size: 9.2pt;
+}
+
+/* ---------- quick card ---------- */
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm;
+  margin: 4mm 0 6mm;
+}
+
+.quick-card {
+  padding: 4mm 5mm;
+  border: 1px solid #d9e2e9;
+  background: #fbfcfd;
+  page-break-inside: avoid;
+}
+
+.quick-card h3 {
+  margin: 0 0 2mm;
+  padding-bottom: 1.6mm;
+  border-bottom: 1px solid #e2a853;
+}
+
+.quick-card ul {
+  margin: 0;
+  padding-left: 4.5mm;
+}
+
+.quick-card li {
+  margin: 1.1mm 0;
+  font-size: 8.8pt;
+}
+
+.key-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0 5mm;
+  margin: 2mm 0 4mm;
+}
+
+.key-list div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2mm;
+  padding: 1.4mm 0;
+  border-bottom: 1px solid #e4ebf0;
+  font-size: 8.8pt;
+}
+
+.key-list span {
+  color: #52697a;
+}
+
+.key-list kbd {
+  color: #173f5f;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 8.5pt;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- end ---------- */
+
+.end-note {
+  margin-top: 12mm;
+  padding: 8mm 9mm;
+  background: #0d2235;
+  color: #e9f1f6;
+  page-break-inside: avoid;
+}
+
+.end-note p {
+  margin: 1mm 0;
+  font-size: 10pt;
+}
+
+.end-note strong {
+  color: #e2a853;
+  font-size: 14pt;
+}
+
+/* ---------- flight checklists ---------- */
+
+.section-break {
+  page-break-before: always;
+  break-before: page;
+  height: 0;
+}
+
+.checklist-index {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+  margin: 5mm 0 5mm;
+}
+
+.checklist-index-col {
+  padding: 4mm 5mm;
+  border: 1px solid #d9e2e9;
+  border-top: 1.1mm solid #2e6f95;
+  background: #f8fafb;
+}
+
+.checklist-index-col:nth-child(2) {
+  border-top-color: #c58a2d;
+}
+
+.checklist-index-title {
+  margin-bottom: 2mm;
+  color: #173f5f;
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.checklist-index ol {
+  margin: 0;
+  padding-left: 5mm;
+}
+
+.checklist-index li {
+  margin: 1.3mm 0;
+  font-size: 9pt;
+}
+
+.checklist-abbr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2mm 6mm;
+  margin: 4mm 0 2mm;
+  padding: 3mm 4mm;
+  border-left: 1.1mm solid #e2a853;
+  background: #fbf6ec;
+  font-size: 8.7pt;
+  color: #52697a;
+}
+
+.checklist-abbr b {
+  margin-right: 1.6mm;
+  color: #173f5f;
+}
+
+.checklist-page {
+  page-break-before: always;
+  break-before: page;
+  page-break-inside: avoid;
+}
+
+.checklist-page h2 {
+  margin: 1mm 0 0;
+  padding: 0;
+  border-left: 0;
+  color: #102a43;
+  font-size: 22pt;
+  line-height: 1.2;
+}
+
+.checklist-kicker {
+  color: #b47b26;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.checklist-en {
+  margin: 1mm 0 3mm;
+  padding-bottom: 2.2mm;
+  border-bottom: 1px solid #e2a853;
+  color: #657887;
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 8pt;
+  letter-spacing: 0.08em;
+}
+
+.checklist-page table {
+  margin: 3mm 0 2.5mm;
+  font-size: 9.1pt;
+}
+
+.checklist-page th {
+  padding: 2mm 2.4mm;
+  font-size: 8.6pt;
+}
+
+.checklist-page td {
+  padding: 1.85mm 2.4mm;
+}
+
+.checklist-page td:first-child {
+  width: 8mm;
+  color: #2e6f95;
+  font-size: 13pt;
+  line-height: 1;
+}
+
+.checklist-page td:nth-child(2) {
+  width: 31%;
+  color: #173f5f;
+  font-weight: 600;
+}
+
+.checklist-page td:nth-child(3) {
+  width: auto;
+}
+
+.checklist-page td:nth-child(4) {
+  width: 12mm;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.checklist-note {
+  margin: 2.5mm 0 0;
+  padding: 2.6mm 3.4mm;
+  border-left: 1mm solid #3d7c5d;
+  background: #f0f7f3;
+  color: #33475a;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+
+.checklist-page .callout {
+  margin: 3.5mm 0 0;
+}
+
+/* ---------- print ---------- */
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card, .callout, .tip-item, .end-note {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,270 @@
+# 鞘翅模拟飞行 / Elytra Flight Simulator
+
+> 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
+
+一个面向 Minecraft **26.2 / Fabric** 的鞘翅飞行整合模组：把 Airbus 高度呼号、
+FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视角收进同一个 jar、
+同一套设置界面。
+
+## 功能
+
+### 飞行辅助页
+- **Airbus 高度呼号**：100 / 50 / 40 / 30 / 20 / 10 / 5（格 = 米，等效英尺刻度）。
+- **HUD 保持**：落地后仍穿着鞘翅时保持完整飞行 HUD，不再切换为极简/禁用配置
+- **FA 开关记忆**：FA 总开关 / HUD / 安全功能的改动会自动写回 FA 配置，重启后保留；FA 自带快捷键切换也会保存
+- **HUD 透明度**：原 FlightAssistant HUD 的绿色、白色和咨询色文字/线条降到 50% 透明度；黄色/红色告警保持实心，便于识别
+- **HUD 落地机场距离**：屏幕顶部居中、无底色的绿色文字，显示当前计划落地机场的名称和水平距离；按 F1 时原版 HUD 正常隐藏，但模组绿色 HUD（含机场距离）保留
+- **盲降提示**：F1 隐藏原版 HUD 时，「盲降可接通」以及已接通/断开/接通失败等瞬态提示仍显示在顶部
+- **飞行检查单**：[docs/FLIGHT_CHECKLISTS.md](docs/FLIGHT_CHECKLISTS.md)（起飞前、巡航、盲降、复飞、异常）
+- **告警提示音子菜单**：在「飞行辅助」页下方，集中放置高度呼号、音量和 Airbus 告警音效开关。
+  - 只在滑翔中、且下降穿越阈值时播报；每个高度每次下降只播一次。
+  - 爬升到阈值上方 5 格后自动重新武装（复飞后 100 会再次响起）。
+  - 起飞后 3 秒静音，避免刚起滑就喊「100」。
+  - 每个呼号可单独开关，音量可调。
+- **Airbus 告警音效**：把 FlightAssistant 的失速（full stall）与 PULL UP 告警音
+  替换成 Airbus 的采样，检测逻辑、HUD 显示、保护功能仍然由 FlightAssistant 负责，
+  因此不会出现两套告警同时响。
+- **FlightAssistant 开关与快捷键**：总开关 / HUD / 安全功能、告警音量，
+  一键打开 FA 配置界面；FA 的所有键位都可以在本页直接重绑。
+
+### EFB 电子飞行包
+- 默认按键：`O`（可在快捷键页重绑）
+- 平板界面，五个页签：总览 / 计划 / 机场 / 检查单 / 状态
+- 只读信息，不直接控制飞机；可从计划/机场页打开航图
+- 显示当前计划、航程、航点高度、落地机场跑道端、DH、盲降参数、烟花/鞘翅状态
+- 检查单可勾选，但只保存在本次 EFB 会话
+
+### 滚筒飞行页（单独一页）
+- 保留「视角随滚转倾斜」+ 倾斜转弯 + 灵敏度：
+  - 滚筒视角总开关
+  - 倾斜转弯开关（默认开启）
+  - 俯仰 / 偏航 / 滚转灵敏度
+- 手柄俯仰 / 偏航 / 横滚灵敏度（需安装 Controlify 并连接手柄）
+  - 阻尼（俯仰 / 偏航 / 横滚，0–5，0 为无阻尼）
+  - 反转俯仰
+- DaBR 的**推进、地平线指示器、动量鼠标、动量指示器、自动回正、彩蛋、服务器选项**
+  都已从界面移除，并在每次启动时强制关闭；推进被禁用后，加速只剩原版烟花。
+- 不再提供 DaBR 原生设置入口；本页就是唯一入口。
+
+## 安装
+
+1. 把 `elytra-flight-simulator-0.1.0+mc26.2.jar` 放进 `mods/`。
+2. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
+   留着会两套一起响）。
+3. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
+   重复安装会导致 mod id 冲突。
+4. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
+   YACL / architectury / fabric-language-kotlin / cicada（FlightAssistant 与 DaBR 的前置）。
+5. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
+6. 服务端统一导航数据（可选）：服务端安装
+   `elytra-flight-simulator-server-0.1.0+mc26.2.jar`，详见 `鞘翅模拟飞行-server/README.md`。
+
+## 使用
+
+- 打开设置：ModMenu 里点击本模组，或按默认键 `I`（可在面板里重绑）。
+- **两套界面**，左上角随时切换：
+  - **简洁**：原来的标签页样式（飞行辅助 / 滚筒飞行）
+  - **硬核**：飞机电门面板，所有模块平铺在同一块面板上，没有标签页/子层级
+- 硬核面板的操作：
+  - 开关：点击拨动
+  - 旋钮（音量 / 灵敏度 / 阻尼）：按住上下拖动
+  - 手动推力按键：每按一次增加/减少 **5%**（0%–100%）
+- FA 起飞阶段判定范围：起飞机场水平 **50 格**以内（物理起飞本身不限位置）
+  - 面板放不下时：滚轮上下滚，或在空白处按住上下拖动
+  - 快捷键绑定位在面板最下方，向下拖动即可看到；点击后按新键，Esc 取消
+- 打开菜单的自定义键可再次按下关闭菜单，Esc 仍然可用
+- 快捷键为单键绑定：点击后按一个新键即可，Esc 取消
+- 盲降开关默认绑定小键盘 `1`（KP1），可在快捷键区改键
+- 硬核面板分区（全部平铺、无子页面）：
+  - `CALL OUTS` / `FLIGHT DIRECTOR` / `ROLL`：呼号、FA 总开关、滚筒与灵敏度
+  - `AUTOFLIGHT`：飞行指引 / 自动油门 / 自动驾驶电门；推力、垂直、水平三个三挡电门；
+    速度、爬升%、下降%、俯仰、高度、航向、X/Z 全部是填写式输入框
+  - `盲降`：自动驾驶右边的盲降开关，自动接通 AP/AT，按固定进近点位飞到决断高度后断开；进入捕获窗口会文字+提示音提醒
+  - 硬核面板全部使用空客式自锁按钮：按下锁定并亮灯，再按熄灭；文字直接印在按钮面上
+- `FLIGHT PLAN`：创建计划 / 编辑当前 / 保存 / 载入 / 清除（新计划体系，见下）
+  - `DISPLAYS`：每个 HUD 显示一个电门
+  - `COMPUTERS`：每个计算器一个电门
+- 硬核面板里只保留「FA 设置」入口；原来的「助手面板」入口已移除。
+- 切换后的界面模式会写进配置，下次打开保持。
+
+## 飞行计划与导航数据
+
+旧的 FA 起飞/航路/到达/保存/载入体系已移除，改为自己的航图式计划：
+
+- `创建计划`：打开网格航图，依次点击 **起飞机场 → 可选若干导航点 → 落地机场**
+- `高度剖面`：航图底部按钮打开航线高度剖面，查看航点高度和机场标高
+- 不选导航点直接落地时，最后进近目标默认在机场上方 60 格，不会贴着地面飞
+- `编辑当前`：用当前计划重新打开航图
+- `保存`：把当前计划保存到 `config/elytra_flight_simulator/plans/*.json`；
+  同名但航线不同的计划会自动加 `(2)`、`(3)`，不会再互相覆盖
+- `载入`：选择已保存的计划，可「载入选中」或两次确认后「删除选中」
+- `清除`：清空当前计划，并清空 FA 内部计划
+
+导航数据文件：
+
+```text
+config/elytra_flight_simulator/navdata.json
+```
+
+格式示例见 `docs/navdata.example.json`。服务端装伴随模组时，客户端优先使用服务端
+下发的数据；没有服务端数据时回退到这份本地文件。
+
+### 地形图（可选）
+
+航图可以叠加从世界存档离线生成的高程着色图 + 10 格等高线：
+
+```text
+config/elytra_flight_simulator/terrain/
+├─ index.json
+├─ jxs.png
+└─ csd.png
+```
+
+生成工具在：
+
+```text
+E:\Harness\地形地图生成器\dist\地形地图生成器\地形地图生成器.exe
+```
+
+在服务器存档上运行一次：
+
+```text
+地形地图生成器.exe ^
+  --save "C:\服务器\world" ^
+  --navdata "C:\服务器\config\elytra_flight_simulator\navdata.json" ^
+  --out "C:\服务器\config\elytra_flight_simulator\terrain" ^
+  --radius 512 ^
+  --step 2
+```
+
+服务器装新版 companion 后，会自动把 `terrain/index.json` 和所有 PNG 下发给玩家；
+客户端缓存到：
+
+```text
+config/elytra_flight_simulator/terrain/server/
+```
+
+客户端优先使用服务端地形；服务端没有地形时，回退到本地 `terrain/` 文件夹。
+仍可把整个 `terrain` 文件夹打包给玩家作为离线备份。打开航图后右上角显示
+「地形已加载」即成功。
+
+- 服务端每次 JOIN / `/reload` 时下发；断线后清除 server 缓存，避免污染单机
+- 地形包越大，进服首次同步越久；当前单文件上限 8 MB，整包上限 48 MB
+- 每个机场默认生成半径 512 格，`--step` 控制精度/耗时
+- 透明区域表示存档里没有可用区块
+- 详见 `E:\Harness\地形地图生成器\README.md`
+
+计划保存后仍会转换成 FA 的 `FlightPlan`，继续驱动 FA 自动驾驶/HUD，但不再暴露
+FA 原来的 FMS 页面。
+
+机场可以带一条跑道/盲降数据。推荐直接给两端入口，机场坐标用中点：
+
+```json
+{
+  "id": "ZSSS", "name": "虹桥", "x": 0, "z": -100, "elevation": 64,
+  "runway": {
+    "decisionHeight": 8,
+    "ends": [
+      { "name": "南端", "x": 0, "z": 0, "elevation": 64, "heading": 0 },
+      { "name": "北端", "x": 0, "z": -200, "elevation": 64, "heading": 180 }
+    ]
+  }
+}
+```
+
+- `ends` 每个点都是入口阈值
+- `heading` 是飞向该入口的进近航向（罗盘：0=北、90=东、180=南、270=西），
+  非轴向值会吸附到最近的 0/90/180/270；省略时由两端坐标推导
+- 机场 `x/z` 是两端中点，用于地图标记和计划落点
+- 盲降接通时自动选择离你最近、最对齐的一端
+- 航图上会把每端的外/内进近点显示成只读十字参考点（如「南端 外」「北端 内」），
+  不能点选、不会进入计划；选中落地机场后还会画出该机场的进近参考线
+- 每端固定生成入口前 400 格外指点（离地约 26 格）、100 格内指点（离地 10 格），入口穿越高度 5 格
+- 没有 `runway` 时用“最后一个导航点 → 落地机场”的航向，决断高度 10
+
+旧的单端写法仍然兼容：
+
+```json
+"runway": { "heading": 180, "decisionHeight": 8 }
+```
+
+这时机场坐标就是该端入口。
+
+## 配置
+
+文件：`config/elytra_flight_simulator.json`
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `enabled` | `true` | 高度呼号总开关 |
+| `volume` | `1.0` | 呼号音量 0–1 |
+| `descendingOnly` | `true` | 只在下降时播报 |
+| `startupSilenceMs` | `3000` | 开始滑翔后的静音时长 |
+| `airbusAlertSounds` | `true` | 用 Airbus 音效替换 FA 的失速 / PULL UP |
+| `bankingEnabled` | `true` | 倾斜转弯开关（同步写入 DaBR 配置） |
+| `uiMode` | `simple` | 界面模式：`simple` / `hardcore` |
+| `callouts` | 全 `true` | 每个高度（"100"…"5"）的单独开关 |
+
+FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模组通过反射调用它们的
+配置 API，不会破坏原配置结构）。
+
+## 默认值
+
+首次启动（`config/` 下没有对应文件时）会自动写入一套默认配置：
+
+- `elytra_flight_simulator.json`（本模组）
+- `elytra_flight_simulator/navdata.json`（机场/导航点，默认空）
+- `flightassistant/global.json5`、`displays.json5`、`safety.json5`
+- `do_a_barrel_roll-client.json`
+
+已经存在的配置不会被覆盖。快捷键也只在按键**仍是原版默认值**时才套用，
+所以已有自定义键位的玩家不会被重置。
+
+## 与 FlightAssistant 的分工
+
+| 功能 | 归属 |
+|---|---|
+| 高度呼号 100/50/40/30/20/10/5 | 本模组 |
+| 失速 / PULL UP 的**检测与显示** | FlightAssistant |
+| 失速 / PULL UP 的**音色** | 本模组（Airbus 采样） |
+| terrain / sink rate / 自动驾驶 | FlightAssistant |
+| 飞行计划选择/航图/保存载入 | 本模组（内部转换成 FA FlightPlan 供自动驾驶使用） |
+| 滚筒视角 / 倾斜转弯 / 灵敏度 | Do a Barrel Roll（已裁剪：推进/服务器选项强制关闭） |
+
+## 许可
+
+- 本模组代码：MIT（见 `LICENSE`）。
+- 音频素材：Airbus/Elytra Callouts 2.7.0，作者 mali，MIT（见 `NOTICE.md`）。
+- 打包的 FlightAssistant Continued 3.2.0：LGPL-3.0-only（`licenses/LGPL-3.0.txt`）。
+- 打包的 Do a Barrel Roll 3.8.4：GPL-3.0（`licenses/GPL-3.0.txt`）。
+
+> 本 jar 把 LGPL / GPL 模组作为嵌套 jar 一起分发，方便个人整合使用。
+> 如果你要公开再分发，请遵守相应许可证（提供源码、保留声明等）。
+
+---
+
+## 当前开发分支：HiOre 简单面板
+
+简单面板已经迁移到 HiOre 的公开组件/布局 API，使用：
+
+- `OreLayoutGroup`
+- `SceneBuilder.group`
+- 固定宽度滚动内容
+- 直接 `OreLabel / OreToggle / OreSlider / OreKeybind`
+
+构建依赖：
+
+```text
+libs/hiore-26.46.56+26.2.jar
+```
+
+请从 HiOre 官方 Release 下载并放到 `libs/`。  
+`libs/` 和构建产物不会提交到仓库。
+
+运行时：
+
+- 安装 HiOre 26.46.56+ → 使用新版简单面板
+- 未安装 HiOre → 回退旧简单面板
+- 硬核面板始终保留
+
+HiOre 是独立的 LGPL-3.0-only 前置，不并入本模组 jar。

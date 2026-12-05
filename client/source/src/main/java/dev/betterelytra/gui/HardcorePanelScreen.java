@@ -1,0 +1,626 @@
+package dev.betterelytra.gui;
+
+import dev.betterelytra.BetterElytraFlightClient;
+import dev.betterelytra.callout.CalloutHeights;
+import dev.betterelytra.config.BetterElytraConfig;
+import dev.betterelytra.flightplan.IlsController;
+import dev.betterelytra.flightplan.PlanManager;
+import dev.betterelytra.keybind.KeyCombos;
+import dev.betterelytra.flightplan.RoutePlan;
+import dev.betterelytra.gui.panel.BindSpot;
+import dev.betterelytra.gui.panel.PanelButton;
+import dev.betterelytra.gui.panel.PanelKnob;
+import dev.betterelytra.gui.panel.PanelStyle;
+import dev.betterelytra.gui.panel.PanelSwitch;
+import dev.betterelytra.gui.panel.PanelTextField;
+import dev.betterelytra.gui.panel.ThreeWaySwitch;
+import dev.betterelytra.integration.BarrelRollBridge;
+import dev.betterelytra.integration.FlightAssistantBridge;
+import dev.betterelytra.integration.FlightAssistantControlBridge;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleFunction;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+
+/**
+ * Aircraft-style switch panel: every module is laid out on one flat surface, no tabs or
+ * sub-pages. The key-bind sockets sit at the bottom and are reached by dragging/scrolling.
+ */
+public final class HardcorePanelScreen extends Screen {
+    private static final int TOP = 26;
+    private static final int MARGIN = 3;
+    private static final int GAP = 2;
+    private static final int MODE_WIDTH = 60;
+    private static final int MODE_HEIGHT = 16;
+    private static final int MODE_RED = 0xFFB3261E;
+    private static final int MODE_RED_HOVER = 0xFFD84343;
+    private static final int MODE_TEXT = 0xFFFFFFFF;
+
+    private static final int CALLOUT_HEIGHT = 84;
+    private static final int MID_HEIGHT = 132;
+    private static final int PLAN_HEIGHT = 36;
+    private static final int DISPLAY_HEIGHT = 86;
+    private static final int COMPUTER_HEIGHT = 86;
+    private static final int KEYBIND_HEIGHT = 194;
+
+    private final Screen parent;
+    private final BetterElytraConfig config;
+    private final List<Card> cards = new ArrayList<>();
+    private final List<TextLabel> labels = new ArrayList<>();
+
+    private int scroll;
+    private int contentHeight;
+    private int maxScroll;
+    private KeyMapping listening;
+    private boolean dragging;
+    private double dragLastY;
+    private String toast = "";
+    private long toastUntil;
+
+    private record Card(int x, int y, int width, int height, Component title) {
+    }
+
+    private record TextLabel(Component text, int x, int y) {
+    }
+
+    public HardcorePanelScreen(Screen parent) {
+        super(Component.literal("COCKPIT PANEL"));
+        this.parent = parent;
+        this.config = BetterElytraFlightClient.config();
+    }
+
+    @Override
+    protected void init() {
+        this.clearWidgets();
+        this.cards.clear();
+        this.labels.clear();
+        this.layout();
+        if (Boolean.getBoolean("betterelytra.debugLog")) {
+            dev.betterelytra.BetterElytraFlight.LOGGER.info("panel init: scroll={} max={} height={} widgets={}",
+                    this.scroll, this.maxScroll, this.height, this.children().size());
+        }
+    }
+
+    private void layout() {
+        int totalWidth = Math.max(360, this.width - MARGIN * 2);
+
+        this.contentHeight = TOP + Math.max(DISPLAY_HEIGHT, COMPUTER_HEIGHT) + GAP + CALLOUT_HEIGHT + GAP
+                + MID_HEIGHT + GAP + KEYBIND_HEIGHT + MARGIN;
+        this.maxScroll = Math.max(0, this.contentHeight - (this.height - 4 - TOP));
+        this.scroll = Mth.clamp(this.scroll, 0, this.maxScroll);
+
+        int y = TOP - this.scroll;
+        int displayWidth = Math.min(300, (int) (totalWidth * 0.48));
+        int computerWidth = totalWidth - displayWidth - GAP;
+
+        this.cards.add(new Card(MARGIN, y, displayWidth, DISPLAY_HEIGHT, Component.literal("DISPLAYS")));
+        this.buildModules(MARGIN, y, displayWidth, FlightAssistantControlBridge.displayModules(), true);
+
+        int computersX = MARGIN + displayWidth + GAP;
+        this.cards.add(new Card(computersX, y, computerWidth, COMPUTER_HEIGHT, Component.literal("COMPUTERS")));
+        this.buildModules(computersX, y, computerWidth, FlightAssistantControlBridge.computerModules(), false);
+
+        int topY = y + Math.max(DISPLAY_HEIGHT, COMPUTER_HEIGHT) + GAP;
+        int calloutWidth = 310;
+        int fdWidth = totalWidth - calloutWidth - GAP;
+        this.cards.add(new Card(MARGIN, topY, calloutWidth, CALLOUT_HEIGHT, Component.literal("CALL OUTS")));
+        this.buildCallouts(MARGIN, topY, calloutWidth);
+        this.cards.add(new Card(MARGIN + calloutWidth + GAP, topY, fdWidth, CALLOUT_HEIGHT, Component.literal("FLIGHT DIRECTOR")));
+        this.buildFlightAssistant(MARGIN + calloutWidth + GAP, topY, fdWidth);
+
+        int midY = topY + CALLOUT_HEIGHT + GAP;
+        int rollWidth = 130;
+        int autoWidth = 300;
+        int planWidth = totalWidth - rollWidth - autoWidth - GAP * 2;
+        this.cards.add(new Card(MARGIN, midY, rollWidth, MID_HEIGHT, Component.literal("ROLL")));
+        this.buildRoll(MARGIN, midY, rollWidth);
+
+        int autoX = MARGIN + rollWidth + GAP;
+        this.cards.add(new Card(autoX, midY, autoWidth, MID_HEIGHT, Component.literal("AUTOFLIGHT")));
+        this.buildAutoflight(autoX, midY, autoWidth);
+
+        int planX = autoX + autoWidth + GAP;
+        this.cards.add(new Card(planX, midY, planWidth, MID_HEIGHT, Component.literal("FLIGHT PLAN")));
+        this.buildFlightPlan(planX, midY, planWidth);
+
+        int keyY = midY + MID_HEIGHT + GAP;
+        this.cards.add(new Card(MARGIN, keyY, totalWidth, KEYBIND_HEIGHT, Component.literal("KEY BIND")));
+        this.buildKeybinds(MARGIN, keyY, totalWidth);
+    }
+
+    private void buildCallouts(int cardX, int cardY, int cardWidth) {
+        int x0 = cardX + 6;
+        int y0 = cardY + 14;
+        int cellWidth = Math.min(36, (cardWidth - 12) / 8);
+
+        this.addSwitch(x0, y0, cellWidth, 24, "总开关",
+                () -> this.config.enabled, value -> {
+                    this.config.enabled = value;
+                    this.config.save();
+                });
+        for (int i = 0; i < CalloutHeights.VALUES.length; i++) {
+            int threshold = CalloutHeights.VALUES[i];
+            this.addSwitch(x0 + (i + 1) * cellWidth, y0, cellWidth, 24,
+                    Integer.toString(threshold),
+                    () -> this.config.isCalloutEnabled(threshold), value -> {
+                        this.config.setCalloutEnabled(threshold, value);
+                        this.config.save();
+                    });
+        }
+
+        int secondY = y0 + 28;
+        this.addSwitch(x0, secondY, 200, 38, "AIRBUS 音效",
+                () -> FlightAssistantBridge.isReady() && this.config.airbusAlertSounds, value -> {
+                    this.config.airbusAlertSounds = value;
+                    this.config.save();
+                    FlightAssistantBridge.setAirbusAlertSounds(value);
+                });
+
+        this.addKnob(x0 + 7 * cellWidth - 17, secondY, 34, 38, "音量", 0.0, 1.0,
+                () -> this.config.volume, value -> {
+                    this.config.volume = value;
+                    this.config.save();
+                }, value -> Math.round(value * 100) + "%");
+    }
+
+    private void buildFlightAssistant(int cardX, int cardY, int cardWidth) {
+        int x0 = cardX + 4;
+        int y0 = cardY + 14;
+        int cellWidth = 84;
+
+        this.addSwitch(x0, y0, cellWidth, 40, "FA 总开关",
+                () -> FlightAssistantBridge.isReady() && FlightAssistantBridge.getGlobalBoolean("modEnabled"),
+                value -> FlightAssistantBridge.setGlobalBoolean("modEnabled", value));
+        this.addSwitch(x0 + cellWidth, y0, cellWidth, 40, "HUD",
+                () -> FlightAssistantBridge.isReady() && FlightAssistantBridge.getGlobalBoolean("hudEnabled"),
+                value -> FlightAssistantBridge.setGlobalBoolean("hudEnabled", value));
+        this.addSwitch(x0 + 2 * cellWidth, y0, cellWidth, 40, "安全",
+                () -> FlightAssistantBridge.isReady() && FlightAssistantBridge.getGlobalBoolean("safetyEnabled"),
+                value -> FlightAssistantBridge.setGlobalBoolean("safetyEnabled", value));
+
+        this.addKnob(x0 + 3 * cellWidth + 4, y0, 44, 44, "告警音量", 0.0, 1.0,
+                () -> FlightAssistantBridge.isReady() ? FlightAssistantBridge.getAlertVolume() : 1.0,
+                value -> FlightAssistantBridge.setAlertVolume((float) value),
+                value -> Math.round(value * 100) + "%");
+
+        this.addButton(x0, y0 + 48, cardWidth - 8, 20, "FA 设置", () -> {
+            var screen = FlightAssistantBridge.createConfigScreen(this);
+            if (screen != null && this.minecraft != null) {
+                this.minecraft.setScreenAndShow(screen);
+            }
+        });
+    }
+
+    private void buildRoll(int cardX, int cardY, int cardWidth) {
+        int x0 = cardX + 4;
+        int y0 = cardY + 14;
+        int cellWidth = 42;
+
+        this.addSwitch(x0, y0, cellWidth, 24, "滚筒",
+                () -> BarrelRollBridge.isReady() && BarrelRollBridge.getBoolean("getModEnabled"),
+                value -> BarrelRollBridge.setBoolean("setModEnabled", value));
+        this.addSwitch(x0 + cellWidth, y0, cellWidth, 24, "倾斜",
+                () -> BarrelRollBridge.isReady() && this.config.bankingEnabled, value -> {
+                    this.config.bankingEnabled = value;
+                    this.config.save();
+                    BarrelRollBridge.setBoolean("setEnableBanking", value);
+                });
+        this.addSwitch(x0 + 2 * cellWidth, y0, cellWidth, 24, "反转",
+                () -> BarrelRollBridge.isReady() && BarrelRollBridge.getBoolean("getInvertPitch"),
+                value -> BarrelRollBridge.setBoolean("setInvertPitch", value));
+
+        int knobTop = y0 + 26;
+        int knobWidth = (cardWidth - 8) / 3;
+        this.addKnob(x0, knobTop, knobWidth, 38, "俯仰", 0.1, 3.0,
+                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getDesktopPitch") : 1.0,
+                value -> BarrelRollBridge.setDouble("setDesktopPitch", value), value -> String.format("%.2f", value));
+        this.addKnob(x0 + knobWidth, knobTop, knobWidth, 38, "偏航", 0.1, 3.0,
+                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getDesktopYaw") : 1.0,
+                value -> BarrelRollBridge.setDouble("setDesktopYaw", value), value -> String.format("%.2f", value));
+        this.addKnob(x0 + 2 * knobWidth, knobTop, knobWidth, 38, "横滚", 0.1, 3.0,
+                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getDesktopRoll") : 1.0,
+                value -> BarrelRollBridge.setDouble("setDesktopRoll", value), value -> String.format("%.2f", value));
+
+        int dampingTop = knobTop + 46;
+        this.addKnob(x0, dampingTop, knobWidth, 38, "阻尼俯", 0.0, 5.0,
+                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getSmoothingPitch") : 0.0,
+                value -> BarrelRollBridge.setDouble("setSmoothingPitch", Math.round(value * 10.0) / 10.0),
+                value -> String.format("%.1f", value));
+        this.addKnob(x0 + knobWidth, dampingTop, knobWidth, 38, "阻尼偏", 0.0, 5.0,
+                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getSmoothingYaw") : 0.0,
+                value -> BarrelRollBridge.setDouble("setSmoothingYaw", Math.round(value * 10.0) / 10.0),
+                value -> String.format("%.1f", value));
+        this.addKnob(x0 + 2 * knobWidth, dampingTop, knobWidth, 38, "阻尼滚", 0.0, 5.0,
+                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getSmoothingRoll") : 0.0,
+                value -> BarrelRollBridge.setDouble("setSmoothingRoll", Math.round(value * 10.0) / 10.0),
+                value -> String.format("%.1f", value));
+    }
+
+    private void buildAutoflight(int cardX, int cardY, int cardWidth) {
+        int y0 = cardY + 14;
+        int directorWidth = 4 * 48;
+        int directorX = cardX + (cardWidth - 8 - directorWidth) / 2;
+
+        this.addSwitch(directorX, y0, 48, 22, "飞行指引",
+                FlightAssistantControlBridge::getFlightDirectors, FlightAssistantControlBridge::setFlightDirectors);
+        this.addSwitch(directorX + 52, y0, 48, 22, "自动油门",
+                FlightAssistantControlBridge::getAutoThrust, FlightAssistantControlBridge::setAutoThrust);
+        this.addSwitch(directorX + 104, y0, 48, 22, "自动驾驶",
+                FlightAssistantControlBridge::getAutopilot, FlightAssistantControlBridge::setAutopilot);
+        this.addSwitch(directorX + 156, y0, 48, 22, "盲降",
+                IlsController::isEnabled, IlsController::setEnabled);
+
+        int columnWidth = (cardWidth - 8) / 3;
+        int switchWidth = 74;
+        int blockWidth = 2 * columnWidth + switchWidth;
+        int x0 = cardX + (cardWidth - blockWidth) / 2;
+        int columnY = y0 + 26;
+        this.addModeColumn(x0, columnY, switchWidth, "推力模式",
+                new String[]{"速度", "剖面", "计划"},
+                FlightAssistantControlBridge::getThrustMode, FlightAssistantControlBridge::setThrustMode);
+        this.addModeColumn(x0 + columnWidth, columnY, switchWidth, "垂直模式",
+                new String[]{"俯仰", "高度", "计划"},
+                FlightAssistantControlBridge::getVerticalMode, FlightAssistantControlBridge::setVerticalMode);
+        this.addModeColumn(x0 + 2 * columnWidth, columnY, switchWidth, "水平模式",
+                new String[]{"航向", "坐标", "计划"},
+                FlightAssistantControlBridge::getLateralMode, FlightAssistantControlBridge::setLateralMode);
+
+        int fieldY = y0 + 70;
+        this.addField(x0, fieldY, "速度", FlightAssistantControlBridge.getTargetSpeed(), true,
+                value -> FlightAssistantControlBridge.setTargetSpeed((int) value));
+        this.addField(x0, fieldY + 14, "爬升%", FlightAssistantControlBridge.getClimbPercent(), true,
+                value -> FlightAssistantControlBridge.setClimbPercent((int) value));
+        this.addField(x0, fieldY + 28, "下降%", FlightAssistantControlBridge.getDescendPercent(), true,
+                value -> FlightAssistantControlBridge.setDescendPercent((int) value));
+
+        int verticalX = x0 + columnWidth;
+        this.addField(verticalX, fieldY, "俯仰", FlightAssistantControlBridge.getTargetPitch(), false,
+                value -> FlightAssistantControlBridge.setTargetPitch((float) value));
+        this.addField(verticalX, fieldY + 14, "高度", FlightAssistantControlBridge.getTargetAltitude(), true,
+                value -> FlightAssistantControlBridge.setTargetAltitude((int) value));
+
+        int lateralX = x0 + 2 * columnWidth;
+        this.addField(lateralX, fieldY, "航向", FlightAssistantControlBridge.getTargetHeading(), true,
+                value -> FlightAssistantControlBridge.setTargetHeading((int) value));
+        this.addField(lateralX, fieldY + 14, "X", FlightAssistantControlBridge.getTargetX(), true,
+                value -> FlightAssistantControlBridge.setTargetX((int) value));
+        this.addField(lateralX, fieldY + 28, "Z", FlightAssistantControlBridge.getTargetZ(), true,
+                value -> FlightAssistantControlBridge.setTargetZ((int) value));
+    }
+
+    private void addModeColumn(int x, int y, int width, String label, String[] options,
+                               IntSupplier getter, IntConsumer setter) {
+        Component[] labels = new Component[options.length];
+        for (int i = 0; i < options.length; i++) {
+            labels[i] = Component.literal(options[i]);
+        }
+        this.addRenderableWidget(new ThreeWaySwitch(x, y, width, 32, Component.literal(label), labels, getter, setter));
+    }
+
+    private void addField(int x, int y, String label, double value, boolean integer, DoubleConsumer setter) {
+        this.labels.add(new TextLabel(Component.literal(label), x, y + 2));
+        this.addRenderableWidget(new PanelTextField(x + 34, y, 40, 12, value, integer, setter));
+    }
+
+    private void buildFlightPlan(int cardX, int cardY, int cardWidth) {
+        int x0 = cardX + 4;
+        int y0 = cardY + 14;
+        int width = cardWidth - 8;
+        this.addButton(x0, y0, width, 20, "创建计划", () -> this.openScreen(new FlightPlanMapScreen(this)));
+        this.addButton(x0, y0 + 24, width, 20, "编辑当前", () -> this.openScreen(new FlightPlanMapScreen(this)));
+        this.addButton(x0, y0 + 48, width, 20, "保存", this::saveCurrentPlan);
+        this.addButton(x0, y0 + 72, width, 20, "载入", () -> this.openScreen(new FlightPlanListScreen(this)));
+        this.addButton(x0, y0 + 96, width, 20, "清除", this::clearCurrentPlan);
+    }
+
+    private void openScreen(Screen screen) {
+        if (this.minecraft != null) {
+            this.minecraft.setScreenAndShow(screen);
+        }
+    }
+
+    private void saveCurrentPlan() {
+        RoutePlan plan = PlanManager.current();
+        if (plan == null) {
+            this.showToast("没有可保存的飞行计划");
+            return;
+        }
+        if (PlanManager.saveCurrent()) {
+            this.showToast("已保存：" + plan.displayName());
+        } else {
+            this.showToast("保存失败");
+        }
+    }
+
+    private void clearCurrentPlan() {
+        PlanManager.clear();
+        this.showToast("已清除飞行计划");
+    }
+
+    private void showToast(String message) {
+        this.toast = message;
+        this.toastUntil = System.currentTimeMillis() + 2500L;
+    }
+
+    private void buildModules(int cardX, int cardY, int cardWidth,
+                              List<FlightAssistantControlBridge.ModuleRef> modules, boolean displays) {
+        int x0 = cardX + 4;
+        int y0 = cardY + 14;
+        int columns = 6;
+        int cellWidth = (cardWidth - 8) / columns;
+        int cellHeight = 24;
+
+        if (modules.isEmpty()) {
+            this.labels.add(new TextLabel(Component.literal("未检测到 FlightAssistant"), x0, y0));
+            return;
+        }
+        for (int i = 0; i < modules.size(); i++) {
+            var module = modules.get(i);
+            int column = i % columns;
+            int row = i / columns;
+            String label = module.label().getString();
+            this.addSwitch(x0 + column * cellWidth, y0 + row * cellHeight, cellWidth, cellHeight, label,
+                    () -> FlightAssistantControlBridge.isEnabled(module),
+                    value -> FlightAssistantControlBridge.setEnabled(module, value));
+        }
+    }
+
+    private void buildKeybinds(int cardX, int cardY, int cardWidth) {
+        List<KeyMapping> mappings = new ArrayList<>();
+        if (BetterElytraFlightClient.openMenuKey() != null) {
+            mappings.add(BetterElytraFlightClient.openMenuKey());
+        }
+        if (BetterElytraFlightClient.ilsToggleKey() != null) {
+            mappings.add(BetterElytraFlightClient.ilsToggleKey());
+        }
+        if (this.minecraft != null) {
+            for (KeyMapping mapping : this.minecraft.options.keyMappings) {
+                String name = mapping.getName();
+                if (name.startsWith("key.category.flightassistant.")) {
+                    if (!name.equals("key.category.flightassistant.main.open_flightassistant_setup")) {
+                        mappings.add(mapping);
+                    }
+                } else if (name.startsWith("key.do_a_barrel_roll.")
+                        && !name.equals("key.do_a_barrel_roll.open_config")
+                        && !name.equals("key.do_a_barrel_roll.toggle_thrust")
+                        && !name.equals("key.do_a_barrel_roll.thrust_forward")
+                        && !name.equals("key.do_a_barrel_roll.thrust_backward")) {
+                    mappings.add(mapping);
+                }
+            }
+        }
+
+        int x0 = cardX + 4;
+        int y0 = cardY + 14;
+        int gap = 3;
+        int spotWidth = (cardWidth - 8 - gap) / 2;
+        int spotHeight = 16;
+        for (int i = 0; i < mappings.size(); i++) {
+            KeyMapping mapping = mappings.get(i);
+            int column = i % 2;
+            int row = i / 2;
+            String prefix = mapping.getName().startsWith("key.category.flightassistant.") ? "FA · "
+                    : mapping.getName().startsWith("key.do_a_barrel_roll.") ? "DaBR · " : "";
+            Component label = Component.literal(prefix).append(Component.translatable(mapping.getName()));
+            BindSpot spot = new BindSpot(x0 + column * (spotWidth + gap), y0 + row * (spotHeight + 2),
+                    spotWidth, spotHeight, mapping, label, () -> this.listening == mapping,
+                    () -> {
+                        this.listening = mapping;
+                    });
+            this.addRenderableWidget(spot);
+        }
+    }
+
+    private void addSwitch(int x, int y, int width, int height, String label,
+                           BooleanSupplier getter, Consumer<Boolean> setter) {
+        this.addRenderableWidget(new PanelSwitch(x, y, width, height, Component.literal(label), getter, setter));
+    }
+
+    private void addKnob(int x, int y, int width, int height, String label, double min, double max,
+                         DoubleSupplier getter, DoubleConsumer setter, DoubleFunction<String> format) {
+        this.addRenderableWidget(new PanelKnob(x, y, width, height, Component.literal(label), min, max, getter, setter, format));
+    }
+
+    private void addButton(int x, int y, int width, int height, String label, Runnable onClick) {
+        this.addRenderableWidget(new PanelButton(x, y, width, height, Component.literal(label), onClick));
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        graphics.fill(0, 0, this.width, this.height, PanelStyle.BG);
+
+        graphics.enableScissor(0, TOP, this.width, this.height - 4);
+        for (Card card : this.cards) {
+            this.drawCard(graphics, card);
+        }
+        for (TextLabel label : this.labels) {
+            graphics.text(this.font, label.text(), label.x(), label.y(), PanelStyle.TEXT_DIM, true);
+        }
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.disableScissor();
+
+        this.drawTopBar(graphics, mouseX, mouseY);
+        if (System.currentTimeMillis() < this.toastUntil) {
+            int width = this.font.width(this.toast) + 16;
+            int x = this.width / 2 - width / 2;
+            int y = this.height - 18;
+            graphics.fill(x, y - 2, x + width, y + 12, 0xDD11161C);
+            graphics.centeredText(this.font, Component.literal(this.toast), this.width / 2, y, PanelStyle.ACCENT);
+        }
+        if (this.listening != null) {
+            graphics.centeredText(this.font, Component.literal("按 Esc 取消 · 按下新按键"),
+                    this.width / 2, this.height - 16, PanelStyle.ACCENT);
+        }
+    }
+
+    private void drawCard(GuiGraphicsExtractor graphics, Card card) {
+        if (card.y() + card.height() < TOP || card.y() > this.height) {
+            return;
+        }
+        PanelStyle.plate(graphics, card.x(), card.y(), card.width(), card.height());
+        graphics.fill(card.x() + 1, card.y() + 1, card.x() + card.width() - 1, card.y() + 11, PanelStyle.PLATE_DARK);
+        graphics.fill(card.x() + 1, card.y() + 11, card.x() + card.width() - 1, card.y() + 12, PanelStyle.EDGE_DARK);
+        for (int lineY = card.y() + 14; lineY < card.y() + card.height() - 2; lineY += 4) {
+            graphics.fill(card.x() + 2, lineY, card.x() + card.width() - 2, lineY + 1, 0x06FFFFFF);
+        }
+        PanelStyle.screw(graphics, card.x() + 2, card.y() + 2);
+        PanelStyle.screw(graphics, card.x() + card.width() - 5, card.y() + 2);
+        PanelStyle.screw(graphics, card.x() + 2, card.y() + card.height() - 5);
+        PanelStyle.screw(graphics, card.x() + card.width() - 5, card.y() + card.height() - 5);
+        graphics.text(this.font, card.title(), card.x() + 7, card.y() + 2, PanelStyle.TEXT_TITLE, true);
+    }
+
+    private void drawTopBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.fill(0, 0, this.width, TOP, 0xFF0B0E11);
+        graphics.fill(0, TOP - 1, this.width, TOP, PanelStyle.EDGE_LIGHT);
+        graphics.centeredText(this.font, Component.literal("FLIGHT PANEL"), this.width / 2, 3, PanelStyle.TEXT_TITLE);
+        graphics.centeredText(this.font, Component.literal("鞘翅模拟飞行"), this.width / 2, 13, PanelStyle.TEXT_DIM);
+
+        int modeX = this.modeX();
+        boolean hovered = this.isInside(mouseX, mouseY, modeX, 4, MODE_WIDTH, MODE_HEIGHT);
+        graphics.fill(modeX, 4, modeX + MODE_WIDTH, 4 + MODE_HEIGHT,
+                hovered ? MODE_RED_HOVER : MODE_RED);
+        graphics.fill(modeX, 4, modeX + MODE_WIDTH, 5, 0xFFE57373);
+        graphics.fill(modeX, 4 + MODE_HEIGHT - 1, modeX + MODE_WIDTH, 4 + MODE_HEIGHT, 0xFF6B1510);
+        PanelStyle.textCentered(graphics, this.font, "SIMPLE",
+                modeX + MODE_WIDTH / 2, 8, MODE_TEXT);
+    }
+
+    private int modeX() {
+        return this.width - MARGIN - MODE_WIDTH;
+    }
+
+    private boolean isInside(double mouseX, double mouseY, int x, int y, int width, int height) {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+    }
+
+    private void switchToSimple() {
+        this.config.uiMode = "simple";
+        this.config.save();
+        if (this.minecraft != null) {
+            this.minecraft.setScreenAndShow(BetterElytraFlightClient.createConfiguredScreen(this.parent));
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0 && this.isInside(event.x(), event.y(),
+                this.modeX(), 4, MODE_WIDTH, MODE_HEIGHT)) {
+            this.switchToSimple();
+            return true;
+        }
+        boolean overWidget = false;
+        for (var child : this.children()) {
+            if (child.isMouseOver(event.x(), event.y())) {
+                overWidget = true;
+                break;
+            }
+        }
+        boolean handled = super.mouseClicked(event, doubleClick);
+        if (!overWidget && event.button() == 0 && event.y() >= TOP && event.y() <= this.height - 4) {
+            this.dragging = true;
+            this.dragLastY = event.y();
+            return true;
+        }
+        return handled;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        PanelKnob active = PanelKnob.activeDrag();
+        if (active != null) {
+            active.dragTo(event.y());
+            return true;
+        }
+        if (this.dragging) {
+            this.applyDragScroll(event.y());
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        if (this.dragging) {
+            this.applyDragScroll(mouseY);
+        }
+        super.mouseMoved(mouseX, mouseY);
+    }
+
+    private void applyDragScroll(double mouseY) {
+        int next = Mth.clamp((int) (this.scroll + (this.dragLastY - mouseY)), 0, this.maxScroll);
+        this.dragLastY = mouseY;
+        if (next != this.scroll) {
+            this.scroll = next;
+            this.rebuildWidgets();
+        }
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        PanelKnob active = PanelKnob.activeDrag();
+        if (active != null) {
+            active.stopDrag();
+        }
+        this.dragging = false;
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (mouseY >= TOP && mouseY <= this.height - 4 && this.maxScroll > 0) {
+            int next = Mth.clamp((int) (this.scroll - scrollY * 20.0), 0, this.maxScroll);
+            if (next != this.scroll) {
+                this.scroll = next;
+                this.rebuildWidgets();
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (this.listening != null) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                this.listening = null;
+                return true;
+            }
+            KeyMapping mapping = this.listening;
+            this.listening = null;
+            KeyCombos.bind(mapping, List.of(event.key()), this.minecraft);
+            this.rebuildWidgets();
+            return true;
+        }
+        if (!(this.getFocused() instanceof EditBox)
+                && dev.betterelytra.BetterElytraFlightClient.isMenuToggleKey(event.key())) {
+            dev.betterelytra.BetterElytraFlightClient.suppressMenuOpen();
+            this.onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public void onClose() {
+        this.config.save();
+        if (this.minecraft != null) {
+            this.minecraft.setScreenAndShow(null);
+        }
+    }
+}

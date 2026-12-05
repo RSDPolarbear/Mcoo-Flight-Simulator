@@ -1,0 +1,119 @@
+{
+  "100": {
+    "subtitle": "subtitles.better_elytra_flight.hundred",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:100",
+        "stream": false
+      }
+    ]
+  },
+  "50": {
+    "subtitle": "subtitles.better_elytra_flight.fifty",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:50",
+        "stream": false
+      }
+    ]
+  },
+  "40": {
+    "subtitle": "subtitles.better_elytra_flight.forty",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:40",
+        "stream": false
+      }
+    ]
+  },
+  "30": {
+    "subtitle": "subtitles.better_elytra_flight.thirty",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:30",
+        "stream": false
+      }
+    ]
+  },
+  "20": {
+    "subtitle": "subtitles.better_elytra_flight.twenty",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:20",
+        "stream": false
+      }
+    ]
+  },
+  "10": {
+    "subtitle": "subtitles.better_elytra_flight.ten",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:10",
+        "stream": false
+      }
+    ]
+  },
+  "5": {
+    "subtitle": "subtitles.better_elytra_flight.five",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:5",
+        "stream": false
+      }
+    ]
+  },
+  "stall": {
+    "subtitle": "subtitles.better_elytra_flight.stall",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:stall",
+        "stream": false
+      }
+    ]
+  },
+  "pull_up": {
+    "subtitle": "subtitles.better_elytra_flight.pull_up",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:pull_up",
+        "stream": false
+      }
+    ]
+  },
+  "panel_switch": {
+    "subtitle": "subtitles.better_elytra_flight.panel_switch",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:panel_switch",
+        "stream": false
+      }
+    ]
+  },
+  "ils_capture": {
+    "subtitle": "subtitles.better_elytra_flight.ils_capture",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:ils_capture",
+        "stream": false
+      }
+    ]
+  },
+  "marker_outer": {
+    "subtitle": "subtitles.better_elytra_flight.marker_outer",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:marker_outer",
+        "stream": false
+      }
+    ]
+  },
+  "marker_inner": {
+    "subtitle": "subtitles.better_elytra_flight.marker_inner",
+    "sounds": [
+      {
+        "name": "elytra_flight_simulator:marker_inner",
+        "stream": false
+      }
+    ]
+  }
+}

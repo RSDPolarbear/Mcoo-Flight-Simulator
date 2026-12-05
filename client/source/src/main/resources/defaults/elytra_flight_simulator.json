@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "volume": 1.0,
+  "descendingOnly": true,
+  "startupSilenceMs": 3000,
+  "airbusAlertSounds": true,
+  "bankingEnabled": true,
+  "uiMode": "simple",
+  "callouts": {
+    "100": true,
+    "50": true,
+    "40": true,
+    "30": true,
+    "20": true,
+    "10": true,
+    "5": true
+  }
+}
