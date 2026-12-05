@@ -42,6 +42,8 @@ import java.util.function.IntSupplier;
  * sub-pages. The key-bind sockets sit at the bottom and are reached by dragging/scrolling.
  */
 public final class HardcorePanelScreen extends Screen {
+    private static final int DESIGN_WIDTH = 640;
+    private static final int DESIGN_HEIGHT = 360;
     private static final int TOP = 26;
     private static final int MARGIN = 3;
     private static final int GAP = 2;
@@ -66,6 +68,9 @@ public final class HardcorePanelScreen extends Screen {
     private int scroll;
     private int contentHeight;
     private int maxScroll;
+    private double originX;
+    private double originY;
+    private double uiScale = 1.0;
     private KeyMapping listening;
     private boolean dragging;
     private double dragLastY;
@@ -89,19 +94,25 @@ public final class HardcorePanelScreen extends Screen {
         this.clearWidgets();
         this.cards.clear();
         this.labels.clear();
-        this.layout();
-        if (Boolean.getBoolean("betterelytra.debugLog")) {
-            dev.betterelytra.BetterElytraFlight.LOGGER.info("panel init: scroll={} max={} height={} widgets={}",
-                    this.scroll, this.maxScroll, this.height, this.children().size());
+        this.uiScale = Math.min(1.0, Math.min(
+                (double) this.width / DESIGN_WIDTH,
+                (double) this.height / DESIGN_HEIGHT));
+        this.uiScale = Math.max(0.01, this.uiScale);
+        this.originX = (this.width - DESIGN_WIDTH * this.uiScale) / 2.0;
+        this.originY = (this.height - DESIGN_HEIGHT * this.uiScale) / 2.0;
+        this.layout();        if (Boolean.getBoolean("betterelytra.debugLog")) {
+            dev.betterelytra.BetterElytraFlight.LOGGER.info("panel init: scroll={} max={} screen={}x{} scale={} origin={},{} widgets={}",
+                    this.scroll, this.maxScroll, this.width, this.height, this.uiScale,
+                    this.originX, this.originY, this.children().size());
         }
     }
 
     private void layout() {
-        int totalWidth = Math.max(360, this.width - MARGIN * 2);
+        int totalWidth = DESIGN_WIDTH - MARGIN * 2;
 
         this.contentHeight = TOP + Math.max(DISPLAY_HEIGHT, COMPUTER_HEIGHT) + GAP + CALLOUT_HEIGHT + GAP
                 + MID_HEIGHT + GAP + KEYBIND_HEIGHT + MARGIN;
-        this.maxScroll = Math.max(0, this.contentHeight - (this.height - 4 - TOP));
+        this.maxScroll = Math.max(0, this.contentHeight - (DESIGN_HEIGHT - 4 - TOP));
         this.scroll = Mth.clamp(this.scroll, 0, this.maxScroll);
 
         int y = TOP - this.scroll;
@@ -442,34 +453,48 @@ public final class HardcorePanelScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, this.width, this.height, PanelStyle.BG);
+        int designMouseX = this.toDesignX(mouseX);
+        int designMouseY = this.toDesignY(mouseY);
 
-        graphics.enableScissor(0, TOP, this.width, this.height - 4);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate((float) this.originX, (float) this.originY);
+        graphics.pose().scale((float) this.uiScale);
+
+        graphics.enableScissor(0, TOP, DESIGN_WIDTH, DESIGN_HEIGHT - 4);
         for (Card card : this.cards) {
             this.drawCard(graphics, card);
         }
         for (TextLabel label : this.labels) {
             graphics.text(this.font, label.text(), label.x(), label.y(), PanelStyle.TEXT_DIM, true);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics, designMouseX, designMouseY, partialTick);
         graphics.disableScissor();
 
-        this.drawTopBar(graphics, mouseX, mouseY);
+        this.drawTopBar(graphics, designMouseX, designMouseY);
         if (System.currentTimeMillis() < this.toastUntil) {
             int width = this.font.width(this.toast) + 16;
-            int x = this.width / 2 - width / 2;
-            int y = this.height - 18;
+            int x = DESIGN_WIDTH / 2 - width / 2;
+            int y = DESIGN_HEIGHT - 18;
             graphics.fill(x, y - 2, x + width, y + 12, 0xDD11161C);
-            graphics.centeredText(this.font, Component.literal(this.toast), this.width / 2, y, PanelStyle.ACCENT);
+            graphics.centeredText(this.font, Component.literal(this.toast), DESIGN_WIDTH / 2, y, PanelStyle.ACCENT);
         }
         if (this.listening != null) {
             graphics.centeredText(this.font, Component.literal("按 Esc 取消 · 按下新按键"),
-                    this.width / 2, this.height - 16, PanelStyle.ACCENT);
+                    DESIGN_WIDTH / 2, DESIGN_HEIGHT - 16, PanelStyle.ACCENT);
         }
+        graphics.pose().popMatrix();
+    }
+
+    private int toDesignX(double screenX) {
+        return (int) Math.floor((screenX - this.originX) / this.uiScale);
+    }
+
+    private int toDesignY(double screenY) {
+        return (int) Math.floor((screenY - this.originY) / this.uiScale);
     }
 
     private void drawCard(GuiGraphicsExtractor graphics, Card card) {
-        if (card.y() + card.height() < TOP || card.y() > this.height) {
+        if (card.y() + card.height() < TOP || card.y() > DESIGN_HEIGHT) {
             return;
         }
         PanelStyle.plate(graphics, card.x(), card.y(), card.width(), card.height());
@@ -486,10 +511,10 @@ public final class HardcorePanelScreen extends Screen {
     }
 
     private void drawTopBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.fill(0, 0, this.width, TOP, 0xFF0B0E11);
-        graphics.fill(0, TOP - 1, this.width, TOP, PanelStyle.EDGE_LIGHT);
-        graphics.centeredText(this.font, Component.literal("FLIGHT PANEL"), this.width / 2, 3, PanelStyle.TEXT_TITLE);
-        graphics.centeredText(this.font, Component.literal("Mcoo Flight Simulator"), this.width / 2, 13, PanelStyle.TEXT_DIM);
+        graphics.fill(0, 0, DESIGN_WIDTH, TOP, 0xFF0B0E11);
+        graphics.fill(0, TOP - 1, DESIGN_WIDTH, TOP, PanelStyle.EDGE_LIGHT);
+        graphics.centeredText(this.font, Component.literal("FLIGHT PANEL"), DESIGN_WIDTH / 2, 3, PanelStyle.TEXT_TITLE);
+        graphics.centeredText(this.font, Component.literal("Mcoo Flight Simulator"), DESIGN_WIDTH / 2, 13, PanelStyle.TEXT_DIM);
 
         int modeX = this.modeX();
         boolean hovered = this.isInside(mouseX, mouseY, modeX, 4, MODE_WIDTH, MODE_HEIGHT);
@@ -502,7 +527,7 @@ public final class HardcorePanelScreen extends Screen {
     }
 
     private int modeX() {
-        return this.width - MARGIN - MODE_WIDTH;
+        return DESIGN_WIDTH - MARGIN - MODE_WIDTH;
     }
 
     private boolean isInside(double mouseX, double mouseY, int x, int y, int width, int height) {
@@ -517,24 +542,33 @@ public final class HardcorePanelScreen extends Screen {
         }
     }
 
+    private MouseButtonEvent toDesign(MouseButtonEvent event) {
+        return new MouseButtonEvent(
+                (event.x() - this.originX) / this.uiScale,
+                (event.y() - this.originY) / this.uiScale,
+                event.buttonInfo());
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && this.isInside(event.x(), event.y(),
+        MouseButtonEvent designEvent = this.toDesign(event);
+        if (designEvent.button() == 0 && this.isInside(designEvent.x(), designEvent.y(),
                 this.modeX(), 4, MODE_WIDTH, MODE_HEIGHT)) {
             this.switchToSimple();
             return true;
         }
         boolean overWidget = false;
         for (var child : this.children()) {
-            if (child.isMouseOver(event.x(), event.y())) {
+            if (child.isMouseOver(designEvent.x(), designEvent.y())) {
                 overWidget = true;
                 break;
             }
         }
-        boolean handled = super.mouseClicked(event, doubleClick);
-        if (!overWidget && event.button() == 0 && event.y() >= TOP && event.y() <= this.height - 4) {
+        boolean handled = super.mouseClicked(designEvent, doubleClick);
+        if (!overWidget && designEvent.button() == 0
+                && designEvent.y() >= TOP && designEvent.y() <= DESIGN_HEIGHT - 4) {
             this.dragging = true;
-            this.dragLastY = event.y();
+            this.dragLastY = designEvent.y();
             return true;
         }
         return handled;
@@ -542,24 +576,26 @@ public final class HardcorePanelScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        MouseButtonEvent designEvent = this.toDesign(event);
         PanelKnob active = PanelKnob.activeDrag();
         if (active != null) {
-            active.dragTo(event.y());
+            active.dragTo(designEvent.y());
             return true;
         }
         if (this.dragging) {
-            this.applyDragScroll(event.y());
+            this.applyDragScroll(designEvent.y());
             return true;
         }
-        return super.mouseDragged(event, dragX, dragY);
+        return super.mouseDragged(designEvent, dragX / this.uiScale, dragY / this.uiScale);
     }
 
     @Override
     public void mouseMoved(double mouseX, double mouseY) {
+        double designY = (mouseY - this.originY) / this.uiScale;
         if (this.dragging) {
-            this.applyDragScroll(mouseY);
+            this.applyDragScroll(designY);
         }
-        super.mouseMoved(mouseX, mouseY);
+        super.mouseMoved((mouseX - this.originX) / this.uiScale, designY);
     }
 
     private void applyDragScroll(double mouseY) {
@@ -578,12 +614,14 @@ public final class HardcorePanelScreen extends Screen {
             active.stopDrag();
         }
         this.dragging = false;
-        return super.mouseReleased(event);
+        return super.mouseReleased(this.toDesign(event));
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (mouseY >= TOP && mouseY <= this.height - 4 && this.maxScroll > 0) {
+        double designX = (mouseX - this.originX) / this.uiScale;
+        double designY = (mouseY - this.originY) / this.uiScale;
+        if (designY >= TOP && designY <= DESIGN_HEIGHT - 4 && this.maxScroll > 0) {
             int next = Mth.clamp((int) (this.scroll - scrollY * 20.0), 0, this.maxScroll);
             if (next != this.scroll) {
                 this.scroll = next;
@@ -591,7 +629,7 @@ public final class HardcorePanelScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(designX, designY, scrollX, scrollY);
     }
 
     @Override

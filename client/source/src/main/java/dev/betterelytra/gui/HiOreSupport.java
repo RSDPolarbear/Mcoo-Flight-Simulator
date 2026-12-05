@@ -19,13 +19,13 @@ public final class HiOreSupport {
     }
 
     public static Screen createSimpleScreen(Screen parent) {
-        if (!PRESENT) {
+        if (!PRESENT || Boolean.getBoolean("betterelytra.disableHiOre")) {
             return null;
         }
         try {
             return new HiOreSimpleScreen(parent);
         } catch (Throwable throwable) {
-            BetterElytraFlight.LOGGER.warn("HiOre simple panel unavailable; falling back to the classic panel", throwable);
+            BetterElytraFlight.LOGGER.warn("HiOre simple panel unavailable", throwable);
             return null;
         }
     }

@@ -48,22 +48,23 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.2.12+mc26.2.jar` 放进 `mods/`。
-2. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
+1. 把 `mcoo-flight-simulator-26.2.13+mc26.2.jar` 放进 `mods/`。
+2. 安装 HiOre **26.46.57+** 到 `mods/`；简单面板需要它，缺失时模组不会加载。
+3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
-3. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
+4. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
    重复安装会导致 mod id 冲突。
-4. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
+5. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
    YACL / architectury / fabric-language-kotlin / cicada（FlightAssistant 与 DaBR 的前置）。
-5. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
-6. 服务端统一导航数据（可选）：服务端安装
+6. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
+7. 服务端统一导航数据（可选）：服务端安装
    `mcoo-flight-simulator-server-26.2.12+mc26.2.jar`，详见 `鞘翅模拟飞行-server/README.md`。
 
 ## 使用
 
 - 打开设置：ModMenu 里点击本模组，或按默认键 `I`（可在面板里重绑）。
 - **两套界面**，左上角随时切换：
-  - **简洁**：原来的标签页样式（飞行辅助 / 滚筒飞行）
+  - **简洁**：HiOre 单页滚动面板（飞行辅助 / 高度呼号 / 滚筒飞行 / 按键）
   - **硬核**：飞机电门面板，所有模块平铺在同一块面板上，没有标签页/子层级
 - 硬核面板的操作：
   - 开关：点击拨动
@@ -263,8 +264,8 @@ libs/hiore-26.46.57+26.2.jar
 
 运行时：
 
-- 安装 HiOre 26.46.57+ → 使用新版简单面板
-- 未安装 HiOre → 回退旧简单面板
-- 硬核面板始终保留
+- HiOre 26.46.57+ 是简单面板的必需前置
+- 未安装 HiOre → 模组不会加载
+- 硬核面板代码保留，但整个模组仍依赖 HiOre
 
 HiOre 是独立的 LGPL-3.0-only 前置，不并入本模组 jar。

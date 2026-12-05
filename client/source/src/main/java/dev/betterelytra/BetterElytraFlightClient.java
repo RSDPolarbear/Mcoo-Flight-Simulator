@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.betterelytra.callout.CalloutEngine;
 import dev.betterelytra.config.BetterElytraConfig;
 import dev.betterelytra.config.Defaults;
-import dev.betterelytra.gui.BetterElytraScreen;
 import dev.betterelytra.gui.HiOreSupport;
 import dev.betterelytra.gui.HardcorePanelScreen;
 import dev.betterelytra.hud.AirportDistanceHud;
@@ -196,13 +195,11 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
         if (config != null && "hardcore".equals(config.uiMode)) {
             return new HardcorePanelScreen(parent);
         }
-        if (HiOreSupport.isAvailable() && !Boolean.getBoolean("betterelytra.disableHiOre")) {
-            var hiOre = HiOreSupport.createSimpleScreen(parent);
-            if (hiOre != null) {
-                return hiOre;
-            }
+        var hiOre = HiOreSupport.createSimpleScreen(parent);
+        if (hiOre != null) {
+            return hiOre;
         }
-        return new BetterElytraScreen(parent);
+        return new HardcorePanelScreen(parent);
     }
 
     private static void applyKeybindDefaults(Minecraft minecraft) {
@@ -251,14 +248,9 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
                 case "profile" -> new dev.betterelytra.gui.FlightPlanProfileScreen(null, PlanManager.current());
                 case "efb" -> new dev.betterelytra.gui.EfbScreen(null,
                         Integer.getInteger("betterelytra.debugEfbTab", 0));
-                case "simple" -> new BetterElytraScreen(null, Integer.getInteger("betterelytra.debugPage", 0));
+                case "simple" -> HiOreSupport.createSimpleScreen(null);
                 case "hiore" -> HiOreSupport.createSimpleScreen(null);
-                default -> {
-                    if (config != null && "hardcore".equals(config.uiMode)) {
-                        yield new HardcorePanelScreen(null);
-                    }
-                    yield new BetterElytraScreen(null, Integer.getInteger("betterelytra.debugPage", 0));
-                }
+                default -> createConfiguredScreen(null);
             };
             BetterElytraFlight.LOGGER.info("debug screen '{}' -> {}", target, screen);
             if (screen != null) {

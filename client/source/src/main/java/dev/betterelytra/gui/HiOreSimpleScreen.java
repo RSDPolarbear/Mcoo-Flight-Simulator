@@ -48,7 +48,8 @@ import java.util.function.Consumer;
  * official example's fixed-width scroll-content pattern.
  */
 public final class HiOreSimpleScreen extends Screen {
-    private static final int CONTENT_WIDTH = SizeToken.SCENE_WIDE.value();
+    private static final int CONTENT_WIDTH =
+            SizeToken.SCENE_WIDE.value() - Space.XXS.value() * 2;
 
     private final Screen parent;
     private final BetterElytraConfig config;
@@ -92,11 +93,11 @@ public final class HiOreSimpleScreen extends Screen {
                 new LiteralText("硬核面板"), this::openHardcore);
         hardcore.style().width(SizeToken.MODAL_OK_W.value());
         OreLayoutGroup header = new OreLayoutGroup(context, LayoutStyle.Direction.ROW);
-        header.style().height(SizeToken.CONTROL_HEIGHT_LG.value())
+        header.style().height(SizeToken.CONTROL_HEIGHT_LG.value() + Space.SM.value())
                 .alignItems(LayoutStyle.Align.CENTER)
                 .justifyContent(LayoutStyle.Justify.SPACE_BETWEEN)
                 .gap(Space.SM.value())
-                .padding(new Insets(Space.XXS.value(), Space.SM.value(),
+                .padding(new Insets(Space.XS.value(), Space.SM.value(),
                         Space.XXS.value(), Space.SM.value()));
         header.addChild(title);
         header.addChild(hardcore);
@@ -133,24 +134,22 @@ public final class HiOreSimpleScreen extends Screen {
                 FlightAssistantBridge.isReady() ? FlightAssistantBridge.getAlertVolume() : 1.0,
                 value -> FlightAssistantBridge.setAlertVolume(value.floatValue()), true, 0);
         if (FlightAssistantBridge.isReady()) {
-            OreButton fa = new OreButton(context, ButtonVariant.SECONDARY, ControlSize.MD,
+            OreButton fa = new OreButton(context, ButtonVariant.SECONDARY, ControlSize.LG,
                     new LiteralText("打开 FA 设置"), () -> {
                         Screen screen = FlightAssistantBridge.createConfigScreen(this);
                         if (screen != null && this.minecraft != null) {
                             this.minecraft.setScreenAndShow(screen);
                         }
                     });
-            fa.style().width(CONTENT_WIDTH - Space.MD.value() * 2);
+            fa.style().width(CONTENT_WIDTH - Space.SM.value() * 2).flexGrow(0.0f);
             content.addChild(fa);
         }
 
         this.heading(context, content, "高度呼号");
-        OreSurface calloutMaster = this.groupCard(context);
-        this.toggleWide(context, calloutMaster, "高度呼号总开关", this.config.enabled, value -> {
+        this.toggleWide(context, content, "高度呼号总开关", this.config.enabled, value -> {
             this.config.enabled = value;
             this.config.save();
         });
-        content.addChild(calloutMaster);
         this.sliderLine(context, content, "呼号音量", 0.0, 1.0, this.config.volume, value -> {
             this.config.volume = value;
             this.config.save();
@@ -225,10 +224,9 @@ public final class HiOreSimpleScreen extends Screen {
         keybinds.addChild(keyColumns);
         content.addChild(keybinds);
 
-        this.heading(context, content, "面板");
         OreButton done = new OreButton(context, ButtonVariant.PRIMARY, ControlSize.LG,
                 new LiteralText("完成"), this::onClose);
-        done.style().width(CONTENT_WIDTH - Space.MD.value() * 2);
+        done.style().width(CONTENT_WIDTH - Space.SM.value() * 2).flexGrow(0.0f);
         content.addChild(done);
     }
 
