@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "elytra_flight_simulator_server",
   "version": "${version}",
-  "name": "鞘翅模拟飞行 - 服务端导航数据",
-  "description": "Serves server-side airport/navaid JSON to Elytra Flight Simulator clients. Vanilla clients are unaffected.",
+  "name": "Mcoo Flight Simulator Server",
+  "description": "Serves server-side airport/navaid JSON to Mcoo Flight Simulator clients. Vanilla clients are unaffected.",
   "authors": [
-    "鞘翅模拟飞行"
+    "RSDPolarbear"
   ],
   "license": "MIT",
   "environment": "server",

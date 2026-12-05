@@ -1,18 +1,18 @@
-# 鞘翅模拟飞行 - 服务端导航数据与地形
+# Mcoo Flight Simulator Server
 
 Fabric 服务端伴随模组。它把服务端统一维护的机场/导航点 JSON 和可选地形瓦片
-下发给安装了「鞘翅模拟飞行」客户端模组的玩家；原版客户端 / 没装客户端模组的
+下发给安装了「Mcoo 飞行模拟」客户端模组的玩家；原版客户端 / 没装客户端模组的
 玩家不会被发送任何自定义包，可以正常进入服务器。
 
 客户端模组和服务端模组是两个独立 jar：
 
-- 客户端：`鞘翅模拟飞行-0.1.0+mc26.2.jar`
-- 服务端：`elytra-flight-simulator-server-0.1.0+mc26.2.jar`
+- 客户端：`Mcoo 飞行模拟-0.1.0+mc26.2.jar`
+- 服务端：`mcoo-flight-simulator-server-26.2.12+mc26.2.jar`
 
 ## 安装
 
 1. 服务端安装 Fabric Loader 0.19.3+ 和 Fabric API。
-2. 把 `elytra-flight-simulator-server-0.1.0+mc26.2.jar` 放进服务端 `mods/`。
+2. 把 `mcoo-flight-simulator-server-26.2.12+mc26.2.jar` 放进服务端 `mods/`。
 3. 编辑：
 
 ```text
