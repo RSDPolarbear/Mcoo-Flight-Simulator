@@ -2,6 +2,8 @@
 
 Minecraft **26.2 / Fabric** 模拟飞行相关模组。
 
+当前客户端版本：**26.2.12**
+
 本仓库默认分支是 **客户端**。服务端伴生模组放在独立分支：
 
 ```text
@@ -20,7 +22,7 @@ client/
 
 ## 客户端
 
-- 模组名：鞘翅模拟飞行 / Elytra Flight Simulator
+- 模组名：Mcoo Flight Simulator
 - 环境：Minecraft 26.2 / Fabric，客户端
 - 功能：
   - Airbus 高度呼号
