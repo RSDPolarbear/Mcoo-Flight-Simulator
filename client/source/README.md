@@ -255,7 +255,7 @@ FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模�
 构建依赖：
 
 ```text
-libs/hiore-26.46.56+26.2.jar
+libs/hiore-26.46.57+26.2.jar
 ```
 
 请从 HiOre 官方 Release 下载并放到 `libs/`。  
@@ -263,7 +263,7 @@ libs/hiore-26.46.56+26.2.jar
 
 运行时：
 
-- 安装 HiOre 26.46.56+ → 使用新版简单面板
+- 安装 HiOre 26.46.57+ → 使用新版简单面板
 - 未安装 HiOre → 回退旧简单面板
 - 硬核面板始终保留
 

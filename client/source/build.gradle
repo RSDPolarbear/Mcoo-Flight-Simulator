@@ -30,7 +30,7 @@ dependencies {
 
     // Prototype only: HiOre is an optional, separately installed LGPL-3.0 mod.
     // The jar is deliberately compileOnly and is not embedded in this mod.
-    compileOnly files('libs/hiore-26.46.56+26.2.jar')
+    compileOnly files('libs/hiore-26.46.57+26.2.jar')
     compileOnly "net.fabricmc.fabric-api:fabric-command-api-v2:3.1.0+00cb03469e"
 
     // Optional ModMenu entry point. Never bundled.

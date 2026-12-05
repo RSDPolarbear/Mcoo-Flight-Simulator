@@ -48,8 +48,7 @@ import java.util.function.Consumer;
  * official example's fixed-width scroll-content pattern.
  */
 public final class HiOreSimpleScreen extends Screen {
-    private static final int CONTENT_WIDTH =
-            SizeToken.MODAL_W_MD.value() + SizeToken.TAB_WIDTH_MD.value();
+    private static final int CONTENT_WIDTH = SizeToken.SCENE_WIDE.value();
 
     private final Screen parent;
     private final BetterElytraConfig config;
@@ -73,15 +72,13 @@ public final class HiOreSimpleScreen extends Screen {
 
         IWidgetFactory<OreWidget> factory = this::buildRoot;
         SceneModel model = new SceneModel(
-                SizeToken.MODAL_W_MD,
+                SizeToken.SCENE_WIDE,
                 SizeToken.MODAL_W_MD,
                 OreTokens.DARK,
                 Space.XXS,
                 Space.SM,
                 List.of(factory));
         this.host = HiOreHost.mount(this, model);
-        this.host.scene().root().style().width(CONTENT_WIDTH);
-        this.host.scene().root().markDirty();
     }
 
     private OreWidget buildRoot(ComponentContext context) {

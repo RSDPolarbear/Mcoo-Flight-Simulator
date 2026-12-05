@@ -31,7 +31,7 @@ client/
   - HUD 透明度、机场距离、ILS 提示
   - 简单面板 / 硬核面板两套 UI
 
-简单面板可选使用 [HiOre](https://github.com/GeminiAlpha-1/HiOre) 26.46.56+：
+简单面板可选使用 [HiOre](https://github.com/GeminiAlpha-1/HiOre) 26.46.57+：
 
 - 安装 HiOre → 新版简单面板
 - 未安装 → 回退旧简单面板
@@ -84,7 +84,7 @@ gradle build
 客户端简单面板需要把 HiOre 官方 Release 放到：
 
 ```text
-client/source/libs/hiore-26.46.56+26.2.jar
+client/source/libs/hiore-26.46.57+26.2.jar
 ```
 
 `libs/`、`build/`、`dist/` 不提交。
