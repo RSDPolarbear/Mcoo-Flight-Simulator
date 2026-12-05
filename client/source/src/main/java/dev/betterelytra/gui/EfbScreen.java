@@ -174,7 +174,7 @@ public final class EfbScreen extends Screen {
         String title = this.compact() ? "EFB · FLIGHT BAG" : "EFB  ·  ELECTRONIC FLIGHT BAG";
         graphics.text(this.font, title, sx + 12, sy + 8, 0xFFFFD27F, true);
         if (!this.compact()) {
-            graphics.text(this.font, "鞘翅模拟飞行", sx + 12, sy + 19, 0xFF8FA3B3, true);
+            graphics.text(this.font, "Mcoo 飞行模拟", sx + 12, sy + 19, 0xFF8FA3B3, true);
         }
         graphics.text(this.font, "LIVE", sx + sw - 70, sy + 9, 0xFF6BE07A, true);
         graphics.text(this.font, "×", this.closeX(), this.closeY(), 0xFFB8C8D4, true);

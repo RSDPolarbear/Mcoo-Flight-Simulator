@@ -88,7 +88,7 @@ public final class HiOreSimpleScreen extends Screen {
         OreLayoutGroup root = new OreLayoutGroup(context, LayoutStyle.Direction.COLUMN);
         root.style().width(CONTENT_WIDTH).gap(Space.SM.value()).flexGrow(1.0f);
 
-        OreLabel title = new OreLabel(context, new LiteralText("鞘翅模拟飞行 · 简单面板"),
+        OreLabel title = new OreLabel(context, new LiteralText("Mcoo Flight Simulator · 简单面板"),
                 TypeRole.HEADING, LabelOverflow.ELLIPSIS, SizeToken.MODAL_W_SM.value());
         title.style().width(SizeToken.MODAL_W_SM.value());
         OreButton hardcore = new OreButton(context, ButtonVariant.DANGER, ControlSize.SM,

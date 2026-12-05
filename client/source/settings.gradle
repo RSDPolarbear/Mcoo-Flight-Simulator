@@ -9,4 +9,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'elytra-flight-simulator'
+rootProject.name = 'mcoo-flight-simulator'

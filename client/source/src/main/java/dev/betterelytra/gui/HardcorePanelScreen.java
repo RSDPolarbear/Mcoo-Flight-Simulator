@@ -489,7 +489,7 @@ public final class HardcorePanelScreen extends Screen {
         graphics.fill(0, 0, this.width, TOP, 0xFF0B0E11);
         graphics.fill(0, TOP - 1, this.width, TOP, PanelStyle.EDGE_LIGHT);
         graphics.centeredText(this.font, Component.literal("FLIGHT PANEL"), this.width / 2, 3, PanelStyle.TEXT_TITLE);
-        graphics.centeredText(this.font, Component.literal("鞘翅模拟飞行"), this.width / 2, 13, PanelStyle.TEXT_DIM);
+        graphics.centeredText(this.font, Component.literal("Mcoo Flight Simulator"), this.width / 2, 13, PanelStyle.TEXT_DIM);
 
         int modeX = this.modeX();
         boolean hovered = this.isInside(mouseX, mouseY, modeX, 4, MODE_WIDTH, MODE_HEIGHT);

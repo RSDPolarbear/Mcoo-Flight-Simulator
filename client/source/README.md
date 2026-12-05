@@ -1,4 +1,4 @@
-# 鞘翅模拟飞行 / Elytra Flight Simulator
+# Mcoo Flight Simulator
 
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
@@ -48,7 +48,7 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 
 ## 安装
 
-1. 把 `elytra-flight-simulator-0.1.0+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.2.12+mc26.2.jar` 放进 `mods/`。
 2. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
 3. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
@@ -57,7 +57,7 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
    YACL / architectury / fabric-language-kotlin / cicada（FlightAssistant 与 DaBR 的前置）。
 5. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
 6. 服务端统一导航数据（可选）：服务端安装
-   `elytra-flight-simulator-server-0.1.0+mc26.2.jar`，详见 `鞘翅模拟飞行-server/README.md`。
+   `mcoo-flight-simulator-server-26.2.12+mc26.2.jar`，详见 `鞘翅模拟飞行-server/README.md`。
 
 ## 使用
 

@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class BetterElytraFlight {
     public static final String MOD_ID = "elytra_flight_simulator";
-    public static final String MOD_NAME = "鞘翅模拟飞行";
+    public static final String MOD_NAME = "Mcoo Flight Simulator";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
     private BetterElytraFlight() {

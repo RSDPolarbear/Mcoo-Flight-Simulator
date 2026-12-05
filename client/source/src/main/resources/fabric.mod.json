@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "elytra_flight_simulator",
   "version": "${version}",
-  "name": "鞘翅模拟飞行",
-  "description": "Elytra flight simulation: Airbus-style altitude callouts, a unified settings screen, and a single-jar bundle of FlightAssistant and Do a Barrel Roll.",
+  "name": "Mcoo Flight Simulator",
+  "description": "Mcoo Flight Simulator: Airbus-style altitude callouts, a unified settings screen, and a single-jar bundle of FlightAssistant and Do a Barrel Roll.",
   "authors": [
-    "鞘翅模拟飞行"
+    "RSDPolarbear"
   ],
   "license": "MIT",
   "icon": "assets/elytra_flight_simulator/icon.png",
