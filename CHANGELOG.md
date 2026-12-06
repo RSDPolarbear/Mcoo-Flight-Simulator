@@ -5,6 +5,7 @@
 ### Client
 
 - Added per-player **PAPI client rendering**.
+  - Supports PAPI lamp detection from **Mcoo-Lights-Addition** (`block_display` heads).
   - The client now colours each PAPI lamp head from the local player's eye position every frame.
   - Uses the per-frame `Display.BlockDisplay.blockRenderState()` path, not the cached `getBlockState()`.
   - Thresholds: `6.2° / 4.6° / 1.4° / -0.2°` for heads i0…i3.

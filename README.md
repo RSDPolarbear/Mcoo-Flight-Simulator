@@ -78,6 +78,8 @@ config/elytra_flight_simulator/navdata.json
 
 ### 客户端
 
+- 支持 **Mcoo-Lights-Addition** 的 PAPI 灯检测联动
+- 客户端按本地玩家每帧计算 PAPI 红白，服务端附近玩家状态只作为未装模组时的兜底
 - 模组显示名改为 **Mcoo Flight Simulator**
 - 硬核面板固定为 **640 × 360** 设计尺寸，界面尺寸变化时整体缩放，不再重新排版
 - 硬核面板背景改为半透明，卡片间和面板外可以透出游戏世界
@@ -88,6 +90,15 @@ config/elytra_flight_simulator/navdata.json
 - 修复简单面板标题栏、硬核按钮、FA 设置按钮、完成按钮的对齐
 - 单个「高度呼号总开关」不再套两层容器
 - 移除底部多余的「面板」标题
+
+### Mcoo-Lights-Addition PAPI 联动
+
+- 识别 Mcoo-Lights-Addition 数据包生成的 `block_display` PAPI 灯头
+- 识别条件：`light[level=8]` / `cave_air`，scale 为 `1.6667 / 1 / 1.6667`
+- 四灯头阈值：`6.2° / 4.6° / 1.4° / -0.2°`
+- 玩家绕到灯背面时保持最后一次计算结果
+- 不增加配置开关，默认启用
+- 不需要更新服务端；未安装本模组的玩家仍使用数据包的最近玩家逻辑
 
 ### 服务端
 
