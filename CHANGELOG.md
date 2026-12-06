@@ -1,5 +1,23 @@
 # Changelog
 
+## 26.3.13
+
+### Client
+
+- Added per-player **PAPI client rendering**.
+  - The client now colours each PAPI lamp head from the local player's eye position every frame.
+  - Uses the per-frame `Display.BlockDisplay.blockRenderState()` path, not the cached `getBlockState()`.
+  - Thresholds: `6.2° / 4.6° / 1.4° / -0.2°` for heads i0…i3.
+  - Four lamp heads are identified by nearby display state and ordered by local X.
+  - Looking at the back of a lamp keeps the last computed colour.
+  - No configuration switch; PAPI client rendering is always enabled.
+  - Servers without the client mod still use the datapack's nearest-player PAPI behaviour.
+
+### Server
+
+- No server code changes.
+- Server remains **26.2.12+mc26.2** and is compatible with client 26.3.13.
+
 ## 26.2.13
 
 ### Client

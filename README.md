@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.2.13+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.3.13+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.12+mc26.2** | 独立 `server` 分支 |
 
 客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
@@ -49,7 +49,7 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.2.13+mc26.2.jar
+Mcoo-Flight-Simulator-26.3.13+mc26.2.jar
 hiore-26.46.57+26.2.jar
 ```
 
@@ -74,7 +74,7 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.2.13
+## 最新更新：26.3.13
 
 ### 客户端
 
@@ -93,7 +93,7 @@ config/elytra_flight_simulator/navdata.json
 
 - 本版无服务端代码改动
 - 服务端保持 **26.2.12+mc26.2**
-- 与客户端 **26.2.13** 兼容
+- 与客户端 **26.3.13** 兼容
 
 ## 版本规则
 
@@ -106,7 +106,7 @@ config/elytra_flight_simulator/navdata.json
 例如：
 
 ```text
-26.2.12 -> 26.2.13
+26.2.12 -> 26.3.13
 ```
 
 只有换年份时才归零，功能和修复数字持续累加。

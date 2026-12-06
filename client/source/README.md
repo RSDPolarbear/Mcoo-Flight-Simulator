@@ -48,7 +48,7 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.2.13+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.3.13+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.46.57+** 到 `mods/`；简单面板需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。

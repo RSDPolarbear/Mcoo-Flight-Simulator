@@ -8,7 +8,9 @@
     "FAConfigDisplayMixin",
     "HiddenHudMixin",
     "FAHudScopeMixin",
-    "FAHudColorMixin"
+    "FAHudColorMixin",
+    "PapiDisplayMixin",
+    "PapiBlockDisplayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
