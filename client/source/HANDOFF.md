@@ -11,14 +11,14 @@
 
 ## 1. 一分钟接手
 
-- 主项目：`E:\Harness\鞘翅模拟飞行`
-- 发布 jar：`E:\Harness\鞘翅模拟飞行\dist\鞘翅模拟飞行-0.1.0+mc26.2.jar`
+- 主项目：`E:\Harness\Mcoo-Flight-Simulator\client`
+- 发布 jar：`E:\Harness\Mcoo-Flight-Simulator\client\dist\鞘翅模拟飞行-0.1.0+mc26.2.jar`
 - 当前安装：`E:\Minecraft\PCL\.minecraft\versions\26.2-Fabric 0.19.3\mods\[鞘翅模拟飞行]elytra-flight-simulator-0.1.0+mc26.2.jar`
 - 新配置：`config/elytra_flight_simulator.json`
 - 旧配置（只保留，不再读写）：`config/better_elytra_flight.json`
 - 旧 ID 归档：`E:\Harness\_archive\更好的鞘翅飞行-旧ID版`
-- 服务端伴随模组：`E:\Harness\鞘翅模拟飞行-server`
-- 全量备份：`E:\Harness\_backups\鞘翅模拟飞行-全量备份-2026-11-19.zip`
+- 服务端伴随模组：`E:\Harness\Mcoo-Flight-Simulator\client-server`
+- 全量备份：`E:\Harness\Mcoo-Flight-Simulator\backups\鞘翅模拟飞行-全量备份-2026-11-19.zip`
 
 只允许安装一个版本；不要同时放新 ID 和旧 ID jar，否则内置的 FlightAssistant / Do a Barrel Roll 会重复加载。
 
@@ -35,7 +35,7 @@
 
 ```powershell
 $env:JAVA_HOME = "C:\Users\Lenovo\AppData\Roaming\.minecraft\runtime\java-runtime-epsilon"
-& "E:\Harness\_tools\gradle-9.9.1\bin\gradle.bat" -p "E:\Harness\鞘翅模拟飞行" build --no-daemon --console=plain
+& "E:\Harness\_tools\gradle-9.9.1\bin\gradle.bat" -p "E:\Harness\Mcoo-Flight-Simulator\client" build --no-daemon --console=plain
 ```
 
 产物：
@@ -47,7 +47,7 @@ build\libs\elytra-flight-simulator-0.1.0+mc26.2.jar
 安装：
 
 ```powershell
-Copy-Item "E:\Harness\鞘翅模拟飞行\build\libs\elytra-flight-simulator-0.1.0+mc26.2.jar" `
+Copy-Item "E:\Harness\Mcoo-Flight-Simulator\client\build\libs\elytra-flight-simulator-0.1.0+mc26.2.jar" `
   "E:\Minecraft\PCL\.minecraft\versions\26.2-Fabric 0.19.3\mods\[鞘翅模拟飞行]elytra-flight-simulator-0.1.0+mc26.2.jar" -Force
 ```
 
@@ -184,7 +184,7 @@ dist/                              发布 jar
 - FLIGHT DIRECTOR 的电门格子是 84×40 的整块矩形，靠矩形中心与旋钮圆心对齐；以后调整高度时要同时改 `PanelSwitch` 的格子高度，不然会破坏对齐。
 - 原生文件对话框会阻塞渲染线程，测试时不要连续点。
 - `debug_open.ps1` 结束时可能强制结束所有 Java 进程；**用户游戏开着时不要运行**。
-- `test_hardcore_capture.ps1` 会在隔离目录 `_test2` 启动，只杀测试进程；它读取 `E:\Harness\_build\better-elytra-flight.jar`，测试前把新 jar 复制进去。
+- `test_hardcore_capture.ps1` 会在隔离目录 `_test2` 启动，只杀测试进程；它读取 `E:\Harness\Mcoo-Flight-Simulator\tests\build\better-elytra-flight.jar`，测试前把新 jar 复制进去。
 
 ---
 
@@ -199,9 +199,9 @@ dist/                              发布 jar
 
 ## 9. 备份
 
-- 全量备份：`E:\Harness\_backups\鞘翅模拟飞行-全量备份-2026-11-19.zip`
+- 全量备份：`E:\Harness\Mcoo-Flight-Simulator\backups\鞘翅模拟飞行-全量备份-2026-11-19.zip`
 - 校验：同目录 `.sha256`
-- 备份说明：`E:\Harness\_backups\备份说明.txt`
+- 备份说明：`E:\Harness\Mcoo-Flight-Simulator\backups\备份说明.txt`
 - 备份内容包含主项目、旧 ID 归档、脚本、截图、当前 jar/配置
 - 不包含 `.gradle`、`_tools` Gradle 发行版、`_test2` 测试游戏目录
 
@@ -214,7 +214,7 @@ dist/                              发布 jar
 - `E:\Harness\autoflight_test.ps1`：点击三挡电门/输入框
 - `E:\Harness\drag_test.ps1`、`hardcore_test.ps1`：旧的拖动/点击测试，布局改动后坐标可能已过期
 
-截图目录：`E:\Harness\_captures`
+截图目录：`E:\Harness\Mcoo-Flight-Simulator\tests\captures`
 
 ---
 
@@ -256,7 +256,7 @@ docs/navdata.example.json
 ### 地形瓦片（可选，离线生成）
 
 - 客户端读取 `config/elytra_flight_simulator/terrain/index.json` 和同名 PNG
-- 生成器：`E:\Harness\地形地图生成器\terrain_generator.py` / 便携版 exe
+- 生成器：`E:\Harness\Mcoo-Flight-Simulator\tools\terrain-generator\terrain_generator.py` / 便携版 exe
 - 输入服务器存档的 `region/*.mca` + navdata，输出机场周边高程着色图 + 10 格等高线
 - 航图在网格下方叠加瓦片，右上角显示「地形已加载」
 - 当前是“服主生成一次，玩家复制 terrain 文件夹”的分发方式；companion 暂不下发地形
@@ -271,7 +271,7 @@ src/main/java/dev/betterelytra/gui/FlightPlanProfileScreen.java 航线高度剖�
 
 ### 服务端伴随模组
 
-项目：`E:\Harness\鞘翅模拟飞行-server`
+项目：`E:\Harness\Mcoo-Flight-Simulator\client-server`
 
 ```text
 src/main/java/dev/betterelytra/server/
@@ -290,13 +290,13 @@ src/main/java/dev/betterelytra/server/
 构建：
 
 ```powershell
-& "E:\Harness\_tools\gradle-9.9.1\bin\gradle.bat" -p "E:\Harness\鞘翅模拟飞行-server" build --no-daemon --console=plain
+& "E:\Harness\_tools\gradle-9.9.1\bin\gradle.bat" -p "E:\Harness\Mcoo-Flight-Simulator\client-server" build --no-daemon --console=plain
 ```
 
 产物：
 
 ```text
-E:\Harness\鞘翅模拟飞行-server\build\libs\elytra-flight-simulator-server-0.1.0+mc26.2.jar
+E:\Harness\Mcoo-Flight-Simulator\client-server\build\libs\elytra-flight-simulator-server-0.1.0+mc26.2.jar
 ```
 
 ### 已验证

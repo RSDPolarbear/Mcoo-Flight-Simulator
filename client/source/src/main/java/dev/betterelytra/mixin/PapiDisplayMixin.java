@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -30,20 +29,21 @@ import java.util.concurrent.ConcurrentHashMap;
  * Client-side PAPI colouring.
  *
  * <p>The datapack stores each lamp head as a block_display whose block_state is
- * either light[level=8] (white) or cave_air (red). The server updates those states
- * for the nearest player only. This mixin replaces the block render state during
- * the per-frame extraction path using the local player's eye position, so every
- * player sees their own PAPI indication.</p>
+ * either white_concrete (white) or red_concrete (red). The server updates those
+ * states for the nearest player only. This mixin replaces the block render state
+ * during the per-frame extraction path using the local player's eye position, so
+ * every player sees their own PAPI indication.</p>
  */
 @Mixin(Display.BlockDisplay.class)
 public abstract class PapiDisplayMixin {
-    private static final float PAPI_SCALE = 1.6667f;
-    private static final float PAPI_SCALE_EPSILON = 0.06f;
+    private static final float PAPI_SCALE_X = 0.6f;
+    private static final float PAPI_SCALE_Y = 0.6f;
+    private static final float PAPI_SCALE_Z = 0.075f;
+    private static final float PAPI_SCALE_EPSILON = 0.01f;
     private static final double PAPI_CENTER_OFFSET = 1.5;
     private static final float[] THRESHOLDS = {6.2f, 4.6f, 1.4f, -0.2f};
-    private static final BlockState WHITE = Blocks.LIGHT.defaultBlockState()
-            .setValue(LightBlock.LEVEL, 8);
-    private static final BlockState RED = Blocks.CAVE_AIR.defaultBlockState();
+    private static final BlockState WHITE = Blocks.CONCRETE.white().defaultBlockState();
+    private static final BlockState RED = Blocks.CONCRETE.red().defaultBlockState();
     private static final Display.BlockDisplay.BlockRenderState WHITE_STATE =
             new Display.BlockDisplay.BlockRenderState(WHITE);
     private static final Display.BlockDisplay.BlockRenderState RED_STATE =
@@ -101,8 +101,7 @@ public abstract class PapiDisplayMixin {
     }
 
     private static boolean isPapiHead(Display.BlockDisplay display, BlockState state) {
-        boolean colourState = state.is(Blocks.CAVE_AIR)
-                || (state.is(Blocks.LIGHT) && state.getValue(LightBlock.LEVEL) == 8);
+        boolean colourState = state.is(Blocks.CONCRETE.white()) || state.is(Blocks.CONCRETE.red());
         if (!colourState) {
             return false;
         }
@@ -111,9 +110,9 @@ public abstract class PapiDisplayMixin {
             return false;
         }
         Vector3fc scale = transformation.scale();
-        return Math.abs(scale.x() - PAPI_SCALE) <= PAPI_SCALE_EPSILON
-                && Math.abs(scale.y() - 1.0f) <= PAPI_SCALE_EPSILON
-                && Math.abs(scale.z() - PAPI_SCALE) <= PAPI_SCALE_EPSILON;
+        return Math.abs(scale.x() - PAPI_SCALE_X) <= PAPI_SCALE_EPSILON
+                && Math.abs(scale.y() - PAPI_SCALE_Y) <= PAPI_SCALE_EPSILON
+                && Math.abs(scale.z() - PAPI_SCALE_Z) <= PAPI_SCALE_EPSILON;
     }
 
     private static Transformation transformation(Display.BlockDisplay display) {

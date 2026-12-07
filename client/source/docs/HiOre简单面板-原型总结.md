@@ -42,13 +42,13 @@
 测试文件：
 
 ```text
-E:\Harness\鞘翅模拟飞行\dist\HiOre测试版\
+E:\Harness\Mcoo-Flight-Simulator\client\dist\HiOre测试版\
 ```
 
 测试实例：
 
 ```text
-E:\Harness\_test_hiore\launch.bat
+E:\Harness\Mcoo-Flight-Simulator\tests\profiles\hiore\launch.bat
 ```
 
 ---
@@ -78,7 +78,7 @@ E:\Harness\_test_hiore\launch.bat
 最新截图：
 
 ```text
-E:\Harness\_captures\hiore-simple.png
+E:\Harness\Mcoo-Flight-Simulator\tests\captures\hiore-simple.png
 ```
 
 仍待完善：
@@ -310,10 +310,10 @@ scrollPane 内容设置 minHeight
 ## 7. 相关文件
 
 ```text
-E:\Harness\鞘翅模拟飞行\src\main\java\dev\betterelytra\gui\HiOreSimpleScreen.java
-E:\Harness\鞘翅模拟飞行\src\main\java\dev\betterelytra\gui\HiOreSupport.java
-E:\Harness\鞘翅模拟飞行\dist\HiOre测试版\
-E:\Harness\_captures\hiore-simple.png
+E:\Harness\Mcoo-Flight-Simulator\client\src\main\java\dev\betterelytra\gui\HiOreSimpleScreen.java
+E:\Harness\Mcoo-Flight-Simulator\client\src\main\java\dev\betterelytra\gui\HiOreSupport.java
+E:\Harness\Mcoo-Flight-Simulator\client\dist\HiOre测试版\
+E:\Harness\Mcoo-Flight-Simulator\tests\captures\hiore-simple.png
 ```
 
 HiOre 仓库：

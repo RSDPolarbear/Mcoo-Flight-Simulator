@@ -1,126 +1,121 @@
-# PAPI 客户端渲染 · 交接文档
+> **实现备注**：Minecraft 26.2 的 Java API 通过 `Blocks.CONCRETE.white()` / `Blocks.CONCRETE.red()` 取得混凝土方块；NBT/block_state 显示仍是 `minecraft:white_concrete` / `minecraft:red_concrete`。本项目已按此适配。
 
-> 由灯光项目（Mcoo-Lights-addition）提交给飞行模拟模组（Mcoo Flight Simulator）的对接说明。
-> 写入时间：2026-12-06
+# PAPI 灯头识别契约变更（Mcoo-Lights-Addition 26.8.0）
 
-## 1. 目标
+> 交接对象：**Mcoo Flight Simulator**（`E:\Harness\Mcoo-Flight-Simulator`）
+> 发出方：Mcoo-Lights-Addition 26.8.0
+> 性质：**破坏性契约变更**（识别用的 `block_state` 与 `scale` 都换了）
+> 需要改的文件：`client/src/main/java/dev/betterelytra/mixin/PapiDisplayMixin.java`（唯一一处）
+> 建议模组版本：`26.3.13` → **`26.4.0`**（按本项目「功能更新加第二位」规则）
 
-PAPI 灯目前由**服务端数据包**按"最近玩家"切换红/白。这有两个固有限制：
+---
 
-- 全局状态：多人时所有人看到同一个颜色
-- 近处需要冻结（10 格门限），否则玩家一跳就全白
+## 1. 为什么改
 
-如果客户端装了飞行模拟模组，就改由**客户端按本地玩家**算颜色并渲染，服务端状态只给未装模组的玩家看。
+灯光项目 26.8.0 把 PAPI 也改成了**纯原版方块**，目标是整个灯光包不再依赖专用资源包。
+原来灯头用 `light[level=8]`（白）/ `cave_air`（红）当"颜色载体"，这两个方块的外观完全来自资源包里的自定义模型；
+现在改成 `white_concrete` / `red_concrete`，外观由原版方块自带。
 
-## 2. 数据包侧现状（模组需要识别的信号）
+## 2. 新旧契约对照
 
-一盏 `PAPI灯` 由 1 个灯体 + 4 个灯头组成，全部是 `minecraft:block_display` 实体：
+| 项 | 旧（≤ 26.7.0） | **新（26.8.0）** |
+| :--- | :--- | :--- |
+| 白色灯头 `block_state` | `minecraft:light[level=8]` | **`minecraft:white_concrete`** |
+| 红色灯头 `block_state` | `minecraft:cave_air` | **`minecraft:red_concrete`** |
+| 灯头 `transformation.scale` | `[1.6667, 1.0, 1.6667]` | **[0.6, 0.6, 0.075]** |
+| 灯头世界尺寸 | 0.6 × 0.6 × 0.075（靠模型内部比例 + 1.6667 缩放凑出） | 0.6 × 0.6 × 0.075（直接由 scale 决定） |
+| 灯罩中心 = 实体 y + | 1.5 | **1.5（不变）** |
+| 灯头朝向 | `left_rotation` 四元数 | **不变** |
+| 灯头沿灯面方向偏移 | 0 | **-0.06 格**（沿局部 −Z 前移，让灯面从面板里凸出来；对角度计算无影响） |
+| 四灯头间距 / i0..i3 顺序 | 1.1667 格、localX 升序 | **不变** |
+| 阈值 | 6.2 / 4.6 / 1.4 / -0.2 度 | **不变** |
+| 灯体 | `void_air` + 资源包模型 | `gray_concrete` 7 件（底座/立柱/横梁/4 面板），**不参与识别** |
 
-| 部件 | block_state | 说明 |
-|---|---|---|
-| 灯体 | `minecraft:void_air` | 金属外壳，静态 |
-| 灯头 ×4 | `minecraft:light[level=8]`（白）或 `minecraft:cave_air`（红） | 会被服务端每 5 tick 切换 |
+> 灯头实体仍然只有 4 个、仍是 `block_display`、Tags 仍然不同步到客户端。
 
-同步到客户端、可用于识别的字段：
+## 3. 需要改的代码（逐段）
 
-- `block_state`：`light{level:"8"}` 或 `cave_air`（**当前颜色**）
-- `transformation`：`scale:[1.6667,1,1.6667]`，`left_rotation` 为朝向四元数
-- 位置：4 个灯头沿灯面方向排成一行，间距 1.1667 格
-- **注意：实体 Tags 不同步到客户端**，不能用 tag 识别
+文件：`client/src/main/java/dev/betterelytra/mixin/PapiDisplayMixin.java`
 
-几何约定（模组渲染时用）：
-
-- 灯座方块角 = 实体坐标；灯罩中心 = 实体 y + **1.5** 格
-- 灯罩尺寸：**0.75 × 0.75** 格（世界尺寸，已含 1.6667 缩放）
-- 灯头朝向：模型局部 **-Z** 为灯面法线
-- 整灯尺寸：5 格宽 × 2 格高
-
-## 3. 模组侧实现方案（推荐）
-
-**不画自定义几何**，而是**在渲染时把灯头的 block_state 换成正确颜色**，让原版 block_display 渲染流程完成剩余工作。
+### 3.1 常量
 
 ```java
-// 伪代码
-BlockState real = display.getBlockState();          // light[8] 或 cave_air
-if (!isPapiHead(display, real)) return real;        // scale≈1.6667 且是这两种状态之一
+// 旧
+private static final float PAPI_SCALE = 1.6667f;
+private static final float PAPI_SCALE_EPSILON = 0.06f;
+private static final BlockState WHITE = Blocks.LIGHT.defaultBlockState()
+        .setValue(LightBlock.LEVEL, 8);
+private static final BlockState RED = Blocks.CAVE_AIR.defaultBlockState();
 
-Vec3 eye = Minecraft.getInstance().player.getEyePosition();
-double height = eye.y - (display.getY() + 1.5);
-
-// 把"玩家 - 灯"向量旋转到灯的局部坐标系
-Vec3 d = eye.subtract(display.position());
-Quaternionf q = display.renderState().transformation().getLeftRotation(); // 见 §4
-Vec3 local = inverseRotate(q, d);
-
-double forward = -local.z;      // 灯面朝 -Z，玩家在正面时为正
-double dist    = forward;
-
-double angle = Math.toDegrees(Math.atan2(height, dist));
-BlockState want = (forward > 0.5 && angle > threshold) ? WHITE : RED;
-// threshold 按 4 个灯头不同（见 §5）
-return want;
+// 新
+private static final float PAPI_SCALE_X = 0.6f;
+private static final float PAPI_SCALE_Y = 0.6f;
+private static final float PAPI_SCALE_Z = 0.075f;
+private static final float PAPI_SCALE_EPSILON = 0.01f;
+private static final BlockState WHITE = Blocks.WHITE_CONCRETE.defaultBlockState();
+private static final BlockState RED = Blocks.RED_CONCRETE.defaultBlockState();
 ```
 
-**Hook 点（26.2）**
+`PAPI_CENTER_OFFSET = 1.5`、`THRESHOLDS`、`WHITE_STATE` / `RED_STATE` 两个静态 `BlockRenderState` **都不用动**。
 
-- 包：`net.minecraft.client.renderer.entity.DisplayRenderer$BlockDisplayRenderer`
-- 方法：`extractRenderState(Display, DisplayEntityRenderState, float)`
-- 该方法的产物 `BlockDisplayEntityRenderState.blockModel` 决定最终模型
-- 最省事的做法：mixin `Display$BlockDisplay.getBlockState()`（**私有**方法，mixin 可注入），按玩家角度返回 `light[8]` / `cave_air`
+### 3.2 识别条件
 
-`getBlockState()` 在 `net.minecraft.world.entity.Display$BlockDisplay` 里是 `private`，javap 已确认；渲染状态更新时会调用它。
+```java
+// 旧
+private static boolean isPapiHead(Display.BlockDisplay display, BlockState state) {
+    boolean colourState = state.is(Blocks.CAVE_AIR)
+            || (state.is(Blocks.LIGHT) && state.getValue(LightBlock.LEVEL) == 8);
+    ...
+    return Math.abs(scale.x() - PAPI_SCALE) <= PAPI_SCALE_EPSILON
+            && Math.abs(scale.y() - 1.0f) <= PAPI_SCALE_EPSILON
+            && Math.abs(scale.z() - PAPI_SCALE) <= PAPI_SCALE_EPSILON;
+}
 
-## 4. 已核对的 26.2 API 事实（用 `lib-096.jar` javap 验证）
+// 新
+private static boolean isPapiHead(Display.BlockDisplay display, BlockState state) {
+    boolean colourState = state.is(Blocks.WHITE_CONCRETE) || state.is(Blocks.RED_CONCRETE);
+    ...
+    return Math.abs(scale.x() - PAPI_SCALE_X) <= PAPI_SCALE_EPSILON
+            && Math.abs(scale.y() - PAPI_SCALE_Y) <= PAPI_SCALE_EPSILON
+            && Math.abs(scale.z() - PAPI_SCALE_Z) <= PAPI_SCALE_EPSILON;
+}
+```
 
-| 名称 | 位置 | 备注 |
-|---|---|---|
-| `Display$BlockDisplay` | `net.minecraft.world.entity.Display$BlockDisplay` | `private BlockState getBlockState()`、`public BlockDisplay$BlockRenderState blockRenderState()` |
-| `Display.renderState()` | `net.minecraft.world.entity.Display` | 返回 `Display$RenderState` |
-| `Transformation` | `com.mojang.math.Transformation` | 注意不在 `net.minecraft.util` |
-| `BlockDisplayRenderer` | `net.minecraft.client.renderer.entity.DisplayRenderer$BlockDisplayRenderer` | `extractRenderState(...)`、字段 `blockModelResolver` |
-| `BlockDisplayEntityRenderState` | `net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState` | 字段 `blockModel` |
-| 渲染提交 | `SubmitNodeCollector` | 26.2 的新渲染架构，尽量不要自己画几何 |
+### 3.3 清理
 
-> 26.2 的渲染已改成"render state + submit"模式，直接画 `VertexConsumer` 的旧写法不再适用；这也是推荐"换 block_state"而不是"自己画四边形"的原因。
+- 删掉不再使用的 `import net.minecraft.world.level.block.LightBlock;`
+- 注释里 `light[level=8] / cave_air` 的描述改成 `white_concrete / red_concrete`
 
-## 5. 阈值（与数据包一致）
+## 4. 兼容性
 
-下滑角 3°，四个灯头（`i0..i3`，沿灯排方向）：
+- **不能同时兼容旧包**：识别条件换了之后，≤26.7.0 的旧灯头（`light[8]`/`cave_air`）不再被覆盖，会退回服务端"最近玩家"逻辑（能跑，但多人各自视角失效）。
+- 建议：模组 `fabric.mod.json` 或 README 里注明「需要 Mcoo-Lights-Addition **26.8.0+**」；或按下面方式做双版本兼容（可选）：
 
-| 灯头 | 阈值 | 含义 |
-|---|---|---|
-| i0 | 6.2° | 最高，最后变白 |
-| i1 | 4.6° | |
-| i2 | 1.4° | |
-| i3 | -0.2° | 最低，最先变白 |
+  ```java
+  // 可选：同时认新旧（渲染状态要跟识别结果对应，否则外观会错）
+  boolean oldState = state.is(Blocks.CAVE_AIR)
+          || (state.is(Blocks.LIGHT) && state.getValue(LightBlock.LEVEL) == 8);
+  boolean newState = state.is(Blocks.WHITE_CONCRETE) || state.is(Blocks.RED_CONCRETE);
+  ```
+  注意旧灯头的 scale 是 `[1.6667, 1, 1.6667]`、新灯头是 `[0.6, 0.6, 0.075]`，两条 scale 校验要分开写。
 
-判定：`angle > threshold` → 白，否则红。
+## 5. 数据包侧注意事项（给灯光项目自己）
 
-数据包里的实现用 `tan²` 常数（1180/647/60/1）避免开方，模组直接用 `atan2` 即可。
+`papi_head_update.mcfunction` **每 5 tick** 会用 `data merge` 重设灯头 `transformation`，那里也写死了 scale/rotation。
+改灯头几何时**两处都要改**（召唤处 + 这个 tick merge），否则会出现"4 个大立方体拼成一整块板"的现象（26.7.0→26.8.0 已经踩过）。
 
-加 ±10% 迟滞是可选的（模组里每帧重算，本来就不抖，可以不加）。
+## 6. 验证清单（模组侧）
 
-## 6. 与服务端的配合
+1. `gradle build`（客户端）通过；
+2. 启动客户端，确认无 Mixin 报错；
+3. 进装有 Mcoo-Lights-Addition 26.8.0 的世界，面朝 PAPI 上下移动：
+   - 每条跑道 4 个灯头颜色随视角变化；
+   - 两个玩家同时看同一台 PAPI，颜色各自独立；
+   - 服务端没装模组也照常（数据包兜底）。
+4. 截图或日志存 `tests/`（按本项目铁律八）。
 
-- 服务端数据包**不需要改**，继续给未装模组的玩家提供近似效果
-- 装了模组的客户端会用自己的颜色覆盖，因此需要**屏蔽原渲染**——如果采用"换 block_state"方案，天然就是覆盖，不需要额外屏蔽
-- 建议在模组配置里加开关：`客户端 PAPI 渲染`（默认开），关掉就回到看服务端颜色
+## 7. 参考
 
-## 7. 测试清单
-
-1. 装模组 + 资源包，放一盏 `PAPI灯`（自动朝玩家）
-2. 站在正面 ≥10 格、3° 高度 → 应看到 2 白 2 红
-3. 抬高到 7° → 4 白；降到 1° → 3 红 1 白；0° → 4 红
-4. 绕到灯背面 → 颜色不应变化（模组可保持最后一次判定）
-5. 两个玩家在不同高度 → 各自看到不同组合（这是模组方案的核心收益）
-6. 卸载模组 → 回到服务端近似效果
-
-## 8. 本机未能编译的说明
-
-这台机器上：
-
-- 项目没有 `gradlew`（wrapper 缺失）
-- 默认 `java` 是 18（项目要求 25，`.minecraft/runtime/java-runtime-epsilon` 是 25 ✅）
-- `~/.gradle/wrapper/dists` 只有 gradle 8.1.1，而 loom 1.19.4 需要更新的 Gradle
-
-所以本次**没有把 Java 代码写进 `src/`**（避免提交未编译验证的代码），只留了这份实现说明。等确认构建命令后可直接按 §3 落地，预计 150~250 行。
+- 数据包侧契约：`E:\Harness\Mcoo-Lights-Addition\docs\PAPI-MOD-CONTRACT.md`
+- 灯头/灯体件表：`E:\Harness\Mcoo-Lights-Addition\tools\gen_papi.py`
+- 几何与渲染链：`E:\Harness\Mcoo-Lights-Addition\docs\DISPLAY-RENDERING.md` §4.3

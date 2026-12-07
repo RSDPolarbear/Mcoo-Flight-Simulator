@@ -1,5 +1,24 @@
 # Changelog
 
+## 26.4.0
+
+### Client
+
+- Updated PAPI head detection for **Mcoo-Lights-Addition 26.8.0**.
+  - White heads: `minecraft:white_concrete`
+  - Red heads: `minecraft:red_concrete`
+  - Scale: `0.6 / 0.6 / 0.075` (epsilon `0.01`)
+  - Java API uses `Blocks.CONCRETE.white()` / `Blocks.CONCRETE.red()`; NBT names remain `white_concrete` / `red_concrete`.
+  - Head spacing, local-X ordering, center offset `1.5`, and thresholds `6.2° / 4.6° / 1.4° / -0.2°` are unchanged.
+  - The per-frame `Display.BlockDisplay.blockRenderState()` hook is unchanged.
+  - Lamp heads from 26.7.0 and older (`light[level=8]` / `cave_air`) are no longer recognised and fall back to the datapack's nearest-player behaviour.
+  - PAPI client rendering remains always enabled.
+
+### Server
+
+- No server code changes.
+- Server remains **26.2.12+mc26.2** and is compatible with client 26.4.0.
+
 ## 26.3.13
 
 ### Client

@@ -40,7 +40,7 @@
 也可以在我们的测试页面复现：
 
 ```text
-E:\Harness\_captures\hiore-simple.png
+E:\Harness\Mcoo-Flight-Simulator\tests\captures\hiore-simple.png
 ```
 
 页面行为：
@@ -161,8 +161,8 @@ public OreWidget hitTest(float x, float y) {
 - 但滚动后点击“5 格”开关，状态仍然没有变化
 - 点击前后截图：
 
-  - E:\Harness\_captures\hiore-new-scrolled.png
-  - E:\Harness\_captures\hiore-new-click.png
+  - E:\Harness\Mcoo-Flight-Simulator\tests\captures\hiore-new-scrolled.png
+  - E:\Harness\Mcoo-Flight-Simulator\tests\captures\hiore-new-click.png
 
 也就是说：
 

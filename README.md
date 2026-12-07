@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.3.13+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.4.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.12+mc26.2** | 独立 `server` 分支 |
 
 客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
@@ -22,6 +22,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 | Fabric API | 0.160.0+26.2 | 必需 |
 | Java | 25 | 必需 |
 | [HiOre](https://github.com/GeminiAlpha-1/HiOre) | ≥ 26.46.57 | **必需**，独立前置，不内嵌 |
+| Mcoo-Lights-Addition | ≥ 26.8.0 | PAPI 客户端渲染需要；不装灯包时该功能无效果 |
 | YACL | 3.9.6+26.2 | 必需（FlightAssistant 依赖） |
 | Architectury | 21.0.3 | 必需（FlightAssistant 依赖） |
 | Fabric Language Kotlin | 1.13.13+kotlin.2.4.10 | 必需（FlightAssistant / DaBR 依赖） |
@@ -49,7 +50,7 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.3.13+mc26.2.jar
+Mcoo-Flight-Simulator-26.4.0+mc26.2.jar
 hiore-26.46.57+26.2.jar
 ```
 
@@ -74,14 +75,25 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.3.13
+## 最新更新：26.4.0
 
 ### 客户端
 
+- 适配 **Mcoo-Lights-Addition 26.8.0+** 的 PAPI 灯头契约
+  - 灯头识别改为 `white_concrete` / `red_concrete`
+  - scale 校验改为 `0.6 / 0.6 / 0.075`
+  - 四灯头 localX 顺序与阈值保持不变
+  - 旧版 `light[8]` / `cave_air` 灯头不再识别，会退回服务端近似逻辑
+- PAPI 客户端渲染保持每帧 `blockRenderState()` 路径，默认开启
+- **Mcoo-Lights-Addition 26.8.0+** 是 PAPI 功能的前置；不装灯包时该功能无效果
+- 服务端保持 `26.2.12`，无需更新
+
+### 26.3.13 主要内容
+
 - 支持 **Mcoo-Lights-Addition** 的 PAPI 灯检测联动
-- 客户端按本地玩家每帧计算 PAPI 红白，服务端附近玩家状态只作为未装模组时的兜底
+- 客户端按本地玩家每帧计算 PAPI 红白，服务端状态只给未装模组玩家兜底
 - 模组显示名改为 **Mcoo Flight Simulator**
-- 硬核面板固定为 **640 × 360** 设计尺寸，界面尺寸变化时整体缩放，不再重新排版
+- 硬核面板固定为 **640 × 360** 设计尺寸，界面尺寸变化时整体缩放
 - 硬核面板背景改为半透明，卡片间和面板外可以透出游戏世界
 - 修复硬核面板缩放后的鼠标点击、拖动、滚轮和裁剪区域
 - 移除旧版简单面板，简单面板统一使用 HiOre
