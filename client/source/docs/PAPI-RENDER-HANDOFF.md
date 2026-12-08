@@ -52,8 +52,8 @@ private static final float PAPI_SCALE_X = 0.6f;
 private static final float PAPI_SCALE_Y = 0.6f;
 private static final float PAPI_SCALE_Z = 0.075f;
 private static final float PAPI_SCALE_EPSILON = 0.01f;
-private static final BlockState WHITE = Blocks.WHITE_CONCRETE.defaultBlockState();
-private static final BlockState RED = Blocks.RED_CONCRETE.defaultBlockState();
+private static final BlockState WHITE = Blocks.CONCRETE.white().defaultBlockState();
+private static final BlockState RED = Blocks.CONCRETE.red().defaultBlockState();
 ```
 
 `PAPI_CENTER_OFFSET = 1.5`、`THRESHOLDS`、`WHITE_STATE` / `RED_STATE` 两个静态 `BlockRenderState` **都不用动**。
@@ -73,7 +73,7 @@ private static boolean isPapiHead(Display.BlockDisplay display, BlockState state
 
 // 新
 private static boolean isPapiHead(Display.BlockDisplay display, BlockState state) {
-    boolean colourState = state.is(Blocks.WHITE_CONCRETE) || state.is(Blocks.RED_CONCRETE);
+    boolean colourState = state.is(Blocks.CONCRETE.white()) || state.is(Blocks.CONCRETE.red());
     ...
     return Math.abs(scale.x() - PAPI_SCALE_X) <= PAPI_SCALE_EPSILON
             && Math.abs(scale.y() - PAPI_SCALE_Y) <= PAPI_SCALE_EPSILON
@@ -95,7 +95,7 @@ private static boolean isPapiHead(Display.BlockDisplay display, BlockState state
   // 可选：同时认新旧（渲染状态要跟识别结果对应，否则外观会错）
   boolean oldState = state.is(Blocks.CAVE_AIR)
           || (state.is(Blocks.LIGHT) && state.getValue(LightBlock.LEVEL) == 8);
-  boolean newState = state.is(Blocks.WHITE_CONCRETE) || state.is(Blocks.RED_CONCRETE);
+  boolean newState = state.is(Blocks.CONCRETE.white()) || state.is(Blocks.CONCRETE.red());
   ```
   注意旧灯头的 scale 是 `[1.6667, 1, 1.6667]`、新灯头是 `[0.6, 0.6, 0.075]`，两条 scale 校验要分开写。
 
