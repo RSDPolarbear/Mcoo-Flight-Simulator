@@ -1,5 +1,22 @@
 # Changelog
 
+## 26.5.0
+
+### Client
+
+- Removed the PAPI client rendering feature.
+  - Deleted `PapiDisplayMixin` and `PapiBlockDisplayAccessor`; the mixin config no longer lists them.
+  - Removed the per-frame `Display.BlockDisplay#blockRenderState()` hook and lamp-head detection.
+  - PAPI indication is now provided by a separate PAPI mod; this mod no longer reads `block_display` lamp heads.
+  - Without that separate mod, lamps keep the datapack's nearest-player behaviour.
+- Removed the PAPI contract documents from `docs/`.
+- No other client behaviour changed: height callouts, FlightAssistant, Do a Barrel Roll, EFB/flight plan/nav, and both panels are untouched.
+
+### Server
+
+- No server code changes.
+- Server remains **26.2.12+mc26.2** and is compatible with client 26.5.0.
+
 ## 26.4.0
 
 ### Client

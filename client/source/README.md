@@ -48,17 +48,16 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.4.0+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.5.0+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.46.57+** 到 `mods/`；简单面板需要它，缺失时模组不会加载。
-3. PAPI 客户端渲染需要 **Mcoo-Lights-Addition 26.8.0+**；旧灯包会退回服务端近似逻辑。
-4. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
+3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
-5. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
+4. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
    重复安装会导致 mod id 冲突。
-6. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
+5. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
    YACL / architectury / fabric-language-kotlin / cicada（FlightAssistant 与 DaBR 的前置）。
-7. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
-8. 服务端统一导航数据（可选）：服务端安装
+6. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
+7. 服务端统一导航数据（可选）：服务端安装
    `mcoo-flight-simulator-server-26.2.12+mc26.2.jar`，详见 `server/README.md`。
 
 ## 使用

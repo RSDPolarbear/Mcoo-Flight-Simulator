@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.4.0+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.5.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.12+mc26.2** | 独立 `server` 分支 |
 
 客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
@@ -22,7 +22,6 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 | Fabric API | 0.160.0+26.2 | 必需 |
 | Java | 25 | 必需 |
 | [HiOre](https://github.com/GeminiAlpha-1/HiOre) | ≥ 26.46.57 | **必需**，独立前置，不内嵌 |
-| Mcoo-Lights-Addition | ≥ 26.8.0 | PAPI 客户端渲染需要；不装灯包时该功能无效果 |
 | YACL | 3.9.6+26.2 | 必需（FlightAssistant 依赖） |
 | Architectury | 21.0.3 | 必需（FlightAssistant 依赖） |
 | Fabric Language Kotlin | 1.13.13+kotlin.2.4.10 | 必需（FlightAssistant / DaBR 依赖） |
@@ -50,7 +49,7 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.4.0+mc26.2.jar
+Mcoo-Flight-Simulator-26.5.0+mc26.2.jar
 hiore-26.46.57+26.2.jar
 ```
 
@@ -75,23 +74,18 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.4.0
+## 最新更新：26.5.0
 
 ### 客户端
 
-- 适配 **Mcoo-Lights-Addition 26.8.0+** 的 PAPI 灯头契约
-  - 灯头识别改为 `white_concrete` / `red_concrete`
-  - scale 校验改为 `0.6 / 0.6 / 0.075`
-  - 四灯头 localX 顺序与阈值保持不变
-  - 旧版 `light[8]` / `cave_air` 灯头不再识别，会退回服务端近似逻辑
-- PAPI 客户端渲染保持每帧 `blockRenderState()` 路径，默认开启
-- **Mcoo-Lights-Addition 26.8.0+** 是 PAPI 功能的前置；不装灯包时该功能无效果
+- **PAPI 功能已移出本模组**：删除 PAPI 灯头识别、每帧渲染和相关契约文档
+  - PAPI 红白显示改由独立的 PAPI 模组实现，本模组不再识别 `block_display` 灯头
+  - 不再需要为了 PAPI 安装 Mcoo-Lights-Addition；未安装独立 PAPI 模组时，灯保持数据包原本的最近玩家逻辑
+- 高度呼号、FlightAssistant、Do a Barrel Roll、EFB/飞行计划/导航、简单/硬核面板均不受影响
 - 服务端保持 `26.2.12`，无需更新
 
 ### 26.3.13 主要内容
 
-- 支持 **Mcoo-Lights-Addition** 的 PAPI 灯检测联动
-- 客户端按本地玩家每帧计算 PAPI 红白，服务端状态只给未装模组玩家兜底
 - 模组显示名改为 **Mcoo Flight Simulator**
 - 硬核面板固定为 **640 × 360** 设计尺寸，界面尺寸变化时整体缩放
 - 硬核面板背景改为半透明，卡片间和面板外可以透出游戏世界
@@ -102,15 +96,6 @@ config/elytra_flight_simulator/navdata.json
 - 修复简单面板标题栏、硬核按钮、FA 设置按钮、完成按钮的对齐
 - 单个「高度呼号总开关」不再套两层容器
 - 移除底部多余的「面板」标题
-
-### Mcoo-Lights-Addition PAPI 联动
-
-- 识别 Mcoo-Lights-Addition 数据包生成的 `block_display` PAPI 灯头
-- 识别条件：`light[level=8]` / `cave_air`，scale 为 `1.6667 / 1 / 1.6667`
-- 四灯头阈值：`6.2° / 4.6° / 1.4° / -0.2°`
-- 玩家绕到灯背面时保持最后一次计算结果
-- 不增加配置开关，默认启用
-- 不需要更新服务端；未安装本模组的玩家仍使用数据包的最近玩家逻辑
 
 ### 服务端
 
