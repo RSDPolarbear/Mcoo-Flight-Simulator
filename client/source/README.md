@@ -256,11 +256,13 @@ FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模�
 构建依赖：
 
 ```text
-libs/hiore-26.46.57+26.2.jar
+libs/hiore-26.52.57+26.2.jar
 ```
 
 请从 HiOre 官方 Release 下载并放到 `libs/`。  
 `libs/` 和构建产物不会提交到仓库。
+
+构建基线为 26.52.57；运行时最低仍支持 26.46.57。
 
 运行时：
 

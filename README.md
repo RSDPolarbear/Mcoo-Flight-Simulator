@@ -50,7 +50,7 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 
 ```text
 Mcoo-Flight-Simulator-26.5.0+mc26.2.jar
-hiore-26.46.57+26.2.jar
+hiore-26.52.57+26.2.jar
 ```
 
 3. 安装 YACL、Architectury、Fabric Language Kotlin、Cicada。
@@ -155,7 +155,7 @@ gradle build
 客户端简单面板需要把 HiOre 官方 Release 放到：
 
 ```text
-client/source/libs/hiore-26.46.57+26.2.jar
+client/source/libs/hiore-26.52.57+26.2.jar
 ```
 
 服务端：
