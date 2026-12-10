@@ -179,8 +179,11 @@ public final class HiOreSimpleScreen extends Screen {
         card.addChild(this.centered(context,
                 "简单 / 硬核两套设置面板，支持 HiOre 跨模组界面切换。", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
-                "本项目以 MIT 许可发布；内嵌 FlightAssistant（LGPL-3.0-only）与 Do a Barrel Roll（GPL-3.0）。"
-                        + "公开再分发整个 jar 时按 GPL-3.0 的整体义务处理。", TypeRole.BODY, inner));
+                "本项目以 GPL-3.0-only（GNU GPL v3.0）许可发布，不提供任何担保。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "内嵌 FlightAssistant 为 LGPL-3.0-only，Do a Barrel Roll 为 GPL-3.0。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "源码与许可证全文：github.com/RSDPolarbear/Mcoo-Flight-Simulator", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
                 "感谢 FlightAssistant、Do a Barrel Roll 提供飞行辅助与滚转实现；"
                         + "感谢 HiOre 提供跨模组 GUI 框架与界面组件。", TypeRole.BODY, inner));

@@ -7,7 +7,7 @@
   "authors": [
     "RSDPolarbear"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "icon": "assets/elytra_flight_simulator/icon.png",
   "environment": "client",
   "entrypoints": {

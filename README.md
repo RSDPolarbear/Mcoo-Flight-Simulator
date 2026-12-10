@@ -4,8 +4,8 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.7.0+mc26.2** | 默认 `main` 分支 |
-| 服务端 | **26.2.12+mc26.2** | 独立 `server` 分支 |
+| 客户端 | **26.7.1+mc26.2** | 默认 `main` 分支 |
+| 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
 
@@ -49,7 +49,7 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.7.0+mc26.2.jar
+Mcoo-Flight-Simulator-26.7.1+mc26.2.jar
 hiore-26.52.60+26.2.jar
 ```
 
@@ -63,7 +63,7 @@ hiore-26.52.60+26.2.jar
 2. 把服务端 jar 放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-Server-26.2.12+mc26.2.jar
+Mcoo-Flight-Simulator-Server-26.2.13+mc26.2.jar
 ```
 
 3. 按需编辑：
@@ -74,7 +74,17 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.7.0
+## 最新更新：26.7.1
+
+### 客户端
+
+- 项目整体许可改为 **GPL-3.0-only**（客户端与服务端一致），不再使用「MIT 源码 + 内嵌 GPL 组件」的双层许可说明
+- 关于页更新：GPL-3.0 说明、不提供担保、内嵌组件许可、源码与许可证地址
+- 内嵌的 Do a Barrel Roll 仅改动 `fabric.mod.json`（移除 ModMenu 入口）；修改后的文件与复现脚本随 jar 提供，满足 GPL 源码可获取性
+- jar 内新增 `NOTICE_*.md`，与 `licenses/GPL-3.0.txt`、`licenses/LGPL-3.0.txt` 一起分发
+- 服务端同步为 `26.2.13`（仅许可元数据变动，协议与数据格式不变）
+
+## 26.7.0 主要内容
 
 ### 客户端
 
@@ -188,8 +198,9 @@ gradle build
 
 ## 许可
 
-客户端和服务端源码使用 MIT License，见 `LICENSE`。
+本项目（客户端与服务端）整体以 **GPL-3.0-only** 发布，见 `LICENSE`。
+再分发时需按 GPL-3.0 提供对应源码，并保留 `NOTICE.md` 中的第三方声明。
 
 HiOre 是独立的 LGPL-3.0-only 前置，不并入本项目 jar。
 
-FlightAssistant、Do a Barrel Roll 等第三方组件见 `NOTICE.md`。
+内嵌 FlightAssistant（LGPL-3.0-only）与 Do a Barrel Roll（GPL-3.0，仅改 `fabric.mod.json`）的声明见 `NOTICE.md`。

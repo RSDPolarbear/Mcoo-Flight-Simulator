@@ -1,5 +1,26 @@
 # Changelog
 
+## 26.7.1
+
+### Client
+
+- The project itself is now licensed under **GPL-3.0-only** (was MIT). The old
+  "MIT source + bundled GPL component" explanation is gone: the whole distribution
+  is GPL-3.0, while the embedded LGPL component keeps its LGPL obligations.
+- About page updated: GPL-3.0 licence line, no-warranty note, embedded component
+  licences, and the source/licence URL.
+- The bundled Do a Barrel Roll jar only differs in `fabric.mod.json` (ModMenu
+  entrypoint removed). The patched file and the patch script now ship inside the
+  jar under `licenses/`, giving downstream users the corresponding source.
+- The jar now embeds `NOTICE_<name>.md` next to `licenses/GPL-3.0.txt` and
+  `licenses/LGPL-3.0.txt`.
+
+### Server
+
+- Server **26.2.13+mc26.2**: licence metadata only (`fabric.mod.json`,
+  `LICENSE`, `NOTICE.md`). No protocol, payload or data-format changes.
+- Compatible with client 26.7.1.
+
 ## 26.7.0
 
 ### Client

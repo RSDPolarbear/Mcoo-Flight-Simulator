@@ -48,7 +48,7 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.7.0+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.7.1+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.52.60+** 到 `mods/`；简单面板与跨模组切换需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
@@ -58,7 +58,7 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
    YACL / architectury / fabric-language-kotlin / cicada（FlightAssistant 与 DaBR 的前置）。
 6. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
 7. 服务端统一导航数据（可选）：服务端安装
-   `mcoo-flight-simulator-server-26.2.12+mc26.2.jar`，详见 `server/README.md`。
+   `mcoo-flight-simulator-server-26.2.13+mc26.2.jar`，详见 `server/README.md`。
 
 ## 使用
 
@@ -236,13 +236,13 @@ FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模�
 
 ## 许可
 
-- 本模组代码：MIT（见 `LICENSE`）。
-- 音频素材：Airbus/Elytra Callouts 2.7.0，作者 mali，MIT（见 `NOTICE.md`）。
+- 本项目整体：**GPL-3.0-only**（见 `LICENSE`，全文也随 jar 分发在 `licenses/GPL-3.0.txt`）。
+- 音频素材：Airbus/Elytra Callouts 2.7.0，作者 mali，MIT。
 - 打包的 FlightAssistant Continued 3.2.0：LGPL-3.0-only（`licenses/LGPL-3.0.txt`）。
-- 打包的 Do a Barrel Roll 3.8.4：GPL-3.0（`licenses/GPL-3.0.txt`）。
+- 打包的 Do a Barrel Roll 3.8.4：GPL-3.0（`licenses/GPL-3.0.txt`，改动说明见 `NOTICE.md`）。
 
 > 本 jar 把 LGPL / GPL 模组作为嵌套 jar 一起分发，方便个人整合使用。
-> 如果你要公开再分发，请遵守相应许可证（提供源码、保留声明等）。
+> 再分发时按 GPL-3.0 提供对应源码、保留第三方声明；详见 `NOTICE.md`。
 
 ---
 

@@ -68,4 +68,8 @@ jar {
     from('LICENSE') {
         rename { "${it}_${project.base.archivesName.get()}" }
     }
+    // Third-party notices travel with the binary: the jar bundles GPL/LGPL components.
+    from('NOTICE.md') {
+        rename { "NOTICE_${project.base.archivesName.get()}.md" }
+    }
 }

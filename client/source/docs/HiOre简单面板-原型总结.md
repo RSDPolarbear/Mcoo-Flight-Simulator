@@ -172,7 +172,7 @@ HiOre 确实提供了 `OreKeybind` / `.keybind(KeyConflictPolicy, int)`：
 
 ### 3.5 LGPL-3.0 许可证
 
-HiOre 是 **LGPL-3.0-only**，当前模组是 MIT。
+HiOre 是 **LGPL-3.0-only**，本项目整体为 **GPL-3.0-only**。
 
 因此：
 
