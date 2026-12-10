@@ -46,15 +46,7 @@ GPL-3.0 要求分发修改版时提供对应源码。该修改的「源码」就
 `fabric.mod.json`，已随 jar 分发于 `licenses/do_a_barrel_roll-fabric.mod.json`；
 复现脚本为 `licenses/patch_do_a_barrel_roll.py`，其余源码取上游同一版本。
 
-## 4. 面板音效 — 待授权确认
-
-- 来源：Immersive Flight Simulator 2.1.2 jar
-  - `assets/ifs/sounds/button2.ogg` — 硬核面板开关音
-  - `assets/ifs/sounds/chime.ogg` — ILS 截获提示音
-- 该 jar 未附带明确许可文件。**公开再分发前必须确认授权，或替换为自制音效。**
-  在确认之前，请勿把本 jar 用于正式再分发。
-
-## 5. HiOre — 外部前置（不内嵌）
+## 4. HiOre — 外部前置（不内嵌）
 
 - 许可：LGPL-3.0-only
 - 独立安装，最低 26.52.60，本项目只调用其公开 API。

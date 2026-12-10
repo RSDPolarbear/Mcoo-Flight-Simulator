@@ -1,5 +1,17 @@
 # Changelog
 
+## 26.7.2
+
+### Client
+
+- Tidied `NOTICE.md` into two parts: the project licence and the embedded
+  third-party components. No behavioural, UI or protocol change.
+- Rebuilt and republished; functionally identical to 26.7.1.
+
+### Server
+
+- No change. Server remains **26.2.13+mc26.2**.
+
 ## 26.7.1
 
 ### Client
