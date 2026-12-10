@@ -6,13 +6,13 @@ Fabric 服务端伴随模组。它把服务端统一维护的机场/导航点 JS
 
 客户端模组和服务端模组是两个独立 jar：
 
-- 客户端：`Mcoo 飞行模拟-0.1.0+mc26.2.jar`
-- 服务端：`mcoo-flight-simulator-server-26.2.12+mc26.2.jar`
+- 客户端：`mcoo-flight-simulator-26.7.1+mc26.2.jar`
+- 服务端：`mcoo-flight-simulator-server-26.2.13+mc26.2.jar`
 
 ## 安装
 
 1. 服务端安装 Fabric Loader 0.19.3+ 和 Fabric API。
-2. 把 `mcoo-flight-simulator-server-26.2.12+mc26.2.jar` 放进服务端 `mods/`。
+2. 把 `mcoo-flight-simulator-server-26.2.13+mc26.2.jar` 放进服务端 `mods/`。
 3. 编辑：
 
 ```text
@@ -95,3 +95,7 @@ config/elytra_flight_simulator/terrain/
   `config/elytra_flight_simulator/navdata.json`
 - 客户端没装模组：`canSend` 为 false，不发送，正常游戏
 - 客户端装了模组但服务端没装伴随模组：客户端用本地配置
+
+## 许可
+
+本项目（客户端与服务端）整体以 **GPL-3.0-only** 发布，见 `LICENSE` 与 `NOTICE.md`。

@@ -5,10 +5,10 @@ Minecraft **26.2 / Fabric** 服务端伴生模组。
 当前版本：
 
 ```text
-26.2.12+mc26.2
+26.2.13+mc26.2
 ```
 
-这是 `server` 分支，只包含服务端内容。客户端在默认 `main` 分支，当前客户端版本为 `26.2.13+mc26.2`。
+这是 `server` 分支，只包含服务端内容。客户端在默认 `main` 分支，当前客户端版本为 `26.7.1+mc26.2`。
 
 ## 必要前置
 
@@ -27,7 +27,7 @@ Minecraft **26.2 / Fabric** 服务端伴生模组。
 2. 把以下 jar 放入服务端 `mods/`：
 
 ```text
-mcoo-flight-simulator-server-26.2.12+mc26.2.jar
+mcoo-flight-simulator-server-26.2.13+mc26.2.jar
 ```
 
 3. 按需编辑：
@@ -86,4 +86,5 @@ gradle build
 
 ## 许可
 
-见根目录 `LICENSE` 和 `NOTICE.md`。
+本项目整体以 **GPL-3.0-only** 发布，见根目录 `LICENSE` 与 `NOTICE.md`。
+26.2.13 相对 26.2.12 只有许可元数据变动，协议、payload 与数据格式不变。

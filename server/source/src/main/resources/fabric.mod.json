@@ -7,7 +7,7 @@
   "authors": [
     "RSDPolarbear"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "environment": "server",
   "entrypoints": {
     "main": [

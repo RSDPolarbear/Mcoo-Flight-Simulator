@@ -43,3 +43,12 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25
 }
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+    from('NOTICE.md') {
+        rename { "NOTICE_${project.base.archivesName.get()}.md" }
+    }
+}
