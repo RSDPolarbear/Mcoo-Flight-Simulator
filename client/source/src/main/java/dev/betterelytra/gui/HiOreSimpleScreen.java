@@ -13,6 +13,8 @@ import dev.hiore.components.KeyConflictPolicy;
 import dev.hiore.components.LabelOverflow;
 import dev.hiore.components.LiteralText;
 import dev.hiore.components.OreButton;
+import dev.hiore.components.OreIconButton;
+import dev.hiore.components.OreIcons;
 import dev.hiore.components.OreKeybind;
 import dev.hiore.components.OreLabel;
 import dev.hiore.components.OreScrollPane;
@@ -84,7 +86,7 @@ public final class HiOreSimpleScreen extends Screen {
 
     private OreWidget buildRoot(ComponentContext context) {
         OreLayoutGroup root = new OreLayoutGroup(context, LayoutStyle.Direction.COLUMN);
-        root.style().width(CONTENT_WIDTH).gap(Space.SM.value()).flexGrow(1.0f);
+        root.style().width(CONTENT_WIDTH).gap(Space.XXS.value()).flexGrow(1.0f);
 
         OreLabel title = new OreLabel(context, new LiteralText("Mcoo Flight Simulator · 简单面板"),
                 TypeRole.HEADING, LabelOverflow.ELLIPSIS, SizeToken.MODAL_W_SM.value());
@@ -92,14 +94,25 @@ public final class HiOreSimpleScreen extends Screen {
         OreButton hardcore = new OreButton(context, ButtonVariant.DANGER, ControlSize.SM,
                 new LiteralText("硬核面板"), this::openHardcore);
         hardcore.style().width(SizeToken.MODAL_OK_W.value());
+        OreIconButton modSwitcher = new OreIconButton(context, OreIcons.MENU, 16,
+                this::openModSwitcher);
+        modSwitcher.setHitPadding(4f);
+        OreLayoutGroup headerLeading = new OreLayoutGroup(context, LayoutStyle.Direction.ROW);
+        headerLeading.style().alignItems(LayoutStyle.Align.CENTER).gap(Space.SM.value());
+        headerLeading.addChild(modSwitcher);
+        headerLeading.addChild(title);
         OreLayoutGroup header = new OreLayoutGroup(context, LayoutStyle.Direction.ROW);
-        header.style().height(SizeToken.CONTROL_HEIGHT_LG.value() + Space.SM.value())
+        header.style()
+                .height(SizeToken.CONTROL_HEIGHT_LG.value())
+                .flexShrink(0f)
                 .alignItems(LayoutStyle.Align.CENTER)
                 .justifyContent(LayoutStyle.Justify.SPACE_BETWEEN)
                 .gap(Space.SM.value())
-                .padding(new Insets(Space.XS.value(), Space.SM.value(),
-                        Space.XXS.value(), Space.SM.value()));
-        header.addChild(title);
+                // The MENU bitmap has a 2px margin inside its 16x16 box; pull the row 2px left
+                // so the glyph lines up with the content text below.
+                .padding(new Insets(0f, Space.SM.value(), 0f,
+                        Space.XS.value() + Space.XXS.value()));
+        header.addChild(headerLeading);
         header.addChild(hardcore);
         root.addChild(header);
 
@@ -342,6 +355,13 @@ public final class HiOreSimpleScreen extends Screen {
         });
         column.addChild(label);
         column.addChild(keybind);
+    }
+
+
+    private void openModSwitcher() {
+        if (this.host != null) {
+            this.host.openModSwitcher(HiOreSupport.SCREEN_ID);
+        }
     }
 
     private void openHardcore() {

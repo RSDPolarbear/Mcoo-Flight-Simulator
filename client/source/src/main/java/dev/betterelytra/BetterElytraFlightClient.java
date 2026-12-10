@@ -188,6 +188,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             openDebugScreen(minecraft);
         });
 
+        HiOreSupport.registerSwitcherEntry();
         BetterElytraFlight.LOGGER.info("[{}] ready", BetterElytraFlight.MOD_NAME);
     }
 

@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.5.0+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.6.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.12+mc26.2** | 独立 `server` 分支 |
 
 客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
@@ -21,7 +21,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 | Fabric Loader | ≥ 0.19.3 | 必需 |
 | Fabric API | 0.160.0+26.2 | 必需 |
 | Java | 25 | 必需 |
-| [HiOre](https://github.com/GeminiAlpha-1/HiOre) | ≥ 26.46.57 | **必需**，独立前置，不内嵌 |
+| [HiOre](https://github.com/GeminiAlpha-1/HiOre) | ≥ 26.52.60 | **必需**，独立前置，不内嵌 |
 | YACL | 3.9.6+26.2 | 必需（FlightAssistant 依赖） |
 | Architectury | 21.0.3 | 必需（FlightAssistant 依赖） |
 | Fabric Language Kotlin | 1.13.13+kotlin.2.4.10 | 必需（FlightAssistant / DaBR 依赖） |
@@ -49,8 +49,8 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.5.0+mc26.2.jar
-hiore-26.52.57+26.2.jar
+Mcoo-Flight-Simulator-26.6.0+mc26.2.jar
+hiore-26.52.60+26.2.jar
 ```
 
 3. 安装 YACL、Architectury、Fabric Language Kotlin、Cicada。
@@ -74,9 +74,18 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.5.0
+## 最新更新：26.6.0
 
 ### 客户端
+
+- 接入 **HiOre 26.52.60** 的跨模组界面切换（E6）
+  - 简单面板注册进 `HiOreScreenRegistry`，其他 HiOre 模组的切换器里能看到本模组
+  - 标题栏新增菜单按钮，打开左侧切换抽屉，直接跳到其他模组的界面
+  - 需要 HiOre **26.52.60+**；旧版本 HiOre 会导致依赖不满足
+- 其余功能不变：高度呼号、FlightAssistant、Do a Barrel Roll、EFB/飞行计划/导航、简单/硬核面板
+- 服务端保持 `26.2.12`，无需更新
+
+## 26.5.0 主要内容
 
 - **PAPI 功能已移出本模组**：删除 PAPI 灯头识别、每帧渲染和相关契约文档
   - PAPI 红白显示改由独立的 PAPI 模组实现，本模组不再识别 `block_display` 灯头
@@ -97,7 +106,7 @@ config/elytra_flight_simulator/navdata.json
 - 单个「高度呼号总开关」不再套两层容器
 - 移除底部多余的「面板」标题
 
-### 服务端
+### 26.3.13 服务端
 
 - 本版无服务端代码改动
 - 服务端保持 **26.2.12+mc26.2**
@@ -155,7 +164,7 @@ gradle build
 客户端简单面板需要把 HiOre 官方 Release 放到：
 
 ```text
-client/source/libs/hiore-26.52.57+26.2.jar
+client/source/libs/hiore-26.52.60+26.2.jar
 ```
 
 服务端：

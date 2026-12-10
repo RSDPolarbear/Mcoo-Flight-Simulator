@@ -1,5 +1,21 @@
 # Changelog
 
+## 26.6.0
+
+### Client
+
+- Added cross-mod screen switching on top of HiOre E6.
+  - The simple panel registers itself in `HiOreScreenRegistry` as `elytra_flight_simulator:panel`.
+  - A menu icon button in the panel header opens the HiOre mod switcher drawer, which lists every registered HiOre screen and switches to it.
+  - Opening this panel from another mod's switcher returns to the origin screen when closed.
+  - HiOre minimum is now **26.52.60+** (E6 fix release: drawer captures input exclusively, repeat open toggles instead of stacking).
+- No other behaviour changed.
+
+### Server
+
+- No server code changes.
+- Server remains **26.2.12+mc26.2** and is compatible with client 26.6.0.
+
 ## 26.5.0
 
 ### Client

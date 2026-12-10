@@ -1,7 +1,11 @@
 package dev.betterelytra.gui;
 
 import dev.betterelytra.BetterElytraFlight;
+import dev.hiore.adapter262.HiOreScreenRegistry;
+import dev.hiore.components.LiteralText;
+import dev.hiore.components.OreIcons;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
@@ -9,6 +13,9 @@ import net.minecraft.client.gui.screens.Screen;
  * unless the separate HiOre mod is installed.
  */
 public final class HiOreSupport {
+    /** Stable id for the HiOre cross-mod screen switcher (E6). */
+    public static final String SCREEN_ID = "elytra_flight_simulator:panel";
+
     private static final boolean PRESENT = FabricLoader.getInstance().isModLoaded("hiore");
 
     private HiOreSupport() {
@@ -28,5 +35,37 @@ public final class HiOreSupport {
             BetterElytraFlight.LOGGER.warn("HiOre simple panel unavailable", throwable);
             return null;
         }
+    }
+
+    /**
+     * Publishes the simple panel to HiOre's cross-mod screen registry. Other HiOre-based mods
+     * can then jump to this panel from their own switcher, and we can jump to them.
+     */
+    public static void registerSwitcherEntry() {
+        if (!PRESENT) {
+            return;
+        }
+        try {
+            HiOreScreenRegistry.register(new HiOreScreenRegistry.Entry(
+                    SCREEN_ID,
+                    new LiteralText("Mcoo Flight Simulator"),
+                    OreIcons.MENU,
+                    null,
+                    100,
+                    null,
+                    HiOreSupport::openFromSwitcher));
+            BetterElytraFlight.LOGGER.info("HiOre screen registry entry: {}", SCREEN_ID);
+        } catch (Throwable throwable) {
+            BetterElytraFlight.LOGGER.warn("HiOre screen registry entry unavailable", throwable);
+        }
+    }
+
+    private static void openFromSwitcher() {
+        Minecraft minecraft = Minecraft.getInstance();
+        Screen current = minecraft.gui.screen();
+        if (current instanceof HiOreSimpleScreen) {
+            return;
+        }
+        minecraft.setScreenAndShow(new HiOreSimpleScreen(current));
     }
 }
