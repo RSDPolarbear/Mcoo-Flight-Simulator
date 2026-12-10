@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.6.0+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.7.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.12+mc26.2** | 独立 `server` 分支 |
 
 客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
@@ -49,7 +49,7 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.6.0+mc26.2.jar
+Mcoo-Flight-Simulator-26.7.0+mc26.2.jar
 hiore-26.52.60+26.2.jar
 ```
 
@@ -74,7 +74,16 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.6.0
+## 最新更新：26.7.0
+
+### 客户端
+
+- 简单面板新增「设置 / 关于」两个页签（HiOre `OreTabs`）
+  - 设置页保留原来的全部选项，仍然单页滚动
+  - 关于页显示模组名、运行时版本、简介、许可与致谢
+- 标题栏排版保持：菜单按钮在左上、硬核按钮在右上
+- 服务端保持 `26.2.12`，无需更新
+## 26.6.0 主要内容
 
 ### 客户端
 

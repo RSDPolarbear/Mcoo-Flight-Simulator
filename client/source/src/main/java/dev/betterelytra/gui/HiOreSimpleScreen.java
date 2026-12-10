@@ -9,6 +9,9 @@ import dev.hiore.adapter262.HiOreHost;
 import dev.hiore.components.ComponentContext;
 import dev.hiore.components.ControlSize;
 import dev.hiore.components.IWidgetFactory;
+import dev.hiore.components.IconKey;
+import dev.hiore.components.IconRegistry;
+import dev.hiore.components.IconSpec;
 import dev.hiore.components.KeyConflictPolicy;
 import dev.hiore.components.LabelOverflow;
 import dev.hiore.components.LiteralText;
@@ -21,6 +24,7 @@ import dev.hiore.components.OreScrollPane;
 import dev.hiore.components.OreSlider;
 import dev.hiore.components.OreSurface;
 import dev.hiore.components.OreToggle;
+import dev.hiore.components.OreTabs;
 import dev.hiore.components.OreWidget;
 import dev.hiore.components.ScrollBarPolicy;
 import dev.hiore.components.SliderMode;
@@ -36,6 +40,7 @@ import dev.hiore.theme.SizeToken;
 import dev.hiore.theme.Space;
 import dev.hiore.theme.TypeRole;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -52,11 +57,16 @@ import java.util.function.Consumer;
 public final class HiOreSimpleScreen extends Screen {
     private static final int CONTENT_WIDTH =
             SizeToken.SCENE_WIDE.value() - Space.XXS.value() * 2;
+    private static final IconKey TAB_ICON_SETTINGS = IconKey.of("elytra_flight_simulator:settings");
+    private static final IconKey TAB_ICON_ABOUT = IconKey.of("elytra_flight_simulator:about");
 
     private final Screen parent;
     private final BetterElytraConfig config;
     private final List<SliderBinding> sliders = new ArrayList<>();
     private HiOreHost host;
+    private OreLayoutGroup contentHost;
+    private OreWidget settingsPage;
+    private OreWidget aboutPage;
 
     public HiOreSimpleScreen(Screen parent) {
         super(Component.translatable("screen.better_elytra_flight.title"));
@@ -116,6 +126,25 @@ public final class HiOreSimpleScreen extends Screen {
         header.addChild(hardcore);
         root.addChild(header);
 
+        registerTabIcons();
+        OreTabs tabs = new OreTabs(context, OreTabs.TabPlacement.TOP, List.of(
+                OreTabs.Tab.of(new LiteralText("设置"), TAB_ICON_SETTINGS),
+                OreTabs.Tab.of(new LiteralText("关于"), TAB_ICON_ABOUT)));
+        tabs.style().width(CONTENT_WIDTH).height(SizeToken.TAB_HEIGHT.value()).flexShrink(0f);
+        tabs.setSizing(OreTabs.TabSizing.AUTO);
+        tabs.setOnSelect(this::selectTab);
+        root.addChild(tabs);
+
+        this.contentHost = new OreLayoutGroup(context, LayoutStyle.Direction.COLUMN);
+        this.contentHost.style().width(CONTENT_WIDTH).gap(0f).flexGrow(1.0f);
+        this.settingsPage = this.buildSettingsPage(context);
+        this.aboutPage = this.buildAboutPage(context);
+        this.contentHost.addChild(this.settingsPage);
+        root.addChild(this.contentHost);
+        return root;
+    }
+
+    private OreWidget buildSettingsPage(ComponentContext context) {
         OreSurface content = new OreSurface(context, SurfaceVariant.CARD);
         content.style().direction(LayoutStyle.Direction.COLUMN)
                 .width(CONTENT_WIDTH)
@@ -126,8 +155,109 @@ public final class HiOreSimpleScreen extends Screen {
 
         OreScrollPane scroll = new OreScrollPane(context, content, ScrollBarPolicy.AUTO);
         scroll.style().width(CONTENT_WIDTH).height(Float.NaN).flexGrow(1.0f);
-        root.addChild(scroll);
-        return root;
+        return scroll;
+    }
+
+    private OreWidget buildAboutPage(ComponentContext context) {
+        int inner = CONTENT_WIDTH - Space.SM.value() * 2;
+        OreSurface card = new OreSurface(context, SurfaceVariant.CARD);
+        card.style().direction(LayoutStyle.Direction.COLUMN)
+                .width(CONTENT_WIDTH)
+                .flexGrow(1.0f)
+                .justifyContent(LayoutStyle.Justify.CENTER)
+                .gap(Space.SM.value())
+                .padding(new Insets(Space.SM.value(), Space.SM.value(),
+                        Space.SM.value(), Space.SM.value()));
+
+        card.addChild(this.centered(context, "MCOO FLIGHT SIMULATOR", TypeRole.TITLE, inner));
+        card.addChild(this.centered(context, "v" + modVersion(), TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "面向 Minecraft 26.2 / Fabric 的客户端飞行模拟整合模组。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "把 Airbus 高度呼号、FlightAssistant 飞行辅助与精简后的 Do a Barrel Roll 收进同一个 jar。",
+                TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "简单 / 硬核两套设置面板，支持 HiOre 跨模组界面切换。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "本项目以 MIT 许可发布；内嵌 FlightAssistant（LGPL-3.0-only）与 Do a Barrel Roll（GPL-3.0）。"
+                        + "公开再分发整个 jar 时按 GPL-3.0 的整体义务处理。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context,
+                "感谢 FlightAssistant、Do a Barrel Roll 提供飞行辅助与滚转实现；"
+                        + "感谢 HiOre 提供跨模组 GUI 框架与界面组件。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context, "感谢 Mcoo 社区的测试与反馈。", TypeRole.BODY, inner));
+        card.addChild(this.centered(context, "作者：RSDPolarbear & McooServers", TypeRole.BODY, inner));
+        card.addChild(this.centered(context, "Copyright © McooServers", TypeRole.BODY, inner));
+
+        return card;
+    }
+
+    private OreLabel centered(ComponentContext context, String text, TypeRole role, int width) {
+        OreLabel label = new OreLabel(context, new LiteralText(text), role,
+                LabelOverflow.WRAP, width, 4, TextAlign.CENTER);
+        label.style().width(width);
+        return label;
+    }
+
+    private void selectTab(int index) {
+        if (this.contentHost == null) {
+            return;
+        }
+        OreWidget target = index == 1 ? this.aboutPage : this.settingsPage;
+        if (target == null || this.contentHost.children().contains(target)) {
+            return;
+        }
+        while (!this.contentHost.children().isEmpty()) {
+            this.contentHost.removeChild(this.contentHost.children().get(0));
+        }
+        this.contentHost.addChild(target);
+        this.contentHost.markDirty();
+    }
+
+    private static String modVersion() {
+        return FabricLoader.getInstance().getModContainer("elytra_flight_simulator")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+    }
+
+    private static void registerTabIcons() {
+        if (!IconRegistry.isRegistered(TAB_ICON_SETTINGS)) {
+            IconRegistry.register(TAB_ICON_SETTINGS, IconSpec.ofStrings(
+                    "................",
+                    ".....######.....",
+                    "....########....",
+                    "...##.####.##...",
+                    "..###.####.###..",
+                    "..############..",
+                    ".###..####..###.",
+                    ".###..####..###.",
+                    ".###..####..###.",
+                    "..############..",
+                    "..###.####.###..",
+                    "...##.####.##...",
+                    "....########....",
+                    ".....######.....",
+                    "................",
+                    "................"));
+        }
+        if (!IconRegistry.isRegistered(TAB_ICON_ABOUT)) {
+            IconRegistry.register(TAB_ICON_ABOUT, IconSpec.ofStrings(
+                    "................",
+                    ".....######.....",
+                    "...##......##...",
+                    "..#....##....#..",
+                    ".#.....##.....#.",
+                    ".#............#.",
+                    ".#.....##.....#.",
+                    ".#.....##.....#.",
+                    ".#.....##.....#.",
+                    ".#.....##.....#.",
+                    ".#............#.",
+                    "..#..........#..",
+                    "...##......##...",
+                    ".....######.....",
+                    "................",
+                    "................"));
+        }
     }
 
     private void buildContent(ComponentContext context, OreSurface content) {

@@ -1,5 +1,20 @@
 # Changelog
 
+## 26.7.0
+
+### Client
+
+- Added "Settings / About" tabs to the simple panel using HiOre `OreTabs`.
+  - The settings page keeps every existing control and still scrolls as one page.
+  - The about page shows the mod name, runtime version, a short description, license notes and credits.
+  - The tab strip is fixed below the title bar and does not scroll with the content.
+- Title bar layout unchanged: switcher menu top-left, hardcore button top-right.
+
+### Server
+
+- No server code changes.
+- Server remains **26.2.12+mc26.2** and is compatible with client 26.7.0.
+
 ## 26.6.0
 
 ### Client
