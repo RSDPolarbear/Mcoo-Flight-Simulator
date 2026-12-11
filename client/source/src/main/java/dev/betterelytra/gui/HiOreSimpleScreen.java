@@ -3,7 +3,6 @@ package dev.betterelytra.gui;
 import dev.betterelytra.BetterElytraFlight;
 import dev.betterelytra.BetterElytraFlightClient;
 import dev.betterelytra.config.BetterElytraConfig;
-import dev.betterelytra.integration.BarrelRollBridge;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.hiore.adapter262.HiOreHost;
 import dev.hiore.components.ComponentContext;
@@ -174,19 +173,19 @@ public final class HiOreSimpleScreen extends Screen {
         card.addChild(this.centered(context,
                 "面向 Minecraft 26.2 / Fabric 的客户端飞行模拟整合模组。", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
-                "把 Airbus 高度呼号、FlightAssistant 飞行辅助与精简后的 Do a Barrel Roll 收进同一个 jar。",
+                "把 Airbus 高度呼号、FlightAssistant 飞行辅助收进同一个 jar。",
                 TypeRole.BODY, inner));
         card.addChild(this.centered(context,
                 "简单 / 硬核两套设置面板，支持 HiOre 跨模组界面切换。", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
                 "本项目以 GPL-3.0-only（GNU GPL v3.0）许可发布，不提供任何担保。", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
-                "内嵌 FlightAssistant 为 LGPL-3.0-only，Do a Barrel Roll 为 GPL-3.0。", TypeRole.BODY, inner));
+                "内嵌 FlightAssistant 为 LGPL-3.0-only。", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
                 "源码与许可证全文：github.com/RSDPolarbear/Mcoo-Flight-Simulator", TypeRole.BODY, inner));
         card.addChild(this.centered(context,
-                "感谢 FlightAssistant、Do a Barrel Roll 提供飞行辅助与滚转实现；"
-                        + "感谢 HiOre 提供跨模组 GUI 框架与界面组件。", TypeRole.BODY, inner));
+                "感谢 FlightAssistant 提供飞行辅助；感谢 HiOre 提供跨模组 GUI 框架与界面组件。",
+                TypeRole.BODY, inner));
         card.addChild(this.centered(context, "感谢 Mcoo 社区的测试与反馈。", TypeRole.BODY, inner));
         card.addChild(this.centered(context, "作者：RSDPolarbear & McooServers", TypeRole.BODY, inner));
         card.addChild(this.centered(context, "Copyright © McooServers", TypeRole.BODY, inner));
@@ -319,37 +318,6 @@ public final class HiOreSimpleScreen extends Screen {
         });
         content.addChild(callout2);
 
-        this.heading(context, content, "滚筒飞行");
-        OreSurface roll = this.groupCard(context);
-        this.toggle(context, roll, "启用滚筒", BarrelRollBridge.isReady()
-                && BarrelRollBridge.getBoolean("getModEnabled"),
-                value -> BarrelRollBridge.setBoolean("setModEnabled", value));
-        this.toggle(context, roll, "倾斜转弯", this.config.bankingEnabled, value -> {
-            this.config.bankingEnabled = value;
-            this.config.save();
-            BarrelRollBridge.setBoolean("setEnableBanking", value);
-        });
-        this.toggle(context, roll, "反转俯仰", BarrelRollBridge.isReady()
-                && BarrelRollBridge.getBoolean("getInvertPitch"),
-                value -> BarrelRollBridge.setBoolean("setInvertPitch", value));
-        content.addChild(roll);
-
-        OreSurface sensitivity = this.columnCard(context);
-        this.dabrSlider(context, sensitivity, "俯仰灵敏度", 0.1, 3.0, "getDesktopPitch", "setDesktopPitch", 2);
-        this.dabrSlider(context, sensitivity, "偏航灵敏度", 0.1, 3.0, "getDesktopYaw", "setDesktopYaw", 2);
-        this.dabrSlider(context, sensitivity, "横滚灵敏度", 0.1, 3.0, "getDesktopRoll", "setDesktopRoll", 2);
-        content.addChild(sensitivity);
-        OreSurface smoothing = this.columnCard(context);
-        this.dabrSlider(context, smoothing, "俯仰平滑", 0.0, 5.0, "getSmoothingPitch", "setSmoothingPitch", 1);
-        this.dabrSlider(context, smoothing, "偏航平滑", 0.0, 5.0, "getSmoothingYaw", "setSmoothingYaw", 1);
-        this.dabrSlider(context, smoothing, "横滚平滑", 0.0, 5.0, "getSmoothingRoll", "setSmoothingRoll", 1);
-        content.addChild(smoothing);
-        OreSurface controller = this.columnCard(context);
-        this.dabrSlider(context, controller, "手柄俯仰", 0.1, 3.0, "getControllerPitch", "setControllerPitch", 2);
-        this.dabrSlider(context, controller, "手柄偏航", 0.1, 3.0, "getControllerYaw", "setControllerYaw", 2);
-        this.dabrSlider(context, controller, "手柄横滚", 0.1, 3.0, "getControllerRoll", "setControllerRoll", 2);
-        content.addChild(controller);
-
         this.heading(context, content, "按键");
         OreSurface keybinds = this.columnCard(context);
         OreLayoutGroup keyColumns = new OreLayoutGroup(context, LayoutStyle.Direction.ROW);
@@ -463,13 +431,6 @@ public final class HiOreSimpleScreen extends Screen {
         binding.updateLabel(slider.value());
     }
 
-    private void dabrSlider(ComponentContext context, OreSurface parent, String label,
-                            double min, double max, String getter, String setter, int decimals) {
-        double value = BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble(getter) : 1.0;
-        this.sliderLine(context, parent, label, min, max, value,
-                actual -> BarrelRollBridge.setDouble(setter, actual), false, decimals);
-    }
-
     private void keybind(ComponentContext context, OreLayoutGroup column, KeyMapping mapping) {
         int code = KeyMappingHelper.getBoundKeyOf(mapping).getValue();
         OreLabel label = new OreLabel(context,
@@ -527,12 +488,8 @@ public final class HiOreSimpleScreen extends Screen {
             }
             for (KeyMapping mapping : this.minecraft.options.keyMappings) {
                 String name = mapping.getName();
-                if (name.startsWith("key.do_a_barrel_roll.")
-                        && !name.equals("key.do_a_barrel_roll.open_config")
-                        && !name.equals("key.do_a_barrel_roll.toggle_thrust")
-                        && !name.equals("key.do_a_barrel_roll.thrust_forward")
-                        && !name.equals("key.do_a_barrel_roll.thrust_backward")
-                        && !isHiddenRollKeybind(name)) {
+                if (name.startsWith("key.category.flightassistant.")
+                        && !isHiddenKeybind(name)) {
                     mappings.add(mapping);
                 }
             }
@@ -547,18 +504,6 @@ public final class HiOreSimpleScreen extends Screen {
                 || "key.category.flightassistant.main.show_hidden_alert".equals(name)
                 || "key.category.flightassistant.main.global_automation_override".equals(name)
                 || "key.better_elytra_flight.toggle_ils".equals(name);
-    }
-
-    private static boolean isHiddenRollKeybind(String name) {
-        return switch (name) {
-            case "key.do_a_barrel_roll.pitch_up",
-                 "key.do_a_barrel_roll.pitch_down",
-                 "key.do_a_barrel_roll.yaw_left",
-                 "key.do_a_barrel_roll.yaw_right",
-                 "key.do_a_barrel_roll.roll_left",
-                 "key.do_a_barrel_roll.roll_right" -> true;
-            default -> false;
-        };
     }
 
     @Override

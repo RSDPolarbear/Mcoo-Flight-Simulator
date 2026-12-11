@@ -31,26 +31,21 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 LGPL 要求允许替换该库：本项目源码公开，把 `src/main/resources/META-INF/jars/`
 下的同名 jar 换成自行编译的版本重新构建即可，无需改动本模组代码。
 
-## 3. Do a Barrel Roll 3.8.4 — 嵌套 jar（已修改）
-
-- 作者：enjarai
-- 许可：GPL-3.0
-- 源码：https://github.com/enjarai/do-a-barrel-roll
-- 位置：`META-INF/jars/do_a_barrel_roll-3.8.4+26.2.jar`
-
-**修改内容（唯一改动）**：删除 `fabric.mod.json` 的 `entrypoints.modmenu` 入口，
-使 ModMenu 不再显示 DaBR 原生设置页，避免暴露推进 / 倾斜转弯 / 服务器选项。
-其余文件与上游 3.8.4 一致，Java 代码未改；这些功能在运行时由本模组强制关闭。
-
-GPL-3.0 要求分发修改版时提供对应源码。该修改的「源码」就是修改后的
-`fabric.mod.json`，已随 jar 分发于 `licenses/do_a_barrel_roll-fabric.mod.json`；
-复现脚本为 `licenses/patch_do_a_barrel_roll.py`，其余源码取上游同一版本。
-
-## 4. HiOre — 外部前置（不内嵌）
+## 3. HiOre — 外部前置（不内嵌）
 
 - 许可：LGPL-3.0-only
 - 独立安装，最低 26.52.60，本项目只调用其公开 API。
 - 本项目不打包、不反编译 HiOre。
+
+## 关于 Do a Barrel Roll
+
+本模组**不再内嵌** Do a Barrel Roll。之前版本内置过裁剪版，用于视角滚转与倾斜转弯；
+现在这两项已不由本模组提供：
+
+- 视角滚转（画面随坡度倾斜）由飞机模组自己实现；
+- 想要桶滚 / 滚筒视角的玩家，可以**单独安装 Do a Barrel Roll**（GPL-3.0，
+  https://github.com/enjarai/do-a-barrel-roll）。本模组不依赖它、不读取它的配置，
+  两者同时安装互不影响。
 
 ---
 

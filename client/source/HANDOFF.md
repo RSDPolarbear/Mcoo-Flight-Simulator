@@ -1,5 +1,9 @@
 # 开发交接 / HANDOFF
 
+> **本文停留在 0.1.0 时期，仅作历史参考。** 当前状态、版本与约束请看
+> [`../docs/NEW_SESSION.md`](../docs/NEW_SESSION.md)。26.8.0 起 Do a Barrel Roll 已从本模组移除，
+> 下文与 DaBR / 滚筒相关的段落均已过时。
+
 最后更新：2026-11-19
 当前版本：`0.1.0+mc26.2`
 显示名：**鞘翅模拟飞行**（英文：Elytra Flight Simulator）

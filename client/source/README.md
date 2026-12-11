@@ -2,9 +2,8 @@
 
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
-一个面向 Minecraft **26.2 / Fabric** 的鞘翅飞行整合模组：把 Airbus 高度呼号、
-FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视角收进同一个 jar、
-同一套设置界面。
+一个面向 Minecraft **26.2 / Fabric** 的鞘翅飞行整合模组：把 Airbus 高度呼号与
+FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。
 
 ## 功能
 
@@ -34,28 +33,24 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 - 显示当前计划、航程、航点高度、落地机场跑道端、DH、盲降参数、烟花/鞘翅状态
 - 检查单可勾选，但只保存在本次 EFB 会话
 
-### 滚筒飞行页（单独一页）
-- 保留「视角随滚转倾斜」+ 倾斜转弯 + 灵敏度：
-  - 滚筒视角总开关
-  - 倾斜转弯开关（默认开启）
-  - 俯仰 / 偏航 / 滚转灵敏度
-- 手柄俯仰 / 偏航 / 横滚灵敏度（需安装 Controlify 并连接手柄）
-  - 阻尼（俯仰 / 偏航 / 横滚，0–5，0 为无阻尼）
-  - 反转俯仰
-- DaBR 的**推进、地平线指示器、动量鼠标、动量指示器、自动回正、彩蛋、服务器选项**
-  都已从界面移除，并在每次启动时强制关闭；推进被禁用后，加速只剩原版烟花。
-- 不再提供 DaBR 原生设置入口；本页就是唯一入口。
+### 滚筒 / 倾斜转弯
+
+本模组**不再提供**视角滚转与倾斜转弯，也不再内嵌 Do a Barrel Roll：
+
+- 驾驶带 3D 模型的载具时，视角滚转由**飞机模组**自己实现；
+- 想要桶滚 / 滚筒视角的玩家，可以单独安装
+  [Do a Barrel Roll](https://github.com/enjarai/do-a-barrel-roll)（GPL-3.0）。
+  本模组不依赖它、不读取它的配置，两者同时安装互不影响。
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.7.2+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.8.0+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.52.60+** 到 `mods/`；简单面板与跨模组切换需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
-4. **不要**再单独安装 FlightAssistant 或 Do a Barrel Roll —— 它们已经打包在 jar 内，
-   重复安装会导致 mod id 冲突。
+4. **不要**再单独安装 FlightAssistant —— 它已经打包在 jar 内，重复安装会导致 mod id 冲突。
 5. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
-   YACL / architectury / fabric-language-kotlin / cicada（FlightAssistant 与 DaBR 的前置）。
+   YACL / architectury / fabric-language-kotlin（FlightAssistant 的前置）。
 6. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
 7. 服务端统一导航数据（可选）：服务端安装
    `mcoo-flight-simulator-server-26.2.13+mc26.2.jar`，详见 `server/README.md`。
@@ -66,11 +61,11 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 - **两套界面**，左上角随时切换：
   - **设置 / 关于** 两个页签：设置页是原来的全部选项，关于页显示版本、简介、许可与致谢
   - 标题栏的菜单按钮可打开 HiOre 跨模组切换抽屉，直接跳到其他同样使用 HiOre 的模组界面
-  - **简洁**：HiOre 单页滚动面板（飞行辅助 / 高度呼号 / 滚筒飞行 / 按键）
+  - **简洁**：HiOre 单页滚动面板（飞行辅助 / 高度呼号 / 按键）
   - **硬核**：飞机电门面板，所有模块平铺在同一块面板上，没有标签页/子层级
 - 硬核面板的操作：
   - 开关：点击拨动
-  - 旋钮（音量 / 灵敏度 / 阻尼）：按住上下拖动
+  - 旋钮（音量）：按住上下拖动
   - 手动推力按键：每按一次增加/减少 **5%**（0%–100%）
 - FA 起飞阶段判定范围：起飞机场水平 **50 格**以内（物理起飞本身不限位置）
   - 面板放不下时：滚轮上下滚，或在空白处按住上下拖动
@@ -79,7 +74,7 @@ FlightAssistant 的飞行辅助，以及精简后的 Do a Barrel Roll 滚筒视�
 - 快捷键为单键绑定：点击后按一个新键即可，Esc 取消
 - 盲降开关默认绑定小键盘 `1`（KP1），可在快捷键区改键
 - 硬核面板分区（全部平铺、无子页面）：
-  - `CALL OUTS` / `FLIGHT DIRECTOR` / `ROLL`：呼号、FA 总开关、滚筒与灵敏度
+  - `CALL OUTS` / `FLIGHT DIRECTOR`：呼号与 FA 总开关
   - `AUTOFLIGHT`：飞行指引 / 自动油门 / 自动驾驶电门；推力、垂直、水平三个三挡电门；
     速度、爬升%、下降%、俯仰、高度、航向、X/Z 全部是填写式输入框
   - `盲降`：自动驾驶右边的盲降开关，自动接通 AP/AT，按固定进近点位飞到决断高度后断开；进入捕获窗口会文字+提示音提醒
@@ -204,12 +199,11 @@ FA 原来的 FMS 页面。
 | `descendingOnly` | `true` | 只在下降时播报 |
 | `startupSilenceMs` | `3000` | 开始滑翔后的静音时长 |
 | `airbusAlertSounds` | `true` | 用 Airbus 音效替换 FA 的失速 / PULL UP |
-| `bankingEnabled` | `true` | 倾斜转弯开关（同步写入 DaBR 配置） |
 | `uiMode` | `simple` | 界面模式：`simple` / `hardcore` |
 | `callouts` | 全 `true` | 每个高度（"100"…"5"）的单独开关 |
 
-FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模组通过反射调用它们的
-配置 API，不会破坏原配置结构）。
+FlightAssistant 的设置仍写入它自己的配置文件（本模组通过反射调用它的配置 API，
+不会破坏原配置结构）。
 
 ## 默认值
 
@@ -218,7 +212,6 @@ FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模�
 - `elytra_flight_simulator.json`（本模组）
 - `elytra_flight_simulator/navdata.json`（机场/导航点，默认空）
 - `flightassistant/global.json5`、`displays.json5`、`safety.json5`
-- `do_a_barrel_roll-client.json`
 
 已经存在的配置不会被覆盖。快捷键也只在按键**仍是原版默认值**时才套用，
 所以已有自定义键位的玩家不会被重置。
@@ -232,17 +225,16 @@ FlightAssistant 与 DaBR 的设置仍写入它们自己的配置文件（本模�
 | 失速 / PULL UP 的**音色** | 本模组（Airbus 采样） |
 | terrain / sink rate / 自动驾驶 | FlightAssistant |
 | 飞行计划选择/航图/保存载入 | 本模组（内部转换成 FA FlightPlan 供自动驾驶使用） |
-| 滚筒视角 / 倾斜转弯 / 灵敏度 | Do a Barrel Roll（已裁剪：推进/服务器选项强制关闭） |
 
 ## 许可
 
 - 本项目整体：**GPL-3.0-only**（见 `LICENSE`，全文也随 jar 分发在 `licenses/GPL-3.0.txt`）。
 - 音频素材：Airbus/Elytra Callouts 2.7.0，作者 mali，MIT。
 - 打包的 FlightAssistant Continued 3.2.0：LGPL-3.0-only（`licenses/LGPL-3.0.txt`）。
-- 打包的 Do a Barrel Roll 3.8.4：GPL-3.0（`licenses/GPL-3.0.txt`，改动说明见 `NOTICE.md`）。
 
-> 本 jar 把 LGPL / GPL 模组作为嵌套 jar 一起分发，方便个人整合使用。
+> 本 jar 把 FlightAssistant 作为嵌套 jar 一起分发，方便个人整合使用。
 > 再分发时按 GPL-3.0 提供对应源码、保留第三方声明；详见 `NOTICE.md`。
+> 想玩桶滚 / 滚筒视角的玩家请自行安装 Do a Barrel Roll，本模组不内嵌也不依赖它。
 
 ---
 

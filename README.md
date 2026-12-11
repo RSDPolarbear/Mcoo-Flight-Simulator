@@ -4,10 +4,10 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.7.2+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.8.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
-客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、Do a Barrel Roll 滚筒设置、HUD 信息、ILS 提示，以及简单/硬核两套面板。
+客户端提供 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD 信息、ILS 提示，以及简单/硬核两套面板。
 
 服务端是独立的 Fabric 伴生模组，用于向安装了客户端的玩家下发统一导航数据和可选地形。
 
@@ -24,11 +24,11 @@ Minecraft **26.2 / Fabric** 模拟飞行模组。
 | [HiOre](https://github.com/GeminiAlpha-1/HiOre) | ≥ 26.52.60 | **必需**，独立前置，不内嵌 |
 | YACL | 3.9.6+26.2 | 必需（FlightAssistant 依赖） |
 | Architectury | 21.0.3 | 必需（FlightAssistant 依赖） |
-| Fabric Language Kotlin | 1.13.13+kotlin.2.4.10 | 必需（FlightAssistant / DaBR 依赖） |
-| Cicada | 0.15.3+26.2 | 必需（DaBR 依赖） |
+| Fabric Language Kotlin | 1.13.13+kotlin.2.4.10 | 必需（FlightAssistant 依赖） |
 | ModMenu | 20.0.2 | 可选 |
 
-FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单独安装**。
+FlightAssistant 已打包进客户端 jar，**不要再单独安装**。
+Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以单独安装，与本模组互不依赖。
 
 ### 服务端
 
@@ -49,13 +49,14 @@ FlightAssistant 和 Do a Barrel Roll 已打包进客户端 jar，**不要再单�
 2. 把以下文件放入 `mods/`：
 
 ```text
-Mcoo-Flight-Simulator-26.7.2+mc26.2.jar
+Mcoo-Flight-Simulator-26.8.0+mc26.2.jar
 hiore-26.52.60+26.2.jar
 ```
 
-3. 安装 YACL、Architectury、Fabric Language Kotlin、Cicada。
-4. 删除旧的 `airbus-callouts-*.jar`，不要重复安装 FlightAssistant / Do a Barrel Roll。
+3. 安装 YACL、Architectury、Fabric Language Kotlin。
+4. 删除旧的 `airbus-callouts-*.jar`，不要重复安装 FlightAssistant。
 5. 可选安装 ModMenu。
+6. 想要桶滚 / 滚筒视角：另外安装 Do a Barrel Roll（不装也不影响本模组）。
 
 ### 服务端
 
@@ -74,7 +75,18 @@ config/elytra_flight_simulator/navdata.json
 
 服务端没有安装客户端模组的玩家不会收到自定义数据。
 
-## 最新更新：26.7.2
+## 最新更新：26.8.0
+
+### 客户端
+
+- **移除内嵌 Do a Barrel Roll**：删除嵌套 jar、反射桥与全部滚筒 / 倾斜转弯功能
+- 简单面板移除「滚筒飞行」分区、灵敏度 / 阻尼滑条与手柄接管设置；硬核面板移除 `ROLL` 卡片
+- 飞行载具的视角滚转由飞机模组自己实现；想要桶滚 / 滚筒视角的玩家单独安装 DaBR 即可，与本模组互不依赖
+- **Cicada 不再是必需前置**（它只服务于内嵌 DaBR）
+- 许可声明简化：jar 内只内嵌 FlightAssistant（LGPL-3.0-only）
+- 服务端保持 `26.2.13`，无需更新
+
+## 26.7.2 主要内容
 
 ### 客户端
 
@@ -211,4 +223,5 @@ gradle build
 
 HiOre 是独立的 LGPL-3.0-only 前置，不并入本项目 jar。
 
-内嵌 FlightAssistant（LGPL-3.0-only）与 Do a Barrel Roll（GPL-3.0，仅改 `fabric.mod.json`）的声明见 `NOTICE.md`。
+内嵌 FlightAssistant（LGPL-3.0-only）的声明见 `NOTICE.md`。
+Do a Barrel Roll 不再内嵌；需要桶滚的玩家自行安装（GPL-3.0），本模组不依赖、不读取它的配置。

@@ -3,7 +3,7 @@
   "id": "elytra_flight_simulator",
   "version": "${version}",
   "name": "Mcoo Flight Simulator",
-  "description": "Mcoo Flight Simulator: Airbus-style altitude callouts, a unified settings screen, and a single-jar bundle of FlightAssistant and Do a Barrel Roll.",
+  "description": "Mcoo Flight Simulator: Airbus-style altitude callouts, a unified settings screen, and a bundled FlightAssistant.",
   "authors": [
     "RSDPolarbear"
   ],
@@ -27,9 +27,6 @@
   "jars": [
     {
       "file": "META-INF/jars/flightassistant-3.2.0+mc26.2.jar"
-    },
-    {
-      "file": "META-INF/jars/do_a_barrel_roll-3.8.4+26.2.jar"
     }
   ],
   "depends": {

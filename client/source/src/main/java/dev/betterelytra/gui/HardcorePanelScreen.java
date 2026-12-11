@@ -14,7 +14,6 @@ import dev.betterelytra.gui.panel.PanelStyle;
 import dev.betterelytra.gui.panel.PanelSwitch;
 import dev.betterelytra.gui.panel.PanelTextField;
 import dev.betterelytra.gui.panel.ThreeWaySwitch;
-import dev.betterelytra.integration.BarrelRollBridge;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.betterelytra.integration.FlightAssistantControlBridge;
 import net.minecraft.client.KeyMapping;
@@ -135,13 +134,9 @@ public final class HardcorePanelScreen extends Screen {
         this.buildFlightAssistant(MARGIN + calloutWidth + GAP, topY, fdWidth);
 
         int midY = topY + CALLOUT_HEIGHT + GAP;
-        int rollWidth = 130;
         int autoWidth = 300;
-        int planWidth = totalWidth - rollWidth - autoWidth - GAP * 2;
-        this.cards.add(new Card(MARGIN, midY, rollWidth, MID_HEIGHT, Component.literal("ROLL")));
-        this.buildRoll(MARGIN, midY, rollWidth);
-
-        int autoX = MARGIN + rollWidth + GAP;
+        int planWidth = totalWidth - autoWidth - GAP;
+        int autoX = MARGIN;
         this.cards.add(new Card(autoX, midY, autoWidth, MID_HEIGHT, Component.literal("AUTOFLIGHT")));
         this.buildAutoflight(autoX, midY, autoWidth);
 
@@ -215,51 +210,6 @@ public final class HardcorePanelScreen extends Screen {
                 this.minecraft.setScreenAndShow(screen);
             }
         });
-    }
-
-    private void buildRoll(int cardX, int cardY, int cardWidth) {
-        int x0 = cardX + 4;
-        int y0 = cardY + 14;
-        int cellWidth = 42;
-
-        this.addSwitch(x0, y0, cellWidth, 24, "滚筒",
-                () -> BarrelRollBridge.isReady() && BarrelRollBridge.getBoolean("getModEnabled"),
-                value -> BarrelRollBridge.setBoolean("setModEnabled", value));
-        this.addSwitch(x0 + cellWidth, y0, cellWidth, 24, "倾斜",
-                () -> BarrelRollBridge.isReady() && this.config.bankingEnabled, value -> {
-                    this.config.bankingEnabled = value;
-                    this.config.save();
-                    BarrelRollBridge.setBoolean("setEnableBanking", value);
-                });
-        this.addSwitch(x0 + 2 * cellWidth, y0, cellWidth, 24, "反转",
-                () -> BarrelRollBridge.isReady() && BarrelRollBridge.getBoolean("getInvertPitch"),
-                value -> BarrelRollBridge.setBoolean("setInvertPitch", value));
-
-        int knobTop = y0 + 26;
-        int knobWidth = (cardWidth - 8) / 3;
-        this.addKnob(x0, knobTop, knobWidth, 38, "俯仰", 0.1, 3.0,
-                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getDesktopPitch") : 1.0,
-                value -> BarrelRollBridge.setDouble("setDesktopPitch", value), value -> String.format("%.2f", value));
-        this.addKnob(x0 + knobWidth, knobTop, knobWidth, 38, "偏航", 0.1, 3.0,
-                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getDesktopYaw") : 1.0,
-                value -> BarrelRollBridge.setDouble("setDesktopYaw", value), value -> String.format("%.2f", value));
-        this.addKnob(x0 + 2 * knobWidth, knobTop, knobWidth, 38, "横滚", 0.1, 3.0,
-                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getDesktopRoll") : 1.0,
-                value -> BarrelRollBridge.setDouble("setDesktopRoll", value), value -> String.format("%.2f", value));
-
-        int dampingTop = knobTop + 46;
-        this.addKnob(x0, dampingTop, knobWidth, 38, "阻尼俯", 0.0, 5.0,
-                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getSmoothingPitch") : 0.0,
-                value -> BarrelRollBridge.setDouble("setSmoothingPitch", Math.round(value * 10.0) / 10.0),
-                value -> String.format("%.1f", value));
-        this.addKnob(x0 + knobWidth, dampingTop, knobWidth, 38, "阻尼偏", 0.0, 5.0,
-                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getSmoothingYaw") : 0.0,
-                value -> BarrelRollBridge.setDouble("setSmoothingYaw", Math.round(value * 10.0) / 10.0),
-                value -> String.format("%.1f", value));
-        this.addKnob(x0 + 2 * knobWidth, dampingTop, knobWidth, 38, "阻尼滚", 0.0, 5.0,
-                () -> BarrelRollBridge.isReady() ? BarrelRollBridge.getDouble("getSmoothingRoll") : 0.0,
-                value -> BarrelRollBridge.setDouble("setSmoothingRoll", Math.round(value * 10.0) / 10.0),
-                value -> String.format("%.1f", value));
     }
 
     private void buildAutoflight(int cardX, int cardY, int cardWidth) {
@@ -406,12 +356,6 @@ public final class HardcorePanelScreen extends Screen {
                     if (!name.equals("key.category.flightassistant.main.open_flightassistant_setup")) {
                         mappings.add(mapping);
                     }
-                } else if (name.startsWith("key.do_a_barrel_roll.")
-                        && !name.equals("key.do_a_barrel_roll.open_config")
-                        && !name.equals("key.do_a_barrel_roll.toggle_thrust")
-                        && !name.equals("key.do_a_barrel_roll.thrust_forward")
-                        && !name.equals("key.do_a_barrel_roll.thrust_backward")) {
-                    mappings.add(mapping);
                 }
             }
         }
@@ -425,8 +369,7 @@ public final class HardcorePanelScreen extends Screen {
             KeyMapping mapping = mappings.get(i);
             int column = i % 2;
             int row = i / 2;
-            String prefix = mapping.getName().startsWith("key.category.flightassistant.") ? "FA · "
-                    : mapping.getName().startsWith("key.do_a_barrel_roll.") ? "DaBR · " : "";
+            String prefix = mapping.getName().startsWith("key.category.flightassistant.") ? "FA · " : "";
             Component label = Component.literal(prefix).append(Component.translatable(mapping.getName()));
             BindSpot spot = new BindSpot(x0 + column * (spotWidth + gap), y0 + row * (spotHeight + 2),
                     spotWidth, spotHeight, mapping, label, () -> this.listening == mapping,

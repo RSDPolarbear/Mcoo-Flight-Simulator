@@ -1,5 +1,23 @@
 # Changelog
 
+## 26.8.0
+
+### Client
+
+- **Removed the bundled Do a Barrel Roll** and every barrel-roll related feature:
+  the nested jar, the reflective config bridge, the controller takeover layer, the
+  `ROLL` card in the hardcore panel, and the roll / sensitivity / damping controls
+  in the simple panel.
+- Camera roll for flown vehicles is the aircraft mod's job now. Players who want
+  barrel rolls install Do a Barrel Roll themselves; this mod neither depends on it
+  nor reads its configuration.
+- **Cicada is no longer a required dependency** (it was only used by the bundled DaBR).
+- Licence surface simplified: the jar only embeds FlightAssistant (LGPL-3.0-only).
+
+### Server
+
+- No change. Server remains **26.2.13+mc26.2**.
+
 ## 26.7.2
 
 ### Client

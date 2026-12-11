@@ -34,8 +34,6 @@ public final class BetterElytraConfig {
     public int startupSilenceMs = 3000;
     /** Replace FlightAssistant's stall / pull-up warning sounds with the Airbus samples. */
     public boolean airbusAlertSounds = true;
-    /** Do a Barrel Roll's banking (turns caused by roll) is enabled by default. */
-    public boolean bankingEnabled = true;
     /** UI style: "simple" (current tabbed screen) or "hardcore" (aircraft switch panel). */
     public String uiMode = "simple";
     /** Per-threshold switches, keyed by the threshold height. */

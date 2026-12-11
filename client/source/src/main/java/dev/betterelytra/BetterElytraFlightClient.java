@@ -9,7 +9,6 @@ import dev.betterelytra.gui.HardcorePanelScreen;
 import dev.betterelytra.hud.AirportDistanceHud;
 import dev.betterelytra.map.TerrainSyncClient;
 import dev.betterelytra.map.TerrainTileStore;
-import dev.betterelytra.integration.BarrelRollBridge;
 import dev.betterelytra.nav.NavDataStore;
 import dev.betterelytra.flightplan.IlsController;
 import dev.betterelytra.flightplan.PlanManager;
@@ -29,7 +28,7 @@ import java.util.Map;
 
 /**
  * Client entry point. Wires up the callout engine, the settings keybind and the
- * optional FlightAssistant / Do a Barrel Roll bridges.
+ * optional FlightAssistant bridge.
  */
 public final class BetterElytraFlightClient implements ClientModInitializer {
     private static BetterElytraConfig config;
@@ -60,16 +59,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             Map.entry("key.category.flightassistant.thrust.set_idle", GLFW.GLFW_KEY_LEFT),
             Map.entry("key.category.flightassistant.thrust.decrease_thrust", GLFW.GLFW_KEY_DOWN),
             Map.entry("key.category.flightassistant.thrust.increase_thrust", GLFW.GLFW_KEY_UP),
-            Map.entry("key.category.flightassistant.thrust.set_toga", GLFW.GLFW_KEY_RIGHT),
-            Map.entry("key.do_a_barrel_roll.toggle_enabled", GLFW.GLFW_KEY_KP_MULTIPLY),
-            Map.entry("key.do_a_barrel_roll.pitch_up", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.pitch_down", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.yaw_left", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.yaw_right", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.roll_left", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.roll_right", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.thrust_forward", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.do_a_barrel_roll.thrust_backward", GLFW.GLFW_KEY_UNKNOWN));
+            Map.entry("key.category.flightassistant.thrust.set_toga", GLFW.GLFW_KEY_RIGHT));
 
     public static BetterElytraConfig config() {
         return config;
@@ -119,13 +109,11 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
         config = BetterElytraConfig.load();
 
         FlightAssistantBridge.init();
-        BarrelRollBridge.init();
         NavDataStore.initClient();
         PlanManager.loadCurrent();
         AirportDistanceHud.register();
         TerrainTileStore.reload();
         TerrainSyncClient.initClient();
-        BarrelRollBridge.enforceStrippedConfig(config.bankingEnabled);
         if (config.airbusAlertSounds) {
             FlightAssistantBridge.setAirbusAlertSounds(true);
         }
@@ -162,7 +150,6 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
                 keybindsSuppressed = true;
                 applyKeybindDefaults(minecraft);
                 KeyCombos.applyAll(minecraft);
-                BarrelRollBridge.suppressRemovedKeybinds();
             }
             while (openMenuKey.consumeClick()) {
                 if (minecraft.gui.screen() == null && menuOpenCooldown <= 0) {

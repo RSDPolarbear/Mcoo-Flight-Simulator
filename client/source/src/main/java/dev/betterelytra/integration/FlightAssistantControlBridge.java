@@ -285,13 +285,6 @@ public final class FlightAssistantControlBridge {
                 default -> null;
             };
         }
-        if ("do_a_barrel_roll".equals(namespace)) {
-            return switch (path) {
-                case "roll" -> "桶滚翻滚";
-                case "thrust" -> "桶滚推力";
-                default -> null;
-            };
-        }
         if (!"flightassistant".equals(namespace)) {
             return null;
         }

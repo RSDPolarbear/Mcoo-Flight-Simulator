@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 /**
- * Seeds our own config (and FlightAssistant / Do a Barrel Roll configs) on a fresh install.
+ * Seeds our own config (and FlightAssistant's configs) on a fresh install.
  * Existing files are never overwritten, so a player who already customised something keeps it.
  */
 public final class Defaults {
@@ -36,7 +36,6 @@ public final class Defaults {
         copyIfMissing("/defaults/flightassistant/global.json5", configDir.resolve("flightassistant/global.json5"));
         copyIfMissing("/defaults/flightassistant/displays.json5", configDir.resolve("flightassistant/displays.json5"));
         copyIfMissing("/defaults/flightassistant/safety.json5", configDir.resolve("flightassistant/safety.json5"));
-        copyIfMissing("/defaults/do_a_barrel_roll-client.json", configDir.resolve("do_a_barrel_roll-client.json"));
         copyIfMissing("/assets/elytra_flight_simulator/navdata.json", configDir.resolve("elytra_flight_simulator/navdata.json"));
     }
 
