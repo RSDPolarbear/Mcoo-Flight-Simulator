@@ -14,6 +14,7 @@ import dev.betterelytra.flightplan.IlsController;
 import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.betterelytra.integration.FlightAssistantControlBridge;
+import dev.betterelytra.integration.FmtmTelemetryBridge;
 import dev.betterelytra.integration.ThrustStepController;
 import dev.betterelytra.keybind.KeyCombos;
 import net.fabricmc.api.ClientModInitializer;
@@ -109,6 +110,9 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
         config = BetterElytraConfig.load();
 
         FlightAssistantBridge.init();
+        // Optional: Fly Me to the Mcoo telemetry feeds the full-data HUD while the player pilots one
+        // of its vehicles. Without the mod (or with an old build) the HUD stays in basic mode.
+        FmtmTelemetryBridge.init();
         NavDataStore.initClient();
         PlanManager.loadCurrent();
         AirportDistanceHud.register();

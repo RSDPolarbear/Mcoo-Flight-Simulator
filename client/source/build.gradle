@@ -33,6 +33,9 @@ dependencies {
     compileOnly files('libs/hiore-26.52.60+26.2.jar')
     // The flattened FlightAssistant fork; compileOnly because its classes are merged into this jar.
     compileOnly files('vendor/flightassistant/artifact/flightassistant-fabric-3.2.0+mc26.2.jar')
+    // Fly Me to the Mcoo public API (GPL-3.0-only, pure Java, API 1.0). Soft dependency: the mod
+    // ships this artifact itself via Jar-in-Jar, we only compile against it and never embed it.
+    compileOnly files('libs/flymetothemcoo-api-26.35.67+26.2.jar')
     // FlightAssistant's option classes implement YACL interfaces (compile-time only).
     compileOnly files('libs/yet_another_config_lib_v3-3.9.6+26.2-fabric.jar')
     compileOnly "net.fabricmc.fabric-api:fabric-command-api-v2:3.1.0+00cb03469e"

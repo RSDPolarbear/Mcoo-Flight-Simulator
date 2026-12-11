@@ -36,6 +36,19 @@ Mcoo Flight Simulator jar.
 6. `src/main/kotlin/ru/octol1ttle/flightassistant/config/FAConfigScreen.kt`：去掉三个
    按飞行状态的显示分类，只保留全局与警报/保护；`GlobalOptions` 字段改为 public，
    新增 `FAMcooConfigApi` 供主工程的 HiOre 设置页读写并保存配置。
+7. **26.10.0 遥测注入（完全数据模式）**：
+   - `FAMcooMode.kt`：新增 `FAMcooVehicleState`（位置 / 速度 / 姿态 / 坡度快照）、
+     `FAMcooVehicleTelemetry`（由主工程实现的拉取接口）与 `FAMcooMode.sample()`；
+     `fullData` 改为由采样结果自动派生（骑乘且遥测可用 = true），其它代码只读。
+   - `impl/computer/data/AirDataComputer.kt`：完全数据模式下 `position` / `velocity` /
+     `pitch` / `yaw` / 前向速度改读飞机遥测（俯仰转成 FA 的「抬头为正」约定；
+     前向速度按机头方向投影，而不是相机视线）。
+   - `impl/computer/data/HudDisplayDataComputer.kt`：完全数据模式下插值位置 / 速度取遥测值，
+     `roll` 直接用飞机坡度（第三人称也能显示），并把飞机姿态写入 `ScreenSpace` 参考。
+   - `api/util/ScreenSpace.kt`：新增 `updateReferenceAttitude(...)`；完全数据模式下俯仰梯度与
+     航向刻度按飞机姿态投影，而不是相机朝向（基础模式保持原行为）。
+   - 数据来源只经主工程的 `dev.betterelytra.integration.FmtmTelemetryBridge` 调用 Fly Me to
+     the Mcoo 公开 API 1.0；FA fork 本身仍不依赖任何外部模组类。
 
 ## 构建
 

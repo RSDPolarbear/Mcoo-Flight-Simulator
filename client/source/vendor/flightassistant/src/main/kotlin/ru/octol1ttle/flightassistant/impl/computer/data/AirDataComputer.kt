@@ -13,6 +13,7 @@ import net.minecraft.util.Mth
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.phys.Vec3
 import ru.octol1ttle.flightassistant.FAKeyMappings
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.computer.Computer
 import ru.octol1ttle.flightassistant.api.computer.ComputerBus
@@ -31,8 +32,17 @@ class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Compu
     val level: ClientLevel
         get() = checkNotNull(mc.level)
 
+    /** Mcoo fork: true while the full-data HUD is fed by vehicle telemetry. */
+    val usingVehicle: Boolean
+        get() = FAMcooMode.fullData
+
+    // Mcoo fork: cached vehicle snapshot vectors, refreshed once per computer tick so the
+    // per-frame HUD path does not allocate.
+    private var vehiclePosition: Vec3 = Vec3.ZERO
+    private var vehicleVelocity: Vec3 = Vec3.ZERO
+
     val position: Vec3
-        get() = player.position()
+        get() = if (FAMcooMode.fullData) vehiclePosition else player.position()
     val x: Double
         get() = position.x
     val z: Double
@@ -56,7 +66,7 @@ class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Compu
         get() = player.isInWater || fallDistance == null || fallDistance!! <= player.maxFallDistance || isInvulnerableTo(player.damageSources().fall())
 
     val velocity: Vec3
-        get() = player.deltaMovement
+        get() = if (FAMcooMode.fullData) vehicleVelocity else player.deltaMovement
     val velocityPerSecond: Vec3
         get() = velocity.perSecond()
     var forwardVelocity: Vec3 = Vec3.ZERO
@@ -67,9 +77,15 @@ class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Compu
         private set
 
     val pitch: Float
-        get() = -player.xRot.throwIfNotInRange(-90.0f..90.0f)
+        get() = if (FAMcooMode.fullData)
+            FAMcooMode.vehicleState.pitch.throwIfNotInRange(-90.0f..90.0f)
+        else
+            -player.xRot.throwIfNotInRange(-90.0f..90.0f)
     val yaw: Float
-        get() = Mth.wrapDegrees(player.yRot).throwIfNotInRange(-180.0f..180.0f)
+        get() = if (FAMcooMode.fullData)
+            Mth.wrapDegrees(FAMcooMode.vehicleState.yaw).throwIfNotInRange(-180.0f..180.0f)
+        else
+            Mth.wrapDegrees(player.yRot).throwIfNotInRange(-180.0f..180.0f)
     val heading: Float
         get() = (yaw + 180.0f).throwIfNotInRange(0.0f..360.0f)
 
@@ -79,6 +95,16 @@ class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Compu
         get() = degrees(atan2(-velocity.x, velocity.z).toFloat())
 
     override fun tick() {
+        FAMcooMode.sample()
+        if (FAMcooMode.fullData) {
+            val state = FAMcooMode.vehicleState
+            vehiclePosition = Vec3(state.x, state.y, state.z)
+            vehicleVelocity = Vec3(state.velocityX, state.velocityY, state.velocityZ)
+            forwardVelocity = computeVehicleForwardVector(vehicleVelocity)
+            forwardVelocityPerSecond = forwardVelocity.perSecond()
+            forwardAcceleration = 0.0
+            return
+        }
         forwardVelocity = computeForwardVector(velocity)
         forwardVelocityPerSecond = forwardVelocity.perSecond()
         forwardAcceleration = forwardVelocity.length() - computeForwardVector(player.getLerpedDeltaMovement(0.0f)).length()
@@ -113,10 +139,22 @@ class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Compu
         return vector.scale(normalizedLookAngle.dot(normalizedVector).coerceAtLeast(0.0))
     }
 
+    /**
+     * Mcoo fork: forwards speed projected on the aircraft nose instead of the camera look angle,
+     * so looking around the cockpit does not change the airspeed reading.
+     */
+    private fun computeVehicleForwardVector(vector: Vec3): Vec3 {
+        val state = FAMcooMode.vehicleState
+        val nose: Vec3 = Vec3.directionFromRotation(-state.pitch, state.yaw).normalize()
+        return vector.scale(nose.dot(vector.normalize()).coerceAtLeast(0.0))
+    }
+
     override fun reset() {
         forwardVelocity = Vec3.ZERO
         forwardVelocityPerSecond = Vec3.ZERO
         forwardAcceleration = 0.0
+        vehiclePosition = Vec3.ZERO
+        vehicleVelocity = Vec3.ZERO
     }
 
     companion object {

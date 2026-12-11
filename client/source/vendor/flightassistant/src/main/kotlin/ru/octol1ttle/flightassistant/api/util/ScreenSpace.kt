@@ -1,5 +1,6 @@
 package ru.octol1ttle.flightassistant.api.util
 
+import com.mojang.math.Axis
 import net.minecraft.world.phys.Vec3
 import org.jetbrains.annotations.Contract
 import org.joml.Matrix4f
@@ -11,11 +12,25 @@ import ru.octol1ttle.flightassistant.FlightAssistant.mc
 object ScreenSpace {
     private var viewport: IntArray = IntArray(4)
 
+    // Mcoo fork: vehicle reference attitude used while full-data telemetry is active. Both are
+    // null in basic mode, where the camera orientation is the projection reference.
+    private var referenceXRot: Float? = null
+    private var referenceYRot: Float? = null
+
     internal fun updateViewport() {
         viewport[0] = 0
         viewport[1] = 0
         viewport[2] = mc.window.width
         viewport[3] = mc.window.height
+    }
+
+    /**
+     * Mcoo fork: centres the pitch ladder and heading scale on the aircraft instead of the camera.
+     * Pass `null` for both values to return to the camera reference.
+     */
+    internal fun updateReferenceAttitude(xRot: Float?, yRot: Float?) {
+        referenceXRot = xRot
+        referenceYRot = yRot
     }
 
     /**
@@ -48,9 +63,23 @@ object ScreenSpace {
 
         var projMatrix: Matrix4f
         var worldMatrix: Matrix4f
-        synchronized(RenderMatrices) {
-            projMatrix = Matrix4f(RenderMatrices.projectionMatrix)
-            worldMatrix = Matrix4f(if (useNoRollMatrix) RenderMatrices.worldSpaceNoRollMatrix else RenderMatrices.worldSpaceMatrix)
+        val refXRot: Float? = referenceXRot
+        val refYRot: Float? = referenceYRot
+        if (useNoRollMatrix && refXRot != null && refYRot != null) {
+            // Mcoo fork: same layout as RenderMatrices.worldSpaceNoRollMatrix, built from the
+            // vehicle attitude so the projection is independent of the camera pitch and roll.
+            synchronized(RenderMatrices) {
+                projMatrix = Matrix4f(RenderMatrices.projectionMatrix)
+            }
+            worldMatrix = Matrix4f().apply {
+                rotate(Axis.XP.rotationDegrees(refXRot))
+                rotate(Axis.YP.rotationDegrees(refYRot + 180.0f))
+            }
+        } else {
+            synchronized(RenderMatrices) {
+                projMatrix = Matrix4f(RenderMatrices.projectionMatrix)
+                worldMatrix = Matrix4f(if (useNoRollMatrix) RenderMatrices.worldSpaceNoRollMatrix else RenderMatrices.worldSpaceMatrix)
+            }
         }
 
         val transformedCoordinates: Vector4f =
@@ -102,7 +131,9 @@ object ScreenSpace {
     //?}
 
     fun getY(pitch: Float): Int? {
-        val vec: Vector3f = fromWorldSpace(Vec3.directionFromRotation(-pitch, mc.gameRenderer.mainCamera().yRot), true)
+        // Mcoo fork: keep the projected direction horizontally centred on the active reference.
+        val yaw: Float = referenceYRot ?: mc.gameRenderer.mainCamera().yRot
+        val vec: Vector3f = fromWorldSpace(Vec3.directionFromRotation(-pitch, yaw), true)
         if (!isVisible(vec)) {
             return null
         }

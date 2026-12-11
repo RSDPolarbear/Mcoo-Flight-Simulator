@@ -36,7 +36,9 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 - 修复 Gradle 9.9 下 Stonecutter 预处理源码未接入 source set 的问题；
 - HUD 开关不再按滑翔 / 鞘翅状态门控，新增 basic profile（航向 / 速度 / 高度 /
   垂直速度 + 告警）；
-- 新增 `FAMcooMode` 数据模式开关，供后续接入飞机遥测。
+- 新增 `FAMcooMode` 数据模式开关与遥测注入点（`FAMcooVehicleState` /
+  `FAMcooVehicleTelemetry`），完全数据模式下大气数据与 HUD 数据改读飞机遥测，
+  俯仰梯度 / 航向刻度以飞机姿态为基准；数据由主工程通过 Fly Me to the Mcoo 公开 API 提供。
 
 许可证全文见 `licenses/LGPL-3.0.txt`。LGPL 要求允许替换该库：本项目公开 fork
 源码，用自行编译的 `flightassistant-fabric-3.2.0+mc26.2.jar` 覆盖 `artifact/`
@@ -47,6 +49,14 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 - 许可：LGPL-3.0-only
 - 独立安装，最低 26.52.60，本项目只调用其公开 API。
 - 本项目不打包、不反编译 HiOre。
+
+## 4. Fly Me to the Mcoo — 外部软依赖（不内嵌）
+
+- 作者：McooServers；许可：GPL-3.0-only
+- 项目：https://github.com/McooServers/Fly-Me-to-the-Mcoo
+- 本项目只在编译期引用其公开 API 构件 `flymetothemcoo-api`（`compileOnly`），运行时由
+  FMTM 主 Mod 通过 Jar-in-Jar 提供；**不打包、不内嵌、不反编译**其任何实现代码。
+- 未安装 FMTM 时本模组功能不受影响（HUD 使用基础数据）。
 
 ## 关于 Do a Barrel Roll
 

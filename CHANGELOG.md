@@ -1,5 +1,34 @@
 # Changelog
 
+## 26.10.0
+
+### Client
+
+- **Fly Me to the Mcoo 完全数据 HUD.** With FMTM `26.33.63+26.2` installed, piloting
+  one of its vehicles now switches the HUD to the full instrument set driven by vehicle
+  telemetry: attitude (pitch / roll), heading, speed, altitude, vertical speed, radar
+  altitude, ground speed and coordinates. Dismounting, storing the vehicle, disconnecting,
+  or running an older FMTM build automatically falls back to the basic player HUD.
+- Uses only the public `dev.flymetothemcoo.api` 1.0 artifact (`compileOnly`) and declares
+  FMTM under `suggests`; the mod is still a soft dependency with no reflection, no embedded
+  code and no server-side changes.
+- FlightAssistant fork: new telemetry hook (`FAMcooMode.sample()`, `FAMcooVehicleState`,
+  `FAMcooVehicleTelemetry`). In full-data mode `AirDataComputer` and
+  `HudDisplayDataComputer` read the vehicle snapshot (converted to FlightAssistant's
+  nose-up pitch convention; forward speed projected on the aircraft nose), and the pitch
+  ladder / heading scale are projected against the aircraft attitude instead of the camera,
+  so third-person flight also reads correctly.
+- `FAMcooMode.fullData` is now derived from telemetry availability instead of being set
+  manually.
+- Logs `FMTM telemetry active: full-data HUD` / `FMTM telemetry inactive: basic HUD` on
+  mode changes, and warns once when FMTM is installed but too old to expose `FlyMeApi`.
+- Licence: FMTM API is GPL-3.0-only, compile-time only, not embedded. FlightAssistant fork
+  remains LGPL-3.0-only.
+
+### Server
+
+- No change. Server remains **26.2.13+mc26.2**.
+
 ## 26.9.0
 
 ### Client

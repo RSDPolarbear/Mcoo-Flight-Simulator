@@ -3,16 +3,20 @@
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
 一个面向 Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组：把 Airbus 高度呼号与
-FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未装飞机模组时使用玩家基础数据，
-安装 Fly Me to the Mcoo 后接入飞机遥测（等其常驻姿态 API 落地）。
+FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未装飞机模组时使用玩家基础数据；
+安装 **Fly Me to the Mcoo**（≥ `26.33.63+26.2`）后，骑乘它的载具时 HUD 自动切换为飞机遥测
+（姿态 / 速度 / 高度 / 航向 / 垂直速度 / 坡度），下机自动回退基础仪表。
 
 ## 功能
 
 ### 飞行辅助页
 - **Airbus 高度呼号**：100 / 50 / 40 / 30 / 20 / 10 / 5（格 = 米，等效英尺刻度）。
 - **HUD 独立开关**：HUD 开关不再依赖滑翔 / 鞘翅状态；开启后在地面、滑翔或载具上都显示
-  基础仪表（航向 / 速度 / 高度 / 垂直速度 + 告警），安装 Fly Me to the Mcoo 并实现 R10 后
-  再切换到完整仪表。
+  基础仪表（航向 / 速度 / 高度 / 垂直速度 + 告警）。
+- **完全数据模式**：安装了 Fly Me to the Mcoo（≥ `26.33.63+26.2`）并骑乘其载具时，
+  HUD 自动改用飞机遥测（姿态仪 + 速度带 / 高度带 / 航向刻度 + 垂直速度 + 雷达高度 +
+  地速 / 坐标），坡度随飞机倾斜，第三人称也有效；下机、换乘、断线或 FMTM 版本过旧时
+  自动回退基础仪表，无需手动切换。
 - **FA 开关记忆**：FA 总开关 / HUD / 安全功能的改动会自动写回 FA 配置，重启后保留；FA 自带快捷键切换也会保存
 - **HUD 透明度**：原 FlightAssistant HUD 的绿色、白色和咨询色文字/线条降到 50% 透明度；黄色/红色告警保持实心，便于识别
 - **HUD 落地机场距离**：屏幕顶部居中、无底色的绿色文字，显示当前计划落地机场的名称和水平距离；按 F1 时原版 HUD 正常隐藏，但模组绿色 HUD（含机场距离）保留
@@ -49,7 +53,7 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.9.0+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.10.0+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.52.60+** 到 `mods/`；简单面板与跨模组切换需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
@@ -58,7 +62,10 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
 5. 需要 Fabric Loader ≥ 0.19.2、Fabric API；YACL / architectury /
    fabric-language-kotlin 已在 `fabric.mod.json` 里声明为必需前置。
 6. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
-7. 服务端统一导航数据（可选）：服务端安装
+7. 可选：Fly Me to the Mcoo **≥ `26.33.63+26.2`**（客户端与服务端都要装，载具包放在服主
+   服务端 `config/flymetothemcoo/packs/`）。它是**软依赖**：不装也能用基础 HUD；
+   同时安装时 Fabric API 需 ≥ `0.161.0+26.2`（FMTM 的口径），HiOre 只在开它的机库时才需要。
+8. 服务端统一导航数据（可选）：服务端安装
    `mcoo-flight-simulator-server-26.2.13+mc26.2.jar`，详见 `server/README.md`。
 
 ## 使用
@@ -232,6 +239,18 @@ FlightAssistant 的设置仍写入它自己的配置文件（本模组通过反�
 | 失速 / PULL UP 的**音色** | 本模组（Airbus 采样） |
 | terrain / sink rate / 自动驾驶 | FlightAssistant |
 | 飞行计划选择/航图/保存载入 | 本模组（内部转换成 FA FlightPlan 供自动驾驶使用） |
+| HUD 飞机遥测（姿态 / 速度 / 高度 / 航向 / 坡度） | 本模组（读取 Fly Me to the Mcoo 公开 API 1.0，喂给 FA 仪表） |
+
+## 与 Fly Me to the Mcoo 的配合
+
+- **软依赖**：不写进 `depends`，只在 `suggests` 声明 `>=26.33.63+26.2`；未安装时功能完全不受影响。
+- **只用公开 API**：`dev.flymetothemcoo.api.FlyMeApi` 的 `currentVehicleAttitude()` /
+  `currentVehicleFlightParams()`；不反射、不读取其内部缓存、不改它的配置。
+- **不改服务端、不改协议**：完全数据只读取客户端已经收到的遥测。
+- **自动切换**：上机 → 完全数据；下机 / 收纳 / 断线 / FMTM 旧版（没有 `FlyMeApi`）→ 基础数据。
+  日志会输出 `FMTM telemetry active/inactive` 便于排查。
+- **相机 Roll**：第一人称由 FMTM 的「载具视角姿态同步」（默认开）写入相机矩阵；
+  第三人称默认水平（防眩晕），可在 FMTM 机库「摄像机高级设置」开启横滚跟随。
 
 ## 许可
 
@@ -260,6 +279,7 @@ FlightAssistant 的设置仍写入它自己的配置文件（本模组通过反�
 ```text
 libs/hiore-26.52.60+26.2.jar
 libs/yet_another_config_lib_v3-3.9.6+26.2-fabric.jar
+libs/flymetothemcoo-api-26.35.67+26.2.jar   # compileOnly；FMTM Release 附件
 vendor/flightassistant/artifact/flightassistant-fabric-3.2.0+mc26.2.jar
 ```
 
