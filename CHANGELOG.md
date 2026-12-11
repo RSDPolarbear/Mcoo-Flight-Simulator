@@ -1,5 +1,42 @@
 # Changelog
 
+## 26.9.0
+
+### Client
+
+- **FlightAssistant is now a fork, flattened into the mod jar** (no more nested jar).
+  Upstream: `Henner4746/FlightAssistant` 3.2.0, commit `2de6419`. Source and build
+  instructions live in `client/vendor/flightassistant/`.
+- **The HUD switch no longer depends on the flight state.** With the switch on, the
+  basic profile (heading / speed / altitude / vertical speed plus alerts) renders on
+  foot, while gliding, or in a vehicle. The full instrument set is reserved for
+  vehicle telemetry once Fly Me to the Mcoo exposes its persistent attitude API (R10).
+- Removed the `FAConfigDisplayMixin` workaround; the display selection now lives in
+  the fork.
+- `fabric.mod.json` now declares the bundled dependencies explicitly:
+  `architectury`, `fabric-language-kotlin`, `yet_another_config_lib_v3`.
+- Fixed the Chinese labels of FlightAssistant's keybinds: `zh_cn.yml` used the old
+  `key.flightassistant.*` path (and missed the `main` level), so the controls screen
+  fell back to English. The block now uses `key.category.flightassistant.*`, matching
+  `en_us` and `ru_ru`.
+- Fixed the simple panel listing every FlightAssistant keybind twice (the same loop
+  was duplicated in `HiOreSimpleScreen.visibleKeybinds()`).
+- Simple panel keybinds: removed the ILS toggle (it stays in the hardcore panel),
+  swapped the "Toggle mod enabled" and "Decrease thrust" slots, and balance the two
+  columns by item count.
+- **FlightAssistant settings now use the HiOre panel.** The YACL screen's three
+  per-flight-state display tabs are gone (the HUD uses a fixed basic profile), and the
+  options duplicated from the main panel (FA / HUD / safety switches and alert volume)
+  were removed. Each section is a single card with padded, aligned flat rows; the only
+  bottom button is `返回` (back to the main panel). Changes save immediately.
+- The main panel's FlightAssistant entry is now labelled "打开 FlightAssistant 设置".
+- Licence: the modified FlightAssistant fork remains LGPL-3.0-only; its full source
+  ships with the project.
+
+### Server
+
+- No change. Server remains **26.2.13+mc26.2**.
+
 ## 26.8.0
 
 ### Client

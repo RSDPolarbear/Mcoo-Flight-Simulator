@@ -4,7 +4,6 @@
   "descendingOnly": true,
   "startupSilenceMs": 3000,
   "airbusAlertSounds": true,
-  "bankingEnabled": true,
   "uiMode": "simple",
   "callouts": {
     "100": true,

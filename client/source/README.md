@@ -2,14 +2,17 @@
 
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
-一个面向 Minecraft **26.2 / Fabric** 的鞘翅飞行整合模组：把 Airbus 高度呼号与
-FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。
+一个面向 Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组：把 Airbus 高度呼号与
+FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未装飞机模组时使用玩家基础数据，
+安装 Fly Me to the Mcoo 后接入飞机遥测（等其常驻姿态 API 落地）。
 
 ## 功能
 
 ### 飞行辅助页
 - **Airbus 高度呼号**：100 / 50 / 40 / 30 / 20 / 10 / 5（格 = 米，等效英尺刻度）。
-- **HUD 保持**：落地后仍穿着鞘翅时保持完整飞行 HUD，不再切换为极简/禁用配置
+- **HUD 独立开关**：HUD 开关不再依赖滑翔 / 鞘翅状态；开启后在地面、滑翔或载具上都显示
+  基础仪表（航向 / 速度 / 高度 / 垂直速度 + 告警），安装 Fly Me to the Mcoo 并实现 R10 后
+  再切换到完整仪表。
 - **FA 开关记忆**：FA 总开关 / HUD / 安全功能的改动会自动写回 FA 配置，重启后保留；FA 自带快捷键切换也会保存
 - **HUD 透明度**：原 FlightAssistant HUD 的绿色、白色和咨询色文字/线条降到 50% 透明度；黄色/红色告警保持实心，便于识别
 - **HUD 落地机场距离**：屏幕顶部居中、无底色的绿色文字，显示当前计划落地机场的名称和水平距离；按 F1 时原版 HUD 正常隐藏，但模组绿色 HUD（含机场距离）保留
@@ -24,7 +27,9 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。
   替换成 Airbus 的采样，检测逻辑、HUD 显示、保护功能仍然由 FlightAssistant 负责，
   因此不会出现两套告警同时响。
 - **FlightAssistant 开关与快捷键**：总开关 / HUD / 安全功能、告警音量，
-  一键打开 FA 配置界面；FA 的所有键位都可以在本页直接重绑。
+  一键打开 FlightAssistant 设置；FA 的所有键位都可以在本页直接重绑。FA 设置页已改为
+  HiOre 单页滚动（通用 / 警报与飞行保护），不再使用 YACL 标签页；与主面板重复的
+  开关和告警音量不在 FA 设置里重复，修改后立即保存。
 
 ### EFB 电子飞行包
 - 默认按键：`O`（可在快捷键页重绑）
@@ -44,20 +49,22 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.8.0+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.9.0+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.52.60+** 到 `mods/`；简单面板与跨模组切换需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
-4. **不要**再单独安装 FlightAssistant —— 它已经打包在 jar 内，重复安装会导致 mod id 冲突。
-5. 需要 Fabric Loader ≥ 0.19.2、Fabric API、以及实例里已有的
-   YACL / architectury / fabric-language-kotlin（FlightAssistant 的前置）。
+4. **不要**再单独安装 FlightAssistant —— 它已经以 fork 形式合并进 jar，
+   重复安装会出现重复类与 mixin 冲突。
+5. 需要 Fabric Loader ≥ 0.19.2、Fabric API；YACL / architectury /
+   fabric-language-kotlin 已在 `fabric.mod.json` 里声明为必需前置。
 6. 可选：ModMenu（用于在模组列表里打开本模组的设置页）。
 7. 服务端统一导航数据（可选）：服务端安装
    `mcoo-flight-simulator-server-26.2.13+mc26.2.jar`，详见 `server/README.md`。
 
 ## 使用
 
-- 打开设置：ModMenu 里点击本模组，或按默认键 `I`（可在面板里重绑）。
+- 打开设置：ModMenu 里点击本模组，或按默认键 `I`（可在面板里重绑）。同时安装
+  Do a Barrel Roll 时注意：它默认的「切换启用状态」也是 `I`，两者会互相触发，把其中一个改键即可。
 - **两套界面**，左上角随时切换：
   - **设置 / 关于** 两个页签：设置页是原来的全部选项，关于页显示版本、简介、许可与致谢
   - 标题栏的菜单按钮可打开 HiOre 跨模组切换抽屉，直接跳到其他同样使用 HiOre 的模组界面
@@ -230,11 +237,12 @@ FlightAssistant 的设置仍写入它自己的配置文件（本模组通过反�
 
 - 本项目整体：**GPL-3.0-only**（见 `LICENSE`，全文也随 jar 分发在 `licenses/GPL-3.0.txt`）。
 - 音频素材：Airbus/Elytra Callouts 2.7.0，作者 mali，MIT。
-- 打包的 FlightAssistant Continued 3.2.0：LGPL-3.0-only（`licenses/LGPL-3.0.txt`）。
+- 合并的 FlightAssistant Continued 3.2.0 fork：LGPL-3.0-only（`licenses/LGPL-3.0.txt`），
+  完整源码在 `vendor/flightassistant/`。
 
-> 本 jar 把 FlightAssistant 作为嵌套 jar 一起分发，方便个人整合使用。
-> 再分发时按 GPL-3.0 提供对应源码、保留第三方声明；详见 `NOTICE.md`。
-> 想玩桶滚 / 滚筒视角的玩家请自行安装 Do a Barrel Roll，本模组不内嵌也不依赖它。
+> FlightAssistant 自 26.9.0 起以 fork 形式扁平并入本模组 jar，不再是嵌套 jar。
+> 再分发时按 GPL-3.0 提供本项目源码、按 LGPL-3.0 提供 fork 源码并保留第三方声明；
+> 详见 `NOTICE.md` 与 `vendor/flightassistant/FORK.md`。
 
 ---
 
@@ -251,10 +259,12 @@ FlightAssistant 的设置仍写入它自己的配置文件（本模组通过反�
 
 ```text
 libs/hiore-26.52.60+26.2.jar
+libs/yet_another_config_lib_v3-3.9.6+26.2-fabric.jar
+vendor/flightassistant/artifact/flightassistant-fabric-3.2.0+mc26.2.jar
 ```
 
-请从 HiOre 官方 Release 下载并放到 `libs/`。  
-`libs/` 和构建产物不会提交到仓库。
+HiOre 请从官方 Release 下载并放到 `libs/`（不提交）。FlightAssistant fork 的源码与
+构建产物随项目提供；重建 fork 的步骤见 `vendor/flightassistant/FORK.md`。
 
 构建基线为 26.52.60；运行时最低要求同为 26.52.60。
 

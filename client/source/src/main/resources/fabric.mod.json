@@ -3,7 +3,7 @@
   "id": "elytra_flight_simulator",
   "version": "${version}",
   "name": "Mcoo Flight Simulator",
-  "description": "Mcoo Flight Simulator: Airbus-style altitude callouts, a unified settings screen, and a bundled FlightAssistant.",
+  "description": "Mcoo Flight Simulator: Airbus-style altitude callouts, a unified settings screen, and a flattened FlightAssistant fork.",
   "authors": [
     "RSDPolarbear"
   ],
@@ -15,26 +15,29 @@
       "dev.betterelytra.BetterElytraPreLaunch"
     ],
     "client": [
-      "dev.betterelytra.BetterElytraFlightClient"
+      "dev.betterelytra.BetterElytraFlightClient",
+      {
+        "value": "ru.octol1ttle.flightassistant.FlightAssistantFabric",
+        "adapter": "kotlin"
+      }
     ],
     "modmenu": [
       "dev.betterelytra.compat.BetterElytraModMenu"
     ]
   },
   "mixins": [
-    "elytra_flight_simulator.mixins.json"
-  ],
-  "jars": [
-    {
-      "file": "META-INF/jars/flightassistant-3.2.0+mc26.2.jar"
-    }
+    "elytra_flight_simulator.mixins.json",
+    "flightassistant.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19.2",
     "minecraft": "~26.2",
     "java": ">=25",
     "fabric-api": "*",
-    "hiore": ">=26.52.60"
+    "hiore": ">=26.52.60",
+    "architectury": "*",
+    "fabric-language-kotlin": "*",
+    "yet_another_config_lib_v3": "*"
   },
   "suggests": {
     "modmenu": "*"

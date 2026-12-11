@@ -2,7 +2,6 @@ package dev.betterelytra.integration;
 
 import dev.betterelytra.BetterElytraFlight;
 import dev.betterelytra.callout.CalloutSounds;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.sounds.SoundEvent;
 
@@ -16,7 +15,11 @@ import java.util.Map;
  * want a hard compile-time dependency on its (Kotlin, internal) config classes.
  */
 public final class FlightAssistantBridge {
-    private static final boolean PRESENT = FabricLoader.getInstance().isModLoaded("flightassistant");
+    /**
+     * FlightAssistant is flattened into this jar since 26.9.0, so its mod id is gone.
+     * Detect the classes instead of a mod container.
+     */
+    private static final boolean PRESENT = classPresent("ru.octol1ttle.flightassistant.FlightAssistant");
 
     private static boolean ready;
     private static Object faConfig;
@@ -33,6 +36,15 @@ public final class FlightAssistantBridge {
 
     public static boolean isPresent() {
         return PRESENT;
+    }
+
+    private static boolean classPresent(String name) {
+        try {
+            Class.forName(name, false, FlightAssistantBridge.class.getClassLoader());
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     public static boolean isReady() {
@@ -240,6 +252,13 @@ public final class FlightAssistantBridge {
     public static Screen createConfigScreen(Screen parent) {
         if (!PRESENT) {
             return null;
+        }
+        if (dev.betterelytra.gui.HiOreSupport.isAvailable()) {
+            try {
+                return new dev.betterelytra.gui.FaSettingsScreen(parent);
+            } catch (Throwable throwable) {
+                BetterElytraFlight.LOGGER.warn("Could not open HiOre FlightAssistant settings", throwable);
+            }
         }
         try {
             Class<?> screenClass = Class.forName("ru.octol1ttle.flightassistant.config.FAConfigScreen");

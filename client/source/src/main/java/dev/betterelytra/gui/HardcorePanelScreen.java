@@ -204,7 +204,7 @@ public final class HardcorePanelScreen extends Screen {
                 value -> FlightAssistantBridge.setAlertVolume((float) value),
                 value -> Math.round(value * 100) + "%");
 
-        this.addButton(x0, y0 + 48, cardWidth - 8, 20, "FA 设置", () -> {
+        this.addButton(x0, y0 + 48, cardWidth - 8, 20, "FlightAssistant 设置", () -> {
             var screen = FlightAssistantBridge.createConfigScreen(this);
             if (screen != null && this.minecraft != null) {
                 this.minecraft.setScreenAndShow(screen);

@@ -1,0 +1,72 @@
+{
+    "approaching_stall": {
+        "sounds": [
+            "flightassistant:approaching_stall"
+        ]
+    },
+    "autopilot_off": {
+        "sounds": [
+            "flightassistant:autopilot_off"
+        ]
+    },
+    "below_glide_slope": {
+        "sounds": [
+            "flightassistant:below_glide_slope"
+        ]
+    },
+    "below_glide_slope_warning": {
+        "sounds": [
+            "flightassistant:below_glide_slope_warning"
+        ]
+    },
+    "caution_terrain": {
+        "sounds": [
+            "flightassistant:caution_terrain"
+        ]
+    },
+    "dont_sink": {
+        "sounds": [
+            "flightassistant:dont_sink"
+        ]
+    },
+    "full_stall": {
+        "sounds": [
+            "flightassistant:full_stall"
+        ]
+    },
+    "master_caution": {
+        "sounds": [
+            "flightassistant:master_caution"
+        ]
+    },
+    "master_warning": {
+        "sounds": [
+            "flightassistant:master_warning"
+        ]
+    },
+    "minimums_reached": {
+        "sounds": [
+            "flightassistant:minimums_reached"
+        ]
+    },
+    "pull_up": {
+        "sounds": [
+            "flightassistant:pull_up"
+        ]
+    },
+    "sink_rate": {
+        "sounds": [
+            "flightassistant:sink_rate"
+        ]
+    },
+    "terrain_ahead": {
+        "sounds": [
+            "flightassistant:terrain_ahead"
+        ]
+    },
+    "thrust_locked": {
+        "sounds": [
+            "flightassistant:thrust_locked"
+        ]
+    }
+}

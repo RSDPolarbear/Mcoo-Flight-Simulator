@@ -1,0 +1,444 @@
+alert.flightassistant: # TODO: get rid of alert categories, more flexible alert sorting & registration
+  alert:
+    .: ALERT
+    fault: SYS FAULT (SOME ALERTS LOST)
+  autoflight:
+    .: AUTO FLT
+    fault: SYS FAULT
+    pitch_fault: PITCH CTL FAULT
+    heading_fault: HDG CTL FAULT # TODO: it's a yaw controller
+    roll_fault: ROLL CTL FAULT
+    autopilot_off:
+      .: AP OFF
+      push_to_silence: ' -AP DISC KEY: PUSH TO SILENCE'
+    auto_thrust_off: A/THR OFF
+  elytra:
+    .: ELYTRA
+    fault: STATUS FAULT
+    low_durability: LOW DURABILITY
+    critical_durability: CRIT DURABILITY
+  fault:
+    computer:
+      reset: ' -SYSTEM: OFF THEN ON'
+    hud:
+      .: HUD
+      reset: ' -DISPLAY: OFF THEN ON'
+      data: DATA SYS FAULT
+      flightassistant:altitude: ALT DSPL FAULT
+      flightassistant:attitude: ATT DSPL FAULT
+      flightassistant:automation_modes: AUTO MODE DSPL FAULT
+      flightassistant:coordinates: COORD DSPL FAULT
+      flightassistant:course_deviation: CRS DEV DSPL FAULT
+      flightassistant:elytra_durability: EL/DURA DSPL FAULT
+      flightassistant:flight_directors: FLT DIR DSPL FAULT
+      flightassistant:flight_path: F/PATH DSPL FAULT
+      flightassistant:heading: HDG DSPL FAULT
+      flightassistant:radar_altitude: R/ALT DSPL FAULT
+      flightassistant:speed: SPD DSPL FAULT
+      flightassistant:status: STATUS DSPL FAULT
+      flightassistant:velocity_components: G/S & V/S DSPL FAULT
+  firework:
+    .: FRWK
+    fault: SYS FAULT
+    explosive:
+      main_hand: MAIN HAND EXPLOSIVE
+      off_hand: OFF HAND EXPLOSIVE
+    slow_response: SLOW RESPONSE
+    no_response: NO RESPONSE
+  flight_controls:
+    .: F/CTL
+    pitch_fault:
+      .: PITCH LIMIT FAULT
+      use_automation_override: ' -AUTOMATION OVERRIDE: USE'
+    protections_lost:
+      .: PROTECT LOST
+      enable_air_data: ' -AIR DATA: OFF THEN ON'
+      enable_pitch: ' -PITCH SYS: OFF THEN ON'
+      enable_prot_sys: ' -PROT SYS: OFF THEN ON'
+      max_pitch: ' MAX PITCH: 45* UP'
+      min_pitch: ' MIN PITCH: 35* DOWN'
+      maneuver_with_care: ' MANEUVER WITH CARE'
+  flight_plan:
+    .: F/PLAN
+    fault: SYS FAULT
+    departure_elevation_disagree: DEPART ELEV DISAGREE
+    arrival_elevation_disagree:
+     .: ARRIVAL ELEV DISAGREE
+     glide_slope_unreliable: ' G/S UNRELIABLE'
+     autopilot_do_not_use: ' -AUTOPILOT: DO NOT USE'
+    obstacles_on_path: OBSTACLES ON PATH
+    descent_too_steep: DESCENT TOO STEEP
+  gpws:
+    .: GPWS
+    fault: FAULT
+    minimums_reached: MINIMUMS REACHED
+    dont_sink: DON'T SINK
+    sink_rate: SINK RATE
+    terrain_ahead: TERRAIN AHEAD
+    below_glide_slope: BELOW G/S
+    pull_up: PULL UP
+  stall:
+    .: STALL
+    detection_fault: DETECT FAULT
+  navigation:
+    .: NAV
+    air_data_fault: AIR DATA FAULT
+    approaching_void_damage_altitude: APPR.ING VOID DMG ALT
+    chunk_status_fault: CHUNK STATUS FAULT
+    no_chunks_loaded: NO CHUNKS LOADED
+    reached_void_damage_altitude: REACHED VOID DMG ALT
+    slow_chunk_loading: SLOW CHUNK LOADING
+    void_proximity_fault: VOID PROX FAULT
+  thrust:
+    .: THRUST
+    fault: SYS FAULT
+    no_source: NO SRC AVAIL
+    locked:
+      .: LOCKED
+      use_keys: ' -THR CTRL KEYS: USE'
+    reverse_not_supported:
+      .: REVERSE NOT SUPPORTED
+      set_forward: ' -THR: SET FORWARD'
+
+config.flightassistant:
+  category:
+    global: Global options
+    no_elytra: Not flying (no elytra)
+    has_elytra: Not flying (with elytra)
+    flying: Flying
+    safety: Alerts & flight protections
+  option:
+    global:
+      mod_enabled: Enable FlightAssistant
+      hud_enabled: Enable HUD
+      safety_enabled: Enable safety features (alerts and protections)
+      automations_allowed_in_overlays: Allow automations (AP & flight prots) to run in GUIs (inventory & pause screen)
+    display:
+      frame:
+        .: Frame
+        width: Frame width
+        height: Frame height
+      colors:
+        .: Colors
+        primary: Primary color
+        secondary: Secondary color
+        advisory:
+          primary: Primary advisory color
+          secondary: Secondary advisory color
+        caution: Caution color
+        warning: Warning color
+      attitude:
+        .: Attitude display
+        show:
+          .: Show attitude
+          horizon_and_ladder: Horizon and pitch ladder
+          horizon_only: Horizon only
+          disabled: Disabled
+        degree_step: Line degree step
+        pitch_outside_frame: Draw pitch lines outside frame
+      heading:
+        .: Heading display
+        show_reading: Show heading reading
+        show_scale: Show heading scale
+      speed:
+        .: Speed display
+        show_reading: Show speed reading
+        show_scale: Show speed scale
+        show_ground: Show ground speed
+        show_vertical: Show vertical speed
+      altitude:
+        .: Altitude display
+        show_reading: Show altitude reading
+        show_scale: Show altitude scale
+        show_radar: Show radar altitude
+      flight_path_vector:
+        .: Flight path vector display
+        show: Show flight path vector
+        size: Flight path vector size
+      elytra_durability:
+        .: Elytra durability display
+        show: Show elytra durability
+        units:
+          .: Elytra durability units
+          raw: Minecraft
+          percentage: Percentage
+          time: Time (approximate)
+      misc:
+        .: Miscellaneous
+        coordinates: Show coordinates
+        alerts: Show alerts
+        status_messages: Show status messages
+        automation_modes: Show automation modes
+        flight_directors: Show flight directors
+        course_deviation: Show course deviation
+    safety:
+      alert_volume: Alert sound volume
+      consider_invulnerability: Disable alerts and protections when invulnerable
+      alert_mode:
+        warning_and_caution: Warning & caution
+        warning: Warning only
+        caution: Caution only
+        disabled: Disabled
+      alert_method:
+        screen_and_audio: Screen & audio
+        screen_only: Screen only
+        audio_only: Audio only
+      elytra:
+        .: Elytra
+        durability_alert_mode: Elytra durability alert mode
+        auto_open: Automatically open Elytra
+        close_underwater: Automatically close Elytra when underwater
+      stall:
+        .: Stall
+        alert_mode: Stall alert mode
+        alert_method: Stall alert method
+        limit_pitch: Limit pitch to prevent stalls
+        auto_thrust: Automatically increase thrust to recover from stalls
+      void:
+        .: Void damage altitude
+        alert_mode: Void damage altitude alert mode
+        limit_pitch: Limit pitch above the void
+        auto_thrust: Automatically increase thrust to escape the void
+        auto_pitch: Automatically raise pitch to escape the void
+      gpws:
+        .: Ground Proximity Warning System
+        sink_rate:
+          alert_mode: Sink rate alert mode
+          alert_method: Sink rate alert method
+          limit_pitch: Limit pitch when sink rate is excessive
+          auto_thrust: Automatically reduce thrust when sink rate is excessive
+          auto_pitch: Automatically raise pitch to recover from excessive sink rate
+        obstacle:
+          alert_mode: Terrain alert mode
+          alert_method: Terrain alert method
+          limit_pitch: Limit pitch when terrain is detected
+          auto_thrust: Automatically reduce thrust when terrain is detected
+          auto_pitch: Automatically raise pitch to escape from terrain
+        altitude_loss_with_toga:
+          enabled: Alert about altitude loss during takeoff/go around
+          alert_method: Altitude loss during takeoff/go around alert method
+        below_glide_slope:
+          alert_mode: Below glide slope alert mode
+          alert_method: Below glide slope alert method
+      firework:
+        .: Fireworks
+        explosive_alert: Alert when holding explosive fireworks
+        lock_explosive: Lock explosive fireworks
+        lock_obstacles: Lock fireworks near obstacles
+
+menu.flightassistant:
+  .: FlightAssistant setup screen
+  config: Mod configuration
+  wiki: Open wiki
+  system:
+    .: System management
+    manage_computers: Manage computers
+    manage_displays: Manage displays
+    fault: FAULT
+    'off': 'OFF'
+    'off_reset': 'OFF/RESET'
+    'on': 'ON'
+    name:
+      hud:
+        flightassistant:alert: Alert display
+        flightassistant:altitude: Altitude display
+        flightassistant:attitude: Attitude display
+        flightassistant:automation_modes: Automation modes display
+        flightassistant:coordinates: Coordinates display
+        flightassistant:course_deviation: Course deviation display
+        flightassistant:elytra_durability: Elytra durability display
+        flightassistant:flight_directors: Flight directors display
+        flightassistant:flight_path: Flight path display
+        flightassistant:heading: Heading display
+        flightassistant:radar_altitude: Radar altitude display
+        flightassistant:speed: Speed display
+        flightassistant:status: Status display
+        flightassistant:velocity_components: G/S & V/S display
+      computer:
+        flightassistant:air_data: Air data computer
+        flightassistant:hud_display_data: HUD display data computer
+        flightassistant:alert: Alert computer
+        flightassistant:chunk_status: Chunk status computer
+        flightassistant:elytra_status: Elytra status computer
+        flightassistant:flight_protections: Flight protections computer
+        flightassistant:ground_proximity: Ground proximity computer
+        flightassistant:stall: Stall computer
+        flightassistant:void_proximity: Void proximity computer
+        flightassistant:auto_flight: Auto flight computer
+        flightassistant:firework: Firework computer
+        flightassistant:flight_plan: Flight plan computer
+        flightassistant:heading: Heading computer
+        flightassistant:pitch: Pitch computer
+        flightassistant:roll: Roll computer
+        flightassistant:thrust: Thrust computer
+  autoflight:
+    .: Select autoflight modes
+    disabled: 'OFF'
+    enabled: 'ON'
+    flight_directors: 'FLT DIR %s'
+    auto_thrust: 'A/THR %s'
+    autopilot: 'AP %s'
+    thrust:
+      mode: 'Thrust mode: '
+      speed: SPEED
+      vertical_profile: V.PROF
+      flight_plan: F-PLAN
+    vertical:
+      mode: 'Vertical mode: '
+      pitch: PITCH
+      altitude: ALT
+      flight_plan: F-PLAN
+    lateral:
+      mode: 'Lateral mode: '
+      heading: HDG
+      coordinates: COORDS
+      flight_plan: F-PLAN
+    target:
+      speed: 'Target speed: '
+      climb_thrust: 'Target climb/cruise thrust %: '
+      descend_thrust: 'Target descend thrust %: '
+      pitch: 'Target pitch: '
+      altitude: 'Target altitude: '
+      heading: 'Target heading: '
+      coordinates: 'Target coordinates: '
+  fms:
+    .: Flight planning
+    departure:
+      .: Departure
+      takeoff_thrust: 'Takeoff thrust %: '
+      minimum_climb_speed: 'Minimum climb speed: '
+    enroute:
+      .: Enroute
+      legend:
+        hover: Hover for legend
+        origin: '%s - FROM waypoint'
+        target: '%s - TO waypoint'
+        direct-to: '%s - DIRECT-TO waypoint'
+      delete_all: Delete all
+      add_waypoint: Add waypoint
+      direct_to: Direct-to
+      unsaved_changes: UNSAVED CHANGES
+    arrival:
+      .: Arrival
+      minimums:
+        .: 'Minimums: '
+        absolute: ABS
+        relative: REL
+      landing_thrust: 'Landing thrust %: '
+      go_around_altitude: 'Go around altitude: '
+      approach_re_entry_waypoint_index: 'Approach re-entry waypoint index: '
+    save: Save
+    load: Load
+    error: An error occurred! Please check the log for details
+    discard_changes: Discard changes
+    coordinates: 'Coordinates: '
+    elevation: 'Elevation: '
+
+mode.flightassistant:
+  thrust:
+    override: THR OVRD
+    manual:
+      .: MAN THR
+      reverse: MAN REV
+      toga: MAN TOGA
+    locked: THR LK
+    locked_toga: TOGA LK
+    idle: THR IDLE
+    toga: THR TOGA
+    speed: SPEED
+    climb: THR CLB
+    descend: THR DES
+    takeoff: THR TO # TODO: fix confusion with TOGA somehow
+    landing: THR LAND
+  vertical:
+    override: PITCH OVRD
+    void_protection: VOID PROT
+    void_escape: VOID ESC
+    stall_protection: STALL PROT
+    terrain_protection: TERR PROT
+    terrain_escape: TERR ESC
+    pitch: PITCH
+    altitude:
+      hold: ALT HOLD
+      cruise: ALT CRZ
+      open:
+        climb: OP CLB
+        descend: OP DES
+      managed:
+        climb: CLIMB
+        descend: DESCEND
+    glide_slope: G/S
+    go_around: GA ALT
+  lateral:
+    heading: HDG
+    direct_coordinates: DIR COORDS
+    track_navigation: TRK NAV
+    localizer: LOC
+    go_around: GA HDG
+
+# TODO: stop using this
+short.flightassistant:
+  alert: ALERT
+  altitude: ALT
+  attitude: ATT
+  auto_thrust: A/T
+  autopilot: AP
+  automation_modes: AUTO/MODE
+  distance: DIST
+  elytra: EL
+  elytra_durability: EL/DURA
+  flight_directors: FLT DIR
+  flight_directors_alt: FD
+  flight_path: F/PATH
+  ground: GRND
+  ground_speed: 'G/S%s'
+  heading: HDG
+  lateral_deviation: L/DEV
+  infinite: INFN
+  radar_altitude: R/ALT
+  speed: SPD
+  status: STATUS
+  time: TIME
+  vertical_deviation: V/DEV
+  vertical_speed: 'V/S%s'
+  void: VOID
+
+status.flightassistant:
+  thrust: 'THR: %s'
+  firework_count: 'FRWK CNT: %s'
+  flight_plan:
+    phase:
+      takeoff: TAKEOFF
+      climb: CLIMB
+      cruise: CRUISE
+      descend: DESCEND
+      approach: APPROACH
+      landing: LANDING
+      go_around: GO AROUND
+    waypoint_distance: 'WP DIST: %s'
+    waypoint_time: 'WP TIME: %s'
+
+misc.flightassistant:
+  waiting_for_world_load:
+    .: WAITING FOR WORLD LOAD
+    maximum_time: (MAX 3 SECONDS)
+
+key.category.flightassistant:
+  main:
+    .: FlightAssistant
+    toggle_enabled: Toggle mod enabled
+    open_flightassistant_setup: Open FlightAssistant setup screen
+    autopilot_disconnect: Disconnect autopilot
+    global_automation_override: Global automation override (hold)
+    hide_current_alert: Hide currently active alert
+    show_hidden_alert: Show last hidden alert
+  thrust:
+    .: 'FlightAssistant: Thrust'
+    decrease_thrust: Decrease thrust
+    increase_thrust: Increase thrust
+    set_idle: Set thrust to idle (0%)
+    set_toga: Set thrust to TOGA (100%)
+
+# Other mods
+menu.flightassistant.system.name.computer.do_a_barrel_roll:roll: DaBR Roll Computer
+menu.flightassistant.system.name.computer.do_a_barrel_roll:thrust: DaBR Thrust Computer

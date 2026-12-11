@@ -6,8 +6,8 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 本项目整体以 **GNU General Public License v3.0 only（GPL-3.0-only）** 发布。
 许可证全文见仓库根目录的 `LICENSE`；随 jar 分发的是 `licenses/GPL-3.0.txt`。
 
-本模组以嵌套 jar（Jar-in-Jar）的方式打包了下列组件，让用户装一个 jar 即用。
-它们不是本项目的代码，各自保留原许可与署名。
+本模组内嵌了下列组件，让用户装一个 jar 即用。它们不是本项目的代码，
+各自保留原许可与署名（FlightAssistant 为本项目维护的 fork，见下）。
 
 ---
 
@@ -20,16 +20,27 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 包含无线电高度呼号（100 / 50 / 40 / 30 / 20 / 10 / 5）与失速、拉起采样，
 按原样复制，仅用于提供 Airbus 音色。MIT 要求保留版权与许可声明，此处保留。
 
-## 2. FlightAssistant Continued 3.2.0 — 嵌套 jar（未修改）
+## 2. FlightAssistant Continued 3.2.0 — fork（LGPL-3.0-only，已修改）
 
 - 作者：Henner4746（移植维护）、Octol1ttle（原作者）、mctaylors
 - 许可：LGPL-3.0-only
-- 源码：https://github.com/Henner4746/FlightAssistant
-- 位置：`META-INF/jars/flightassistant-3.2.0+mc26.2.jar`
+- 上游：https://github.com/Henner4746/FlightAssistant
+  提交 `2de6419cf76e2bcf28c3ee726344d54d157b862a`，tag `v3.2.0`
+- 源码：`client/vendor/flightassistant/`，改动说明见同目录 `FORK.md`
+- 自 26.9.0 起不再以嵌套 jar 打包：类、资源与 mixin 配置合并进本模组单 jar；
+  构建用副本位于 `client/vendor/flightassistant/artifact/`
 
-以未修改的原样打包，许可证全文见 `licenses/LGPL-3.0.txt`。
-LGPL 要求允许替换该库：本项目源码公开，把 `src/main/resources/META-INF/jars/`
-下的同名 jar 换成自行编译的版本重新构建即可，无需改动本模组代码。
+本地改动摘要：
+
+- 裁剪为只构建 `26.2-fabric`；
+- 修复 Gradle 9.9 下 Stonecutter 预处理源码未接入 source set 的问题；
+- HUD 开关不再按滑翔 / 鞘翅状态门控，新增 basic profile（航向 / 速度 / 高度 /
+  垂直速度 + 告警）；
+- 新增 `FAMcooMode` 数据模式开关，供后续接入飞机遥测。
+
+许可证全文见 `licenses/LGPL-3.0.txt`。LGPL 要求允许替换该库：本项目公开 fork
+源码，用自行编译的 `flightassistant-fabric-3.2.0+mc26.2.jar` 覆盖 `artifact/`
+后重新构建主工程即可，无需改动本模组代码。
 
 ## 3. HiOre — 外部前置（不内嵌）
 
@@ -53,5 +64,6 @@ LGPL 要求允许替换该库：本项目源码公开，把 `src/main/resources/
 
 - 本项目自研代码与资源按 GPL-3.0-only 发布：可自由使用、修改、再分发，
   但再分发时须同样以 GPL-3.0 提供对应源码，并保留本文件中的第三方声明。
-- 内嵌的 LGPL 组件仍受 LGPL-3.0 约束（保留声明、附许可证全文、允许替换）。
+- 内嵌的 LGPL 组件（FlightAssistant fork）仍受 LGPL-3.0 约束：保留声明、
+  附许可证全文、提供对应源码并允许替换。
 - 本项目与上述项目作者无隶属关系，也未获得其官方背书。

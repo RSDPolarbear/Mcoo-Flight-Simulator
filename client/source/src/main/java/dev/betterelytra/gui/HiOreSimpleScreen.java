@@ -280,7 +280,7 @@ public final class HiOreSimpleScreen extends Screen {
                 value -> FlightAssistantBridge.setAlertVolume(value.floatValue()), true, 0);
         if (FlightAssistantBridge.isReady()) {
             OreButton fa = new OreButton(context, ButtonVariant.SECONDARY, ControlSize.LG,
-                    new LiteralText("打开 FA 设置"), () -> {
+                    new LiteralText("打开 FlightAssistant 设置"), () -> {
                         Screen screen = FlightAssistantBridge.createConfigScreen(this);
                         if (screen != null && this.minecraft != null) {
                             this.minecraft.setScreenAndShow(screen);
@@ -327,10 +327,11 @@ public final class HiOreSimpleScreen extends Screen {
         OreLayoutGroup right = new OreLayoutGroup(context, LayoutStyle.Direction.COLUMN);
         right.gap(Space.SM).style().flexGrow(1.0f);
         List<KeyMapping> mappings = this.visibleKeybinds();
-        for (int i = 0; i < Math.min(4, mappings.size()); i++) {
+        int half = (mappings.size() + 1) / 2;
+        for (int i = 0; i < half; i++) {
             this.keybind(context, left, mappings.get(i));
         }
-        for (int i = 4; i < mappings.size(); i++) {
+        for (int i = half; i < mappings.size(); i++) {
             this.keybind(context, right, mappings.get(i));
         }
         keyColumns.addChild(left);
@@ -476,9 +477,6 @@ public final class HiOreSimpleScreen extends Screen {
         if (BetterElytraFlightClient.openMenuKey() != null) {
             mappings.add(BetterElytraFlightClient.openMenuKey());
         }
-        if (BetterElytraFlightClient.ilsToggleKey() != null) {
-            mappings.add(BetterElytraFlightClient.ilsToggleKey());
-        }
         if (this.minecraft != null) {
             for (KeyMapping mapping : this.minecraft.options.keyMappings) {
                 if (mapping.getName().startsWith("key.category.flightassistant.")
@@ -486,15 +484,25 @@ public final class HiOreSimpleScreen extends Screen {
                     mappings.add(mapping);
                 }
             }
-            for (KeyMapping mapping : this.minecraft.options.keyMappings) {
-                String name = mapping.getName();
-                if (name.startsWith("key.category.flightassistant.")
-                        && !isHiddenKeybind(name)) {
-                    mappings.add(mapping);
-                }
-            }
+        }
+        // The FA master switch and "decrease thrust" swap places in the panel layout.
+        int toggleIndex = indexOfName(mappings, "key.category.flightassistant.main.toggle_enabled");
+        int decreaseIndex = indexOfName(mappings, "key.category.flightassistant.thrust.decrease_thrust");
+        if (toggleIndex >= 0 && decreaseIndex >= 0) {
+            KeyMapping toggle = mappings.get(toggleIndex);
+            mappings.set(toggleIndex, mappings.get(decreaseIndex));
+            mappings.set(decreaseIndex, toggle);
         }
         return mappings;
+    }
+
+    private static int indexOfName(List<KeyMapping> mappings, String name) {
+        for (int i = 0; i < mappings.size(); i++) {
+            if (name.equals(mappings.get(i).getName())) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static boolean isHiddenKeybind(String name) {
