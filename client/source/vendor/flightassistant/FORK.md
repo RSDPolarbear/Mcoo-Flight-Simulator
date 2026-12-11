@@ -49,6 +49,19 @@ Mcoo Flight Simulator jar.
      航向刻度按飞机姿态投影，而不是相机朝向（基础模式保持原行为）。
    - 数据来源只经主工程的 `dev.betterelytra.integration.FmtmTelemetryBridge` 调用 Fly Me to
      the Mcoo 公开 API 1.0；FA fork 本身仍不依赖任何外部模组类。
+8. **26.11.0 载具状态槽位（HUD 接管）**：
+   - `FAMcooVehicleState` 新增 `statusAvailable` / `throttle` / `fuelRatio` / `healthRatio` /
+     `lowFuelAlert` / `lowHealthAlert`；`FAMcooMode.sample()` 在无遥测时清空状态，
+     新增 `hasVehicleStatus()` 与 `hidesNativeVehicleHud()`（后者还要求 HUD 开关为开，
+     避免在 HUD 关闭时把平台唯一可见的载具 HUD 也隐藏）。
+   - `ThrustComputer`：载具状态可用时，`推力` 读数改取 `throttle`（标签不变）。
+   - `FireworkComputer`：载具状态可用时，`烟花数量` 消息改为 `燃料: X%`（标签改为燃料），
+     且不再要求烟花是当前推力源；其它情况保持原逻辑。
+   - `ElytraDurabilityDisplay`：载具状态可用时改为 `耐久` 标签 + `healthRatio` 百分比
+     （`lowHealthAlert` 时用告警色），不再读取鞘翅；否则保持原鞘翅耐久显示。
+   - 新增语言键 `short.flightassistant.vehicle_durability` 与
+     `status.flightassistant.vehicle_fuel`（zh_cn / en_us / ru_ru）。
+   - 未驾驶载具、或无载具状态数据时，一切显示与 26.10.0 完全一致（自动回退，含鞘翅 / 烟花识别）。
 
 ## 构建
 

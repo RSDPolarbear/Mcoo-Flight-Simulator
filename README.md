@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.10.0+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.11.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
@@ -46,7 +46,7 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.10.0+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.11.0+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
 4. 可选：安装 Fly Me to the Mcoo ≥ `26.33.63+26.2`（客户端 + 服务端），骑乘其载具即可

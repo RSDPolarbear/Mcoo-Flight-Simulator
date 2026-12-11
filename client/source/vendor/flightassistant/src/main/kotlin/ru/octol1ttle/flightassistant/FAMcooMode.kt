@@ -1,5 +1,7 @@
 package ru.octol1ttle.flightassistant
 
+import ru.octol1ttle.flightassistant.config.FAConfig
+
 /**
  * Mcoo fork: HUD data source selection and the vehicle telemetry hook.
  *
@@ -39,8 +41,26 @@ object FAMcooMode {
             false
         }
         fullData = active
+        if (!active) {
+            vehicleState.statusAvailable = false
+        }
         return active
     }
+
+    /**
+     * `true` while full-data mode is active **and** vehicle status data (throttle / fuel /
+     * health) is available, i.e. while the HUD can replace the platform's own vehicle HUD.
+     */
+    @JvmStatic
+    fun hasVehicleStatus(): Boolean = fullData && vehicleState.statusAvailable
+
+    /**
+     * `true` when this mod's HUD should replace the platform's own corner vehicle HUD:
+     * full-data mode, status data available, and the HUD switch on (a disabled HUD must not
+     * hide the only remaining vehicle HUD).
+     */
+    @JvmStatic
+    fun hidesNativeVehicleHud(): Boolean = hasVehicleStatus() && FAConfig.hudEnabled
 }
 
 /**
@@ -77,6 +97,26 @@ class FAMcooVehicleState {
     var definitionId: String = ""
     @JvmField
     var flightProfile: String = ""
+
+    /**
+     * Mcoo fork: `true` when [throttle] / [fuelRatio] / [healthRatio] carry live vehicle data
+     * (FMTM status API). While `false` the HUD keeps its elytra / firework readings.
+     */
+    @JvmField
+    var statusAvailable: Boolean = false
+    /** Current engine throttle, 0..1 (platform HUD "油门"). */
+    @JvmField
+    var throttle: Float = 0.0f
+    /** Fuel ratio, 0..1 (platform HUD "燃料"). */
+    @JvmField
+    var fuelRatio: Float = 0.0f
+    /** Health ratio, 0..1 (platform HUD "耐久"). */
+    @JvmField
+    var healthRatio: Float = 0.0f
+    @JvmField
+    var lowFuelAlert: Boolean = false
+    @JvmField
+    var lowHealthAlert: Boolean = false
 }
 
 /**

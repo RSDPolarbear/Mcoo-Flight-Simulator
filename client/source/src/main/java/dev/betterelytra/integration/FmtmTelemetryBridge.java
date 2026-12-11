@@ -3,8 +3,12 @@ package dev.betterelytra.integration;
 import dev.betterelytra.BetterElytraFlight;
 import dev.flymetothemcoo.api.FlyMeApi;
 import dev.flymetothemcoo.api.VehicleAttitude;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.resources.Identifier;
 import ru.octol1ttle.flightassistant.FAMcooMode;
 import ru.octol1ttle.flightassistant.FAMcooVehicleState;
 import ru.octol1ttle.flightassistant.FAMcooVehicleTelemetry;
@@ -23,6 +27,10 @@ import java.util.Optional;
 public final class FmtmTelemetryBridge {
     private static final String MOD_ID = "flymetothemcoo";
     private static final String API_CLASS = "dev.flymetothemcoo.api.FlyMeApi";
+    private static final String HUD_ELEMENT_NAMESPACE = MOD_ID;
+    private static final String HUD_ELEMENT_PATH = "vehicle_hud";
+    /** Dev-only: synthesise vehicle status until FMTM ships the public status API. */
+    private static final String DEBUG_STATUS_PROPERTY = "betterelytra.debugFmtmStatus";
 
     private static boolean ready;
     private static boolean warned;
@@ -52,12 +60,36 @@ public final class FmtmTelemetryBridge {
         try {
             FAMcooMode.setTelemetry(new Provider());
             ready = true;
+            armVehicleHudTakeover();
             BetterElytraFlight.LOGGER.info(
                     "Fly Me to the Mcoo {} telemetry bridge ready (public API {})",
                     installedVersion(), FlyMeApi.apiVersion());
         } catch (Throwable throwable) {
             warnOnce("Could not register the Fly Me to the Mcoo telemetry bridge", throwable);
         }
+    }
+
+    /**
+     * Wraps FMTM's own corner HUD so it is skipped while our full-data HUD has taken over.
+     * Uses only Fabric's public HUD registry (the element id is the only FMTM-specific string).
+     * Registered from {@code CLIENT_STARTED} because FMTM adds its element after our initializer.
+     */
+    private static void armVehicleHudTakeover() {
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            try {
+                Identifier id = Identifier.fromNamespaceAndPath(HUD_ELEMENT_NAMESPACE, HUD_ELEMENT_PATH);
+                HudElementRegistry.replaceElement(id, original -> (extractor, deltaTracker) -> {
+                    if (FAMcooMode.hidesNativeVehicleHud()) {
+                        return;
+                    }
+                    original.extractRenderState(extractor, deltaTracker);
+                });
+                BetterElytraFlight.LOGGER.info(
+                        "FMTM vehicle HUD takeover armed (hidden while the full-data HUD is active)");
+            } catch (Throwable throwable) {
+                warnOnce("Could not arm the Fly Me to the Mcoo vehicle HUD takeover", throwable);
+            }
+        });
     }
 
     private static boolean apiPresent() {
@@ -116,6 +148,7 @@ public final class FmtmTelemetryBridge {
                 state.roll = vehicle.roll();
                 state.definitionId = vehicle.definitionId();
                 state.flightProfile = vehicle.flightProfile();
+                applyStatus(state);
                 setActive(true);
                 return true;
             } catch (Throwable throwable) {
@@ -125,8 +158,25 @@ public final class FmtmTelemetryBridge {
             }
         }
 
-        private void setActive(boolean nowActive) {
-            if (nowActive == active) {
+        /**
+         * Vehicle status (throttle / fuel / health) is not part of API 1.0 yet. A dev-only flag
+         * synthesises it so the HUD takeover (hidden platform HUD + replaced readings) can be
+         * exercised before the upstream API ships; without the flag the readings stay unchanged.
+         */
+        private void applyStatus(FAMcooVehicleState state) {
+            if (Boolean.getBoolean(DEBUG_STATUS_PROPERTY)) {
+                state.statusAvailable = true;
+                state.throttle = 0.62f;
+                state.fuelRatio = 0.75f;
+                state.healthRatio = 0.42f;
+                state.lowFuelAlert = false;
+                state.lowHealthAlert = true;
+                return;
+            }
+            state.statusAvailable = false;
+        }
+
+        private void setActive(boolean nowActive) {            if (nowActive == active) {
                 return;
             }
             active = nowActive;

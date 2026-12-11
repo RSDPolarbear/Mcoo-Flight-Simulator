@@ -383,6 +383,7 @@ short.flightassistant:
   distance: 距离
   elytra: 鞘翅
   elytra_durability: 鞘翅耐久度
+  vehicle_durability: 耐久
   flight_directors: 飞行指示器
   flight_directors_alt: 飞行指示器
   flight_path: 飞行路径
@@ -401,6 +402,7 @@ short.flightassistant:
 status.flightassistant:
   thrust: '推力: %s'
   firework_count: '烟花数量: %s'
+  vehicle_fuel: '燃料: %s'
   flight_plan:
     phase:
       takeoff: 起飞

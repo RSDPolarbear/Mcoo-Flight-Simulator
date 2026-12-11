@@ -387,6 +387,7 @@ short.flightassistant:
   distance: DIST
   elytra: EL
   elytra_durability: EL/DURA
+  vehicle_durability: DURA
   flight_directors: FLT DIR
   flight_directors_alt: FD
   flight_path: F/PATH
@@ -406,6 +407,7 @@ short.flightassistant:
 status.flightassistant:
   thrust: 'THR: %s'
   firework_count: 'FRWK CNT: %s'
+  vehicle_fuel: 'FUEL: %s'
   flight_plan:
     phase:
       takeoff: TAKEOFF

@@ -390,6 +390,7 @@ short.flightassistant:
   distance: ДИСТ
   elytra: ЭЛ
   elytra_durability: ПРЧН/ЭЛ
+  vehicle_durability: ПРОЧН
   flight_directors: УКАЗАТ
   flight_directors_alt: УК
   flight_path: ПУТЬ/П
@@ -409,6 +410,7 @@ short.flightassistant:
 status.flightassistant:
   thrust: 'ТЯГА: %s'
   firework_count: 'ЧИСЛ ФРВК: %s'
+  vehicle_fuel: 'ТОПЛ: %s'
   flight_plan:
     phase:
       takeoff: ВЗЛЕТ

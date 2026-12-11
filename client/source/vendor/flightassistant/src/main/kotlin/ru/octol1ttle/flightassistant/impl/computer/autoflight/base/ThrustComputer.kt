@@ -4,6 +4,7 @@ import ru.octol1ttle.flightassistant.api.util.extensions.*
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import ru.octol1ttle.flightassistant.FAKeyMappings
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.autoflight.thrust.ThrustChangeCallback
@@ -98,6 +99,12 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
 
     override fun <Response> handleQuery(query: ComputerQuery<Response>) {
         if (query is StatusDisplay.StatusMessageQuery) {
+            if (FAMcooMode.hasVehicleStatus()) {
+                // Mcoo fork: while piloting a vehicle the platform throttle feeds this reading.
+                query.respond(Component.translatable("status.flightassistant.thrust",
+                    FAMcooMode.vehicleState.throttle.asPercentage(0)))
+                return
+            }
             // TODO: show actual thrust output and requested thrust (both by user and autoflight)
             if (getThrustSource() != null || current != 0.0f) {
                 query.respond(Component.translatable("status.flightassistant.thrust", current.asPercentage()))

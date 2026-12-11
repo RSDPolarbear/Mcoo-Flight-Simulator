@@ -1,5 +1,35 @@
 # Changelog
 
+## 26.11.0
+
+### Client
+
+- **Vehicle HUD takeover framework.** While piloting a Fly Me to the Mcoo vehicle with status
+  data available, the platform's own corner HUD is hidden and this mod's HUD takes over three
+  readings: the thrust line shows the aircraft throttle, the elytra durability line becomes the
+  aircraft durability (percent), and the firework count becomes the fuel level (percent).
+  Only the last two labels change ("推力" stays). Everything reverts when not piloting or when
+  no status data is available, including the elytra / firework readings.
+- Hidden FMTM HUD uses Fabric's public `HudElementRegistry.replaceElement` on
+  `flymetothemcoo:vehicle_hud`; no FMTM classes are referenced and nothing is embedded.
+- FlightAssistant fork: `FAMcooVehicleState` gained `statusAvailable` / `throttle` / `fuelRatio` /
+  `healthRatio` / low-value alert flags; `FAMcooMode.hasVehicleStatus()` and
+  `hidesNativeVehicleHud()`; `ThrustComputer`, `FireworkComputer` and `ElytraDurabilityDisplay`
+  pick the vehicle readings while available. New language keys for the "耐久" / "燃料" labels
+  (zh_cn / en_us / ru_ru).
+- The vehicle status fields themselves are not part of FMTM's public API 1.0 yet, so they stay
+  empty in production until upstream ships the requested `VehicleStatus` API
+  (`docs/FMTM-STATUS-API-REQUEST.md`). A dev-only flag
+  `-Dbetterelytra.debugFmtmStatus=true` fakes throttle 62% / fuel 75% / durability 42% for
+  end-to-end HUD verification.
+- Known trade-off: FMTM draws its corner panel, the low-fuel/low-durability banners and the
+  MouseFlight nose marker in the same HUD element, so hiding it hides those too (alert sounds
+  remain).
+
+### Server
+
+- No change. Server remains **26.2.13+mc26.2**.
+
 ## 26.10.0
 
 ### Client

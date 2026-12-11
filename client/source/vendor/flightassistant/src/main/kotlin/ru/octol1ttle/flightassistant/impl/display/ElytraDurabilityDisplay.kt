@@ -3,10 +3,12 @@ package ru.octol1ttle.flightassistant.impl.display
 import ru.octol1ttle.flightassistant.api.util.extensions.FAGuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.computer.ComputerBus
 import ru.octol1ttle.flightassistant.api.display.Display
 import ru.octol1ttle.flightassistant.api.display.HudFrame
+import ru.octol1ttle.flightassistant.api.util.asPercentage
 import ru.octol1ttle.flightassistant.api.util.extensions.*
 import ru.octol1ttle.flightassistant.config.FAConfig
 
@@ -19,6 +21,17 @@ class ElytraDurabilityDisplay(computers: ComputerBus) : Display(computers) {
         with(guiGraphics) {
             val x: Int = (HudFrame.left + (HudFrame.width - HudFrame.height) * 0.25f).toInt()
             val y: Int = HudFrame.bottom + 1
+
+            if (FAMcooMode.hasVehicleStatus()) {
+                // Mcoo fork: while piloting a vehicle the aircraft health replaces elytra durability.
+                val vehicle = FAMcooMode.vehicleState
+                val color: Int = if (vehicle.lowHealthAlert) warningColor else primaryColor
+                drawRightAlignedString(Component.translatable("short.flightassistant.vehicle_durability"),
+                    x - 15, y + 2, color)
+                renderOutline(x - 14, y, 29, 11, color)
+                drawMiddleAlignedString(Component.literal(vehicle.healthRatio.asPercentage(0)), x, y + 2, color)
+                return
+            }
 
             val text: Component =
                 computers.elytra.formatDurability(FAConfig.display.elytraDurabilityUnits, computers.data.player)
