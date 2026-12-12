@@ -133,4 +133,65 @@ class ApproachNavaidsTest {
         assertEquals("北端", match.end().displayName());
         assertNull(match.navaid());
     }
+
+    @Test
+    void routeSelectionUsesTheLastWaypoint() {
+        NavData data = dataWithBothEndsBound();
+        NavData.Navaid northWaypoint = data.navaid("JXSN1");
+
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                data.airport("JXS"), data, northWaypoint, data.airport("CSD"));
+
+        assertEquals("北端", match.end().displayName());
+        assertEquals("JXSN1", match.navaid().id);
+    }
+
+    @Test
+    void routeSelectionPrefersTheWaypointOverTheDepartureAirport() {
+        NavData data = dataWithBothEndsBound();
+        NavData.Airport departure = new NavData.Airport("CSD", "Spawn", -1637, 1200, 64);
+
+        // The departure airport is far south, but the last selected waypoint is north: the
+        // waypoint must decide which end is flown.
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                data.airport("JXS"), data, data.navaid("JXSN1"), departure);
+
+        assertEquals("北端", match.end().displayName());
+        assertEquals("JXSN1", match.navaid().id);
+    }
+
+    @Test
+    void routeSelectionUsesTheDepartureAirportWithoutWaypoints() {
+        NavData data = dataWithBothEndsBound();
+        NavData.Airport departure = new NavData.Airport("CSD", "Spawn", -1637, 1200, 64);
+
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                data.airport("JXS"), data, null, departure);
+
+        assertEquals("南端", match.end().displayName());
+        assertEquals("JXSS1", match.navaid().id);
+    }
+
+    @Test
+    void routeSelectionFallsBackToTheFirstEndWithoutAnyRoutePoint() {
+        NavData data = dataWithBothEndsBound();
+
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                data.airport("JXS"), data, null, null);
+
+        assertEquals("南端", match.end().displayName());
+        assertEquals("JXSS1", match.navaid().id);
+    }
+
+    @Test
+    void routeSelectionOfAnAirportWithoutRunwayIsNull() {
+        NavData data = dataWithBothEndsBound();
+        data.airports.add(new NavData.Airport("PLN", "Plain", -800, 400, 64));
+
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                data.airport("PLN"), data, data.navaid("JXSN1"), data.airport("CSD"));
+
+        assertNull(match.end());
+        assertNull(match.navaid());
+    }
 }

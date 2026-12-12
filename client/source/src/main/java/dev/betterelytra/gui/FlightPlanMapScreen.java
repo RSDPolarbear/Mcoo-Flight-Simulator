@@ -4,7 +4,6 @@ import dev.betterelytra.flightplan.ApproachNavaids;
 import dev.betterelytra.flightplan.FlightPlanAdapter;
 import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.flightplan.RoutePlan;
-import dev.betterelytra.integration.PilotView;
 import dev.betterelytra.nav.NavData;
 import dev.betterelytra.nav.NavDataStore;
 import dev.betterelytra.flightplan.IlsProfile;
@@ -420,16 +419,21 @@ public final class FlightPlanMapScreen extends Screen {
 
     /**
      * Records the arrival airport and, when its near runway end has a bound navaid,
-     * appends that navaid as the last plan waypoint automatically. Airports without
+     * appends that navaid as the last plan waypoint automatically. The near end is
+     * chosen from the route: the last waypoint the pilot selected before the airport
+     * (or the departure airport when the plan has no waypoints). Airports without
      * runway ends or without a usable binding keep the old manual selection flow.
      */
     private void selectArrival(NavData.Airport airport) {
         this.removeAutoApproachNavaid();
         this.draft.arrival = airport.id;
-        boolean havePosition = PilotView.available();
-        ApproachNavaids.Match match = ApproachNavaids.resolve(airport, this.data, havePosition,
-                havePosition ? PilotView.x() : 0.0,
-                havePosition ? PilotView.z() : 0.0);
+        NavData.Navaid lastWaypoint = null;
+        if (!this.draft.navaids.isEmpty()) {
+            lastWaypoint = this.data.navaid(this.draft.navaids.get(this.draft.navaids.size() - 1));
+        }
+        NavData.Airport departure = this.data.airport(this.draft.departure);
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                airport, this.data, lastWaypoint, departure);
         if (!match.hasEnd()) {
             this.status = "落地机场：" + airport.displayName()
                     + "（无跑道端数据，可继续手动选最后航点）";

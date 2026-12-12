@@ -1,5 +1,19 @@
 # Changelog
 
+## 26.14.2
+
+### Client
+
+- **The automatically appended approach navaid now follows the route, not the pilot position.** When
+  a landing airport is picked on the flight-plan chart, the runway end is chosen from the last
+  waypoint the pilot selected before the airport (or from the departure airport when the plan has
+  no waypoints at all), and that end's bound `approachNavaid` is appended as before.
+  - Previously the nearest end to the player/vehicle position was used; standing somewhere else
+    could bind the wrong-side approach fix for an otherwise correct route.
+  - The first editor-order end is only used when the plan has neither a waypoint nor a departure
+    airport. Dedupe, undo and the no-runway / unbound / bad-id fallbacks are unchanged.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.14.1
 
 ### Client

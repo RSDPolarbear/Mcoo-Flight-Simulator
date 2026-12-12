@@ -47,6 +47,23 @@ public final class ApproachNavaids {
     }
 
     /**
+     * Resolves the runway end from the route rather than from the live player position: the end
+     * nearest to the last waypoint the pilot selected before the arrival airport wins. Without a
+     * selected waypoint the departure airport is used (direct airport-to-airport plans), and only
+     * when the route has neither does it fall back to the first editor-order end.
+     */
+    public static Match resolveForRoute(NavData.Airport arrival, NavData data,
+                                        NavData.Navaid lastWaypoint, NavData.Airport departure) {
+        if (lastWaypoint != null) {
+            return resolve(arrival, data, true, lastWaypoint.x, lastWaypoint.z);
+        }
+        if (departure != null) {
+            return resolve(arrival, data, true, departure.x, departure.z);
+        }
+        return resolve(arrival, data, false, 0.0, 0.0);
+    }
+
+    /**
      * Nearest runway-end threshold to the given world position (ties keep the earlier end),
      * or null when the airport has no ends.
      */
