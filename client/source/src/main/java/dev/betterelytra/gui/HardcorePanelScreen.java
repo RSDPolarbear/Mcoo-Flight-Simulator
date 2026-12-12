@@ -16,6 +16,9 @@ import dev.betterelytra.gui.panel.PanelTextField;
 import dev.betterelytra.gui.panel.ThreeWaySwitch;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.betterelytra.integration.FlightAssistantControlBridge;
+import dev.betterelytra.integration.PilotView;
+import dev.betterelytra.nav.NavData;
+import dev.betterelytra.nav.NavDataStore;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -63,6 +66,7 @@ public final class HardcorePanelScreen extends Screen {
     private final BetterElytraConfig config;
     private final List<Card> cards = new ArrayList<>();
     private final List<TextLabel> labels = new ArrayList<>();
+    private final MiniRouteMap routeMap = new MiniRouteMap();
 
     private int scroll;
     private int contentHeight;
@@ -281,12 +285,28 @@ public final class HardcorePanelScreen extends Screen {
     private void buildFlightPlan(int cardX, int cardY, int cardWidth) {
         int x0 = cardX + 4;
         int y0 = cardY + 14;
-        int width = cardWidth - 8;
-        this.addButton(x0, y0, width, 20, "创建计划", () -> this.openScreen(new FlightPlanMapScreen(this)));
-        this.addButton(x0, y0 + 24, width, 20, "编辑当前", () -> this.openScreen(new FlightPlanMapScreen(this)));
-        this.addButton(x0, y0 + 48, width, 20, "保存", this::saveCurrentPlan);
-        this.addButton(x0, y0 + 72, width, 20, "载入", () -> this.openScreen(new FlightPlanListScreen(this)));
-        this.addButton(x0, y0 + 96, width, 20, "清除", this::clearCurrentPlan);
+        int inner = cardWidth - 8;
+        // The route map takes a square on the right; the five action buttons shrink to the left.
+        int mapSize = Math.min(MID_HEIGHT - 14, MiniRouteMap.MAX_SIZE);
+        int buttonWidth = Math.max(80, inner - mapSize - GAP);
+        int mapX = x0 + buttonWidth + GAP;
+        this.routeMap.setBounds(mapX, y0, mapSize);
+
+        this.addButton(x0, y0, buttonWidth, 20, "创建计划", () -> this.openScreen(new FlightPlanMapScreen(this)));
+        this.addButton(x0, y0 + 24, buttonWidth, 20, "编辑当前", () -> this.openScreen(new FlightPlanMapScreen(this)));
+        this.addButton(x0, y0 + 48, buttonWidth, 20, "保存", this::saveCurrentPlan);
+        this.addButton(x0, y0 + 72, buttonWidth, 20, "载入", () -> this.openScreen(new FlightPlanListScreen(this)));
+        this.addButton(x0, y0 + 96, buttonWidth, 20, "清除", this::clearCurrentPlan);
+    }
+
+    private void drawRouteMap(GuiGraphicsExtractor graphics) {
+        RoutePlan plan = PlanManager.current();
+        NavData data = NavDataStore.data();
+        boolean pilot = PilotView.available();
+        this.routeMap.render(graphics, this.font, plan, data, pilot,
+                pilot ? PilotView.x() : 0.0,
+                pilot ? PilotView.z() : 0.0,
+                pilot ? PilotView.heading() : 0);
     }
 
     private void openScreen(Screen screen) {
@@ -310,6 +330,7 @@ public final class HardcorePanelScreen extends Screen {
 
     private void clearCurrentPlan() {
         PlanManager.clear();
+        this.routeMap.invalidate();
         this.showToast("已清除飞行计划");
     }
 
@@ -427,6 +448,7 @@ public final class HardcorePanelScreen extends Screen {
         for (TextLabel label : this.labels) {
             graphics.text(this.font, label.text(), label.x(), label.y(), PanelStyle.TEXT_DIM, true);
         }
+        this.drawRouteMap(graphics);
         super.extractRenderState(graphics, designMouseX, designMouseY, partialTick);
         graphics.disableScissor();
 
@@ -517,6 +539,12 @@ public final class HardcorePanelScreen extends Screen {
             this.switchToSimple();
             return true;
         }
+        // The mini map eats its own drag before the panel's drag-to-scroll handler sees it.
+        if (designEvent.button() == 0 && designEvent.y() >= TOP && designEvent.y() <= DESIGN_HEIGHT - 4
+                && this.routeMap.contains(designEvent.x(), designEvent.y())) {
+            this.routeMap.beginDrag(designEvent.x(), designEvent.y());
+            return true;
+        }
         boolean overWidget = false;
         for (var child : this.children()) {
             if (child.isMouseOver(designEvent.x(), designEvent.y())) {
@@ -540,6 +568,10 @@ public final class HardcorePanelScreen extends Screen {
         PanelKnob active = PanelKnob.activeDrag();
         if (active != null) {
             active.dragTo(designEvent.y());
+            return true;
+        }
+        if (this.routeMap.isDragging()) {
+            this.routeMap.dragTo(designEvent.x(), designEvent.y());
             return true;
         }
         if (this.dragging) {
@@ -573,6 +605,7 @@ public final class HardcorePanelScreen extends Screen {
         if (active != null) {
             active.stopDrag();
         }
+        this.routeMap.endDrag();
         this.dragging = false;
         return super.mouseReleased(this.toDesign(event));
     }

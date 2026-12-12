@@ -1,5 +1,25 @@
 # Changelog
 
+## 26.13.0
+
+### Client
+
+- **Flight-plan mini map on the hardcore panel.** The `FLIGHT PLAN` card now keeps its five action
+  buttons in a narrower column on the left (212 design px instead of the full 324) and embeds a
+  110x110 schematic map on the right. The map fits the current plan by default (departure, navaids,
+  arrival), falls back to all navdata when there is no plan, then to the pilot position, and shows
+  a "no chart data" placeholder when nothing is available.
+- The map draws a dark plate, an adaptive 1-2-5 decade grid, the route polyline, airport / navaid
+  markers, a heading-rotated own-ship triangle and a small view-span label (for example `1700格`).
+  Markers are culled to the map rectangle and capped; the card height, the other cards, the
+  640x360 design canvas and the overall scaling are unchanged.
+- Dragging inside the map pans it; the map hit test runs before the panel's drag-to-scroll handler,
+  so the panel does not scroll while panning. The mouse wheel still scrolls the panel and never
+  zooms the map. Dragging outside the map still scrolls the panel.
+- New `MiniRouteMap` helper plus 9 unit tests for the fit / projection / pan / grid math.
+- No new dependencies, no protocol or config format changes.
+- Server remains **26.2.13+mc26.2**.
+
 ## 26.12.3
 
 ### Client
