@@ -61,7 +61,7 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.12.2+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.12.3+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.52.60+** 到 `mods/`；简单面板与跨模组切换需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。

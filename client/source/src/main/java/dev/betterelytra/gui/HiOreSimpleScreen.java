@@ -485,24 +485,7 @@ public final class HiOreSimpleScreen extends Screen {
                 }
             }
         }
-        // The FA master switch and "decrease thrust" swap places in the panel layout.
-        int toggleIndex = indexOfName(mappings, "key.category.flightassistant.main.toggle_enabled");
-        int decreaseIndex = indexOfName(mappings, "key.category.flightassistant.thrust.decrease_thrust");
-        if (toggleIndex >= 0 && decreaseIndex >= 0) {
-            KeyMapping toggle = mappings.get(toggleIndex);
-            mappings.set(toggleIndex, mappings.get(decreaseIndex));
-            mappings.set(decreaseIndex, toggle);
-        }
         return mappings;
-    }
-
-    private static int indexOfName(List<KeyMapping> mappings, String name) {
-        for (int i = 0; i < mappings.size(); i++) {
-            if (name.equals(mappings.get(i).getName())) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private static boolean isHiddenKeybind(String name) {

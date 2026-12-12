@@ -131,10 +131,10 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
                 }
                 return
             }
-            // TODO: show actual thrust output and requested thrust (both by user and autoflight)
-            if (getThrustSource() != null || current != 0.0f) {
-                query.respond(Component.translatable("status.flightassistant.thrust", current.asPercentage()))
-            }
+            // Mcoo fork: the basic (on-foot / elytra) HUD no longer shows a thrust line. Without a
+            // vehicle there is no thrust the pilot can command (the old reading was the firework
+            // source and stayed at 0 %/100 % regardless of input), so the line was pure noise.
+            return
         }
     }
 

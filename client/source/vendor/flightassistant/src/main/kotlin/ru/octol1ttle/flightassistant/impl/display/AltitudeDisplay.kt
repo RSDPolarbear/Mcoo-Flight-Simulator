@@ -27,7 +27,12 @@ class AltitudeDisplay(computers: ComputerBus) : Display(computers) {
                 renderAltitudeScale(HudFrame.right, centerY)
             }
             if (FAConfig.display.showAutomationModes) {
-                renderAltitudeTarget(HudFrame.right + 2, HudFrame.top - 9)
+                // Mcoo fork: draw the selected-altitude readout one row ABOVE the automation-mode
+                // strip. It used to share the strip's row just outside the frame, where the fourth
+                // slot text ("flight directors / auto-thrust / autopilot") is wider than its slot
+                // and spills over it. Clamped so it stays on screen when the HUD frame fills the
+                // whole window.
+                renderAltitudeTarget(HudFrame.right + 2, maxOf(2, HudFrame.top - TARGET_ROW_OFFSET))
             }
         }
     }
@@ -127,6 +132,9 @@ class AltitudeDisplay(computers: ComputerBus) : Display(computers) {
     companion object {
         @Deprecated("Increase GUI scale by 1 instead")
         private const val READING_MATRIX_SCALE: Float = 1.5f
+
+        /** Keeps the altitude-target row clear of the automation-mode strip (outline ends at top). */
+        private const val TARGET_ROW_OFFSET = 21
         val ID: ResourceLocation = FlightAssistant.id("altitude")
     }
 }

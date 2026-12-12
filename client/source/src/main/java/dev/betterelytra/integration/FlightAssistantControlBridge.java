@@ -318,6 +318,14 @@ public final class FlightAssistantControlBridge {
             Set<?> ids = (Set<?>) identifiersMethod.invoke(controller);
             for (Object id : ids) {
                 if (id instanceof Identifier identifier) {
+                    // The cockpit panel exposes FlightAssistant's own built-in modules only. Other
+                    // mods can register extra computers into the FlightAssistant bus (upstream FA's
+                    // own Do a Barrel Roll compatibility adds `do_a_barrel_roll:roll` and
+                    // `do_a_barrel_roll:thrust` when DaBR is installed); those belong to that mod,
+                    // not to this panel, and they used to overflow the COMPUTERS card.
+                    if (!"flightassistant".equals(identifier.getNamespace())) {
+                        continue;
+                    }
                     String raw = Component.translatable(prefix + "." + identifier).getString();
                     String clean = raw;
                     if (computer) {

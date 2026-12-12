@@ -322,8 +322,15 @@ public final class HardcorePanelScreen extends Screen {
                               List<FlightAssistantControlBridge.ModuleRef> modules, boolean displays) {
         int x0 = cardX + 4;
         int y0 = cardY + 14;
+        final int maxRows = 3;
         int columns = 6;
-        int cellWidth = (cardWidth - 8) / columns;
+        if (modules.size() > columns * maxRows) {
+            // Other mods can register extra FlightAssistant modules (for example Do a Barrel Roll's
+            // roll / thrust computers). Widen the grid instead of letting a fourth row spill out of
+            // the card and over the card below.
+            columns = (modules.size() + maxRows - 1) / maxRows;
+        }
+        int cellWidth = Math.max(24, (cardWidth - 8) / columns);
         int cellHeight = 24;
 
         if (modules.isEmpty()) {
@@ -334,11 +341,21 @@ public final class HardcorePanelScreen extends Screen {
             var module = modules.get(i);
             int column = i % columns;
             int row = i / columns;
-            String label = module.label().getString();
+            String label = this.fitLabel(module.label().getString(), cellWidth - 4);
             this.addSwitch(x0 + column * cellWidth, y0 + row * cellHeight, cellWidth, cellHeight, label,
                     () -> FlightAssistantControlBridge.isEnabled(module),
                     value -> FlightAssistantControlBridge.setEnabled(module, value));
         }
+    }
+
+    /** Truncates a module label so it cannot overrun a narrower grid cell. */
+    private String fitLabel(String text, int width) {
+        if (this.font == null || text == null || this.font.width(text) <= width) {
+            return text;
+        }
+        String ellipsis = "…";
+        int budget = Math.max(0, width - this.font.width(ellipsis));
+        return this.font.plainSubstrByWidth(text, budget) + ellipsis;
     }
 
     private void buildKeybinds(int cardX, int cardY, int cardWidth) {

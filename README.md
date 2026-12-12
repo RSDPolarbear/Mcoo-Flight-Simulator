@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.12.2+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.12.3+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
@@ -15,6 +15,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 `VehicleInputSink` 接管、载具告警与 AGL 呼号；鞘翅 / 步行只保留基础 HUD。
 26.12.1 补完该版本验证并修复 ILS 地面可接通、自动油门饱和误触发复飞、包线上限告警不触发。
 26.12.2 修复硬核面板新增模块的名称、自动驾驶俯仰摇晃与盲降决断高度断开时的推力保持。
+26.12.3 修复硬核面板模块溢出、自动驾驶目标高度遮挡、鞘翅时长显示，并移除四个手动推力键。
 服务端是可选伴生模组，向安装客户端的玩家下发导航数据与可选地形。
 
 ## 必要前置
@@ -50,7 +51,7 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.12.2+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.12.3+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
 4. 可选：安装 Fly Me to the Mcoo ≥ `26.37.69+26.2`（客户端 + 服务端），骑乘其载具即可

@@ -1,5 +1,33 @@
 # Changelog
 
+## 26.12.3
+
+### Client
+
+- **Four fixes from player feedback. No new features.**
+- **Hardcore panel module list.** Third-party registrations into the FlightAssistant computer bus
+  are no longer shown in the COMPUTERS card. Upstream FlightAssistant ships a Do a Barrel Roll
+  compatibility bridge that registers `do_a_barrel_roll:roll` / `:thrust` whenever DaBR is
+  installed; those two extra buttons pushed the grid to a fourth row that spilled out of the card
+  and over the FLIGHT DIRECTOR title. The panel now lists `flightassistant` modules only (the
+  other registrations keep working), widens the grid when more than 18 modules exist and truncates
+  long labels.
+- **Autopilot selected-altitude readout.** The magenta/cyan target-altitude number on top of the
+  altitude tape shared a row with the automation-mode strip, whose fourth slot text is wider than
+  its slot and spilled over it. It is now drawn one row above the strip
+  (`HudFrame.top - 21`, clamped to 2 px on a full-height frame).
+- **Elytra readout in the basic HUD.** The remaining-elytra-time readout is shown again whenever
+  an elytra is equipped while on foot (hidden when no elytra is worn, replaced by the aircraft
+  durability while piloting a vehicle). The meaningless "thrust" line is gone from the basic HUD.
+- **Manual thrust keys removed.** The four FlightAssistant thrust keys (idle / decrease / increase
+  / TOGA) are no longer registered, so they disappear from both panels and from the vanilla
+  controls screen; the client-side 5 %-step controller and the simple panel's key swap were
+  removed with them. While piloting a vehicle the throttle is owned by auto-thrust (or by the
+  platform's own keys with the autopilot off), and in elytra flight there is nothing to command.
+  Side effect: the manual-TOGA go-around trigger is currently unreachable; the code is kept for a
+  future hook into the platform throttle.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.12.2
 
 ### Client

@@ -15,7 +15,6 @@ import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.betterelytra.integration.FlightAssistantControlBridge;
 import dev.betterelytra.integration.FmtmTelemetryBridge;
-import dev.betterelytra.integration.ThrustStepController;
 import dev.betterelytra.keybind.KeyCombos;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -56,11 +55,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             Map.entry("key.category.flightassistant.main.autopilot_disconnect", GLFW.GLFW_KEY_UNKNOWN),
             Map.entry("key.category.flightassistant.main.global_automation_override", GLFW.GLFW_KEY_LEFT_ALT),
             Map.entry("key.category.flightassistant.main.hide_current_alert", GLFW.GLFW_KEY_KP_0),
-            Map.entry("key.category.flightassistant.main.show_hidden_alert", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.category.flightassistant.thrust.set_idle", GLFW.GLFW_KEY_LEFT),
-            Map.entry("key.category.flightassistant.thrust.decrease_thrust", GLFW.GLFW_KEY_DOWN),
-            Map.entry("key.category.flightassistant.thrust.increase_thrust", GLFW.GLFW_KEY_UP),
-            Map.entry("key.category.flightassistant.thrust.set_toga", GLFW.GLFW_KEY_RIGHT));
+            Map.entry("key.category.flightassistant.main.show_hidden_alert", GLFW.GLFW_KEY_UNKNOWN));
 
     public static BetterElytraConfig config() {
         return config;
@@ -143,7 +138,6 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             engine.tick(minecraft);
             IlsController.tick();
-            ThrustStepController.tick(minecraft);
             if (!controlBridgeInitialized) {
                 // FlightAssistant registers its computers on CLIENT_STARTED, after our initializer.
                 controlBridgeInitialized = true;

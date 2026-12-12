@@ -100,6 +100,18 @@ Mcoo Flight Simulator jar.
     - 语言文件 `zh_cn` / `en_us` / `ru_ru` 补 `flightassistant:vehicle_envelope`
       （中文「载具包线计算器」，英文 `Envelope computer`），修复硬核面板显示原始翻译键。
 
+12. **26.12.3 HUD / 键位收尾**：
+    - `AltitudeDisplay`：目标高度读数从 `HudFrame.top - 9`（与模式条同排、被第 4 槽溢出文字压住）
+      改到 `maxOf(2, HudFrame.top - 21)`，即模式条上方一行。
+    - `ThrustComputer.handleQuery`：基础（步行 / 鞘翅）模式不再输出「推力」状态行；载具模式不变。
+    - `FAConfig.basicDisplay.showElytraDurability` 改为 `true`：未乘车穿鞘翅时常显「鞘翅剩余
+      时长」，未穿不显，上车由载具耐久覆盖。
+    - `FAKeyMappings`：移除四个手动推力键（`set_idle` / `decrease_thrust` /
+      `increase_thrust` / `set_toga`）与 `thrust` 键位分类，`isHoldingThrust()` 恒 `false`。
+      原因：载具推力由 AT 或平台原生油门负责，鞘翅没有可指令的推力；这几个键在载具模式下实际
+      无法改变引擎目标。副作用：手动 TOGA 触发的复飞判定暂时不可达（代码保留）。
+    - 客户端配套：删除 `ThrustStepController`、`KEY_DEFAULTS` 的四条推力键、简单面板的
+      「FA 总开关 ↔ 减推力」换位逻辑；硬核面板只列 `flightassistant` 命名空间模块。
 ## 构建
 
 需要 Java 25（`java-runtime-epsilon` 即可）和 Gradle 9.9.x：

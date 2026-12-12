@@ -73,7 +73,10 @@ object FAConfig {
         showAltitudeScale = true
         showRadarAltitude = false
         showFlightPathVector = false
-        showElytraDurability = false
+        // Mcoo fork: the elytra readout is part of the basic HUD again. It is drawn whenever an
+        // elytra is equipped (the durability computer returns null otherwise) and is replaced by
+        // the aircraft durability while piloting a vehicle, per the 26.13.0 feedback.
+        showElytraDurability = true
         showCoordinates = false
         showGroundSpeed = true
         showVerticalSpeed = true
