@@ -65,7 +65,13 @@ public final class HardcorePanelScreen extends Screen {
     private static final int PLAN_HEIGHT = 36;
     private static final int DISPLAY_HEIGHT = 86;
     private static final int COMPUTER_HEIGHT = 86;
-    private static final int KEYBIND_HEIGHT = 194;
+    private static final int KEYBIND_HEADER = 14;
+    private static final int KEYBIND_ROW = 18;
+    private static final int KEYBIND_FOOTER = 6;
+    private static final String FA_SETUP_KEY =
+            "key.category.flightassistant.main.open_flightassistant_setup";
+    private static final String FA_MASTER_KEY =
+            "key.category.flightassistant.main.toggle_enabled";
 
     private final Screen parent;
     private final BetterElytraConfig config;
@@ -118,8 +124,9 @@ public final class HardcorePanelScreen extends Screen {
     private void layout() {
         int totalWidth = DESIGN_WIDTH - MARGIN * 2;
 
+        int keybindHeight = this.keybindCardHeight();
         this.contentHeight = TOP + Math.max(DISPLAY_HEIGHT, COMPUTER_HEIGHT) + GAP + CALLOUT_HEIGHT + GAP
-                + MID_HEIGHT + GAP + KEYBIND_HEIGHT + MARGIN;
+                + MID_HEIGHT + GAP + keybindHeight + MARGIN;
         this.maxScroll = Math.max(0, this.contentHeight - (DESIGN_HEIGHT - 4 - TOP));
         this.scroll = Mth.clamp(this.scroll, 0, this.maxScroll);
 
@@ -154,7 +161,7 @@ public final class HardcorePanelScreen extends Screen {
         this.buildFlightPlan(planX, midY, planWidth);
 
         int keyY = midY + MID_HEIGHT + GAP;
-        this.cards.add(new Card(MARGIN, keyY, totalWidth, KEYBIND_HEIGHT, Component.literal("KEY BIND")));
+        this.cards.add(new Card(MARGIN, keyY, totalWidth, keybindHeight, Component.literal("KEY BIND")));
         this.buildKeybinds(MARGIN, keyY, totalWidth);
     }
 
@@ -388,40 +395,68 @@ public final class HardcorePanelScreen extends Screen {
         return this.font.plainSubstrByWidth(text, budget) + ellipsis;
     }
 
-    private void buildKeybinds(int cardX, int cardY, int cardWidth) {
+    /**
+     * Keybind card contents, in display order (two columns, filled left to right). The panel's own
+     * keys come first, then the FA keys; the FA master switch sits next to the panel key because
+     * the two are the ones players change most.
+     */
+    private List<KeyMapping> keybindMappings() {
         List<KeyMapping> mappings = new ArrayList<>();
         if (BetterElytraFlightClient.openMenuKey() != null) {
             mappings.add(BetterElytraFlightClient.openMenuKey());
         }
-        if (BetterElytraFlightClient.ilsToggleKey() != null) {
-            mappings.add(BetterElytraFlightClient.ilsToggleKey());
+        KeyMapping faMaster = null;
+        if (this.minecraft != null) {
+            for (KeyMapping mapping : this.minecraft.options.keyMappings) {
+                if (FA_MASTER_KEY.equals(mapping.getName())) {
+                    faMaster = mapping;
+                    break;
+                }
+            }
+        }
+        if (faMaster != null) {
+            mappings.add(faMaster);
         }
         if (BetterElytraFlightClient.hudToggleKey() != null) {
             mappings.add(BetterElytraFlightClient.hudToggleKey());
         }
+        if (BetterElytraFlightClient.ilsToggleKey() != null) {
+            mappings.add(BetterElytraFlightClient.ilsToggleKey());
+        }
         if (this.minecraft != null) {
             for (KeyMapping mapping : this.minecraft.options.keyMappings) {
                 String name = mapping.getName();
-                if (name.startsWith("key.category.flightassistant.")) {
-                    if (!name.equals("key.category.flightassistant.main.open_flightassistant_setup")) {
-                        mappings.add(mapping);
-                    }
+                if (name.startsWith("key.category.flightassistant.")
+                        && !FA_SETUP_KEY.equals(name)
+                        && !FA_MASTER_KEY.equals(name)) {
+                    mappings.add(mapping);
                 }
             }
         }
+        return mappings;
+    }
+
+    /** Card height that just fits the keybind rows, so the card does not end in empty space. */
+    private int keybindCardHeight() {
+        int rows = Math.max(1, (this.keybindMappings().size() + 1) / 2);
+        return KEYBIND_HEADER + rows * KEYBIND_ROW + KEYBIND_FOOTER;
+    }
+
+    private void buildKeybinds(int cardX, int cardY, int cardWidth) {
+        List<KeyMapping> mappings = this.keybindMappings();
 
         int x0 = cardX + 4;
-        int y0 = cardY + 14;
+        int y0 = cardY + KEYBIND_HEADER;
         int gap = 3;
         int spotWidth = (cardWidth - 8 - gap) / 2;
-        int spotHeight = 16;
+        int spotHeight = KEYBIND_ROW - 2;
         for (int i = 0; i < mappings.size(); i++) {
             KeyMapping mapping = mappings.get(i);
             int column = i % 2;
             int row = i / 2;
             String prefix = mapping.getName().startsWith("key.category.flightassistant.") ? "FA · " : "";
             Component label = Component.literal(prefix).append(Component.translatable(mapping.getName()));
-            BindSpot spot = new BindSpot(x0 + column * (spotWidth + gap), y0 + row * (spotHeight + 2),
+            BindSpot spot = new BindSpot(x0 + column * (spotWidth + gap), y0 + row * KEYBIND_ROW,
                     spotWidth, spotHeight, mapping, label, () -> this.listening == mapping,
                     () -> {
                         this.listening = mapping;

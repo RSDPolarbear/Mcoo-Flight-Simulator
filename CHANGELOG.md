@@ -1,5 +1,17 @@
 # Changelog
 
+## 26.15.1
+
+### Client
+
+- **Hardcore panel: KEY BIND card tidied up.** The ILS toggle and the FlightAssistant master switch
+  swapped places, and the card now follows a fixed order: open settings → FA master switch → HUD →
+  toggle ILS → the remaining FA keys. The card height is derived from the number of rows
+  (`14 + rows × 18 + 6`) instead of a fixed 194 px, so eight entries end at 92 px and the large empty
+  area under the last row is gone (panel content 531 → 429, maximum scroll 201 → 99). The 640×360
+  canvas, the other cards and the bind/scroll interaction are unchanged.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.15.0
 
 ### Client
