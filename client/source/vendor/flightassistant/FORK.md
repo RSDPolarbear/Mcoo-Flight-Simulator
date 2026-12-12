@@ -87,6 +87,18 @@ Mcoo Flight Simulator jar.
     - `VehicleEnvelopeComputer`：平台的 `max_y` / `maxSpeed` 会钳制载具，原严格 `>` 永不触发。
       最高高度改为 `altitude >= maxAltitude`；超速改为 `speed >= maxSpeed - 0.5`（机头投影 /
       遥测取整余量）。失速与发动机失效不变。
+11. **26.12.2 控制与面板修复**：
+    - `FAMcooControl.pitchAxis`：目标俯仰夹在 `min(FAMcooVehicleState.maxPitch, 30°)`
+      （载具包未声明 `maxPitch` 时用 30°）。俯仰回路由 `PIDController(0.06, 0.004, 0.02)`
+      改为「比例 0.05 + 俯仰速率阻尼 0.35 + 0.15° 死区 + ±0.12/tick 指令限幅」。
+      原因：FA 的垂直速度需求没有上限，旧实现会把机头推到平台 75° 上限，机翼失速后
+      飞机“仰头下坠”，随后往复摆动（实测目标 85° / 实际 75° / 速度 3.7 m/s / 垂直 −9 m/s）。
+      平台俯仰轴是角速度指令（满偏 = `PITCH_SPEED` 度/tick，biplane 为 4°/tick）。
+    - `FAMcooControl.holdThrottle(target)` / `clearThrottleHold()`：新增临时引擎目标，
+      `throttleAxis` 优先用它（用于盲降决断高度按落地机场 `landingThrust` 配平后再断开）；
+      `reset()` 与载具切换时清空。
+    - 语言文件 `zh_cn` / `en_us` / `ru_ru` 补 `flightassistant:vehicle_envelope`
+      （中文「载具包线计算器」，英文 `Envelope computer`），修复硬核面板显示原始翻译键。
 
 ## 构建
 

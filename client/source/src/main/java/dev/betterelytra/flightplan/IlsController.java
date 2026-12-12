@@ -11,6 +11,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import ru.octol1ttle.flightassistant.FAMcooControl;
+import ru.octol1ttle.flightassistant.FAMcooMode;
 
 /**
  * Coupled straight-in ILS: selects the nearest/aligned runway end, builds a
@@ -21,6 +23,10 @@ public final class IlsController {
     private static final double CAPTURE_RANGE = 600.0;
     private static final double CAPTURE_LATERAL = 120.0;
     private static final double CAPTURE_ALIGNMENT = 40.0;
+
+    /** Ticks allowed to trim the engine to the arrival airport's landing thrust before releasing. */
+    private static final int THRUST_HOLD_TIMEOUT_TICKS = 40;
+    private static final float THRUST_HOLD_TOLERANCE = 0.05f;
 
     private static boolean enabled;
     private static boolean prompted;
@@ -33,6 +39,9 @@ public final class IlsController {
     private static String airportId;
     private static IlsApproach activeApproach;
     private static int decisionY;
+    private static boolean thrustHoldActive;
+    private static int thrustHoldTicks;
+    private static float thrustHoldTarget = Float.NaN;
 
     private IlsController() {
     }
@@ -241,9 +250,44 @@ public final class IlsController {
         if (PilotView.y() > decisionY) {
             aboveDecision = true;
         } else if (aboveDecision && distance < 600.0) {
-            disable(true);
-            notify(minecraft, "盲降断开，人工拉平", 5000);
+            // Disconnect at DH, but leave the engine at the arrival airport's landing thrust
+            // instead of letting it fall back to idle (the platform holds the engine target while
+            // the throttle axis is zero, so trimming it first makes the hand-over survivable).
+            if (!thrustHoldActive) {
+                beginThrustHold(activeApproach);
+            }
+            if (thrustHoldSettled()) {
+                disable(true);
+                notify(minecraft, "盲降断开，人工拉平", 5000);
+            }
         }
+    }
+
+    private static void beginThrustHold(IlsApproach approach) {
+        thrustHoldActive = true;
+        thrustHoldTicks = 0;
+        float target = approach == null ? Float.NaN : approach.landingThrust();
+        thrustHoldTarget = Float.isFinite(target) ? Mth.clamp(target, 0.0f, 1.0f) : Float.NaN;
+        FAMcooControl.holdThrottle(thrustHoldTarget);
+        BetterElytraFlight.LOGGER.info("ILS decision height: holding landing thrust {} before disconnect",
+                thrustHoldTarget);
+    }
+
+    /** @return true once the engine reaches the landing thrust (or the hold timed out). */
+    private static boolean thrustHoldSettled() {
+        if (!thrustHoldActive) {
+            return true;
+        }
+        if (!Float.isFinite(thrustHoldTarget)) {
+            return true;
+        }
+        if (++thrustHoldTicks > THRUST_HOLD_TIMEOUT_TICKS) {
+            BetterElytraFlight.LOGGER.info("ILS decision height: landing thrust hold timed out at {}",
+                    FAMcooMode.vehicleState.engineTarget);
+            return true;
+        }
+        float actual = FAMcooMode.vehicleState.engineTarget;
+        return Float.isFinite(actual) && Math.abs(actual - thrustHoldTarget) <= THRUST_HOLD_TOLERANCE;
     }
 
     private static void updatePrompt() {
@@ -338,6 +382,10 @@ public final class IlsController {
         innerPassed = false;
         airportId = null;
         activeApproach = null;
+        thrustHoldActive = false;
+        thrustHoldTicks = 0;
+        thrustHoldTarget = Float.NaN;
+        FAMcooControl.clearThrottleHold();
         if (turnOffAutopilot && FlightAssistantControlBridge.isReady()) {
             FlightAssistantControlBridge.setAutopilot(false);
             FlightAssistantControlBridge.setAutoThrust(false);

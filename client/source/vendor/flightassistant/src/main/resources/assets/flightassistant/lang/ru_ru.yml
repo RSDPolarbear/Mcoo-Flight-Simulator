@@ -272,6 +272,7 @@ menu.flightassistant:
         flightassistant:elytra_status: Компьютер статуса элитр
         flightassistant:flight_protections: Компьютер защит полёта
         flightassistant:ground_proximity: Компьютер близости земли
+        flightassistant:vehicle_envelope: Компьютер огибающей
         flightassistant:stall: Компьютер обнаружения сваливания
         flightassistant:void_proximity: Компьютер близости пустоты
         flightassistant:auto_flight: Компьютер автополёта

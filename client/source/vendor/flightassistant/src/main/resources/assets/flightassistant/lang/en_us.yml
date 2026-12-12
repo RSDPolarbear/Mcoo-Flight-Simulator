@@ -268,6 +268,7 @@ menu.flightassistant:
         flightassistant:elytra_status: Elytra status computer
         flightassistant:flight_protections: Flight protections computer
         flightassistant:ground_proximity: Ground proximity computer
+        flightassistant:vehicle_envelope: Envelope computer
         flightassistant:stall: Stall computer
         flightassistant:void_proximity: Void proximity computer
         flightassistant:auto_flight: Auto flight computer

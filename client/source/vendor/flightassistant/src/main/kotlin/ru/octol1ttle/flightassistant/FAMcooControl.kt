@@ -33,12 +33,41 @@ object FAMcooControl {
         var brake: Boolean = false
     }
 
-    private var pitchPid: PIDController? = null
     private var headingPid: PIDController? = null
     private var throttleIntegral: Double = 0.0
     private var lastInstance: String = ""
-    private var hadPitch: Boolean = false
     private var hadHeading: Boolean = false
+    private var lastPitch: Float = Float.NaN
+    private var pitchCommand: Float = 0.0f
+
+    /**
+     * Mcoo fork pitch loop: normal-flight attitude clamp, proportional gain, rate damping, deadband
+     * and command slew. The platform integrates the pitch axis at PITCH_SPEED (4°/tick for the
+     * biplane), so this behaves as a rate loop with a ~0.6 s time constant.
+     */
+    private const val MAX_COMMAND_PITCH_DEGREES: Float = 30.0f
+    private const val PITCH_PROPORTIONAL_GAIN: Float = 0.05f
+    private const val PITCH_RATE_DAMPING: Float = 0.35f
+    private const val PITCH_DEADBAND_DEGREES: Float = 0.15f
+    private const val PITCH_RATE_DEADBAND: Float = 0.05f
+    private const val PITCH_COMMAND_SLEW_PER_TICK: Float = 0.12f
+
+    /**
+     * Mcoo fork: temporary engine target used during the ILS decision-height hand-over. While set,
+     * the auto-thrust drives the engine to this value instead of the active mode target, so the
+     * platform keeps that power once the provider releases the aircraft to the pilot.
+     */
+    private var throttleHold: Float = Float.NaN
+
+    @JvmStatic
+    fun holdThrottle(target: Float) {
+        throttleHold = target
+    }
+
+    @JvmStatic
+    fun clearThrottleHold() {
+        throttleHold = Float.NaN
+    }
 
     /**
      * @return this tick's control output, or `null` when the autopilot is not controlling.
@@ -88,33 +117,52 @@ object FAMcooControl {
 
     @JvmStatic
     fun reset() {
-        pitchPid = null
         headingPid = null
         throttleIntegral = 0.0
-        hadPitch = false
         hadHeading = false
         lastInstance = ""
+        throttleHold = Float.NaN
+        lastPitch = Float.NaN
+        pitchCommand = 0.0f
     }
 
     private fun pitchAxis(input: ControlInput?, state: FAMcooVehicleState): Float {
         if (input == null) {
-            hadPitch = false
-            pitchPid = null
+            lastPitch = Float.NaN
+            pitchCommand = 0.0f
             return 0.0f
         }
-        if (!hadPitch || pitchPid == null) {
-            // Proportional + integral + filtered derivative, output in [-1, 1].
-            pitchPid = PIDController(0.06, 0.004, 0.02, 8, -1.0, 1.0)
-            hadPitch = true
+        // Mcoo fork: the platform allows ±75° of pitch and its pitch axis is a rate command
+        // (full deflection = PITCH_SPEED degrees per tick). FlightAssistant's vertical modes ask
+        // for vertical speeds an aircraft cannot reach, so an unbounded target used to drive the
+        // nose to the platform limit, where the wing stalls, the aircraft sinks and the loop
+        // hunts. Clamp the commanded attitude to a normal-flight envelope (the pack limit wins
+        // when it is lower) and damp the loop with pitch-rate feedback.
+        val limit = if (state.maxPitch.isFinite() && state.maxPitch > 0.0f) {
+            minOf(state.maxPitch, MAX_COMMAND_PITCH_DEGREES)
+        } else {
+            MAX_COMMAND_PITCH_DEGREES
         }
-        var target = input.target
-        val limit = state.maxPitch
-        if (limit.isFinite() && limit > 0.0f) {
-            target = target.coerceIn(-limit, limit)
+        val target = input.target.coerceIn(-limit, limit)
+        val current = state.pitch
+        if (!lastPitch.isFinite()) {
+            lastPitch = current
         }
-        val output = pitchPid!!.calculate(target.toDouble(), state.pitch.toDouble(), 0.0)
+        val rate = current - lastPitch
+        lastPitch = current
+        val error = target - current
+        var command = if (kotlin.math.abs(error) < PITCH_DEADBAND_DEGREES && kotlin.math.abs(rate) < PITCH_RATE_DEADBAND) {
+            0.0f
+        } else {
+            PITCH_PROPORTIONAL_GAIN * error - PITCH_RATE_DAMPING * rate
+        }
+        command = command.coerceIn(
+            pitchCommand - PITCH_COMMAND_SLEW_PER_TICK,
+            pitchCommand + PITCH_COMMAND_SLEW_PER_TICK
+        ).coerceIn(-1.0f, 1.0f)
+        pitchCommand = command
         // FlightAssistant pitch is positive nose-up; the platform's pitch axis is positive nose-down.
-        return (-output).toFloat().coerceIn(-1.0f, 1.0f)
+        return (-command).coerceIn(-1.0f, 1.0f)
     }
 
     private fun headingAxis(input: ControlInput?, state: FAMcooVehicleState): Float {
@@ -143,7 +191,7 @@ object FAMcooControl {
             throttleIntegral = 0.0
             return 0.0f
         }
-        val target = host.thrust.current
+        val target = if (throttleHold.isFinite()) throttleHold else host.thrust.current
         val actual = state.engineTarget
         if (!target.isFinite() || !actual.isFinite()) {
             // No power feedback yet: hold the current target instead of guessing.

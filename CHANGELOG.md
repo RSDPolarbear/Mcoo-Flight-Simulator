@@ -1,5 +1,29 @@
 # Changelog
 
+## 26.12.2
+
+### Client
+
+- **Three fixes from player feedback. No new features.**
+- **Hardcore panel module name.** The vehicle envelope computer added in 26.12.0 had no
+  localized name, so the COMPUTERS card showed the raw translation key (`menu.flig…`).
+  Added the `vehicle_envelope` mapping and the `zh_cn` / `en_us` / `ru_ru` language entries.
+  The card keeps its 17 modules (6+6+5) and its layout is unchanged.
+- **Autopilot pitch hunting.** FlightAssistant's vertical modes can demand vertical speeds the
+  aircraft cannot reach, which used to drive the pitch target to the platform's 75° limit: the
+  wing stalled, the aircraft pitched up while sinking, and the loop repeated. The vehicle pitch
+  command is now clamped to `min(pack maxPitch, 30°)` and uses proportional + pitch-rate damping
+  with a small deadband and a command slew limit. Measured before the fix: target 85°, nose 75°,
+  3.7 m/s, −9 m/s vertical. After: the target still asks 33–85°, the nose holds 30.0–30.4°,
+  climbs at +3.8 m/s at 12 m/s, and a 26 s / 263-sample trace shows no sustained oscillation.
+- **ILS decision-height thrust.** Disconnecting at DH used to let the engine fall back to idle.
+  It now trims the engine to the arrival airport's `landingThrust` (up to 40 ticks) before
+  releasing AP/AT, so the platform keeps that power for the manual flare (44 % held to touchdown
+  in the verification flight).
+- Autopilot climb rate is limited by the vehicle pack's engine speed, not by this mod: the
+  platform zeroes thrust at that speed, so a higher auto-thrust target cannot climb.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.12.1
 
 ### Client

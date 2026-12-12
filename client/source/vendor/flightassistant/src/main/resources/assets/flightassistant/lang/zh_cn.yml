@@ -265,6 +265,7 @@ menu.flightassistant:
         'flightassistant:elytra_status': 鞘翅状态计算器
         'flightassistant:flight_protections': 飞行保护计算器
         'flightassistant:ground_proximity': 近地警报计算器
+        'flightassistant:vehicle_envelope': 载具包线计算器
         'flightassistant:stall': 失速计算器
         'flightassistant:void_proximity': 虚空邻近计算器
         'flightassistant:auto_flight': 自动飞行计算器

@@ -296,6 +296,7 @@ public final class FlightAssistantControlBridge {
             case "elytra_status" -> "鞘翅状态";
             case "flight_protections" -> "飞行保护";
             case "ground_proximity" -> "近地警报";
+            case "vehicle_envelope" -> "载具包线";
             case "stall" -> "失速";
             case "void_proximity" -> "虚空邻近";
             case "auto_flight" -> "自动飞行";
