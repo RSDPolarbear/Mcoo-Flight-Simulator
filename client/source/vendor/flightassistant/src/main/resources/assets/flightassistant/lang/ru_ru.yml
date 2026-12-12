@@ -359,6 +359,7 @@ mode.flightassistant:
     speed: СКОР
     climb: ТЯГА НАБОР
     descend: ТЯГА СНИЖ
+    cruise: ТЯГА КР
     takeoff: ТЯГА ВЫЛЕТ
     landing: ТЯГА ПОСАД
   vertical:

@@ -44,6 +44,7 @@ public final class FlightPlanAdapter {
             List<Object> waypoints = new ArrayList<>();
             int waypointIndex = 0;
             int lastNavaidAltitude = Integer.MIN_VALUE;
+            int lastNavaidSpeed = 15;
             for (String navaidId : plan.navaids) {
                 NavData.Navaid navaid = data.navaid(navaidId);
                 if (navaid == null) {
@@ -56,6 +57,7 @@ public final class FlightPlanAdapter {
                         .getConstructor(int.class, int.class, int.class, int.class, activeClass, UUID.class)
                         .newInstance(navaid.x, navaid.z, navaid.altitude, navaid.speed, active, UUID.randomUUID()));
                 lastNavaidAltitude = navaid.altitude;
+                lastNavaidSpeed = navaid.speed;
                 waypointIndex++;
             }
 
@@ -92,7 +94,8 @@ public final class FlightPlanAdapter {
                             lastNavaidAltitude == Integer.MIN_VALUE
                                     ? arrival.elevation + 60
                                     : lastNavaidAltitude,
-                            15, null, UUID.randomUUID()));
+                            lastNavaidSpeed > 0 ? lastNavaidSpeed : 15,
+                            null, UUID.randomUUID()));
 
             Object minimums = Enum.valueOf(minimumsClass.asSubclass(Enum.class), "ABSOLUTE");
             Object arrivalData = arrivalClass

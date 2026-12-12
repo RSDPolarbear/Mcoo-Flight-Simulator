@@ -55,6 +55,12 @@ public final class FlightAssistantControlBridge {
     private static Method setAutopilotMethod;
     private static Method getThrustCurrentMethod;
     private static Method setThrustTargetMethod;
+    private static Method getClimbThrustMethod;
+    private static Method setClimbThrustMethod;
+    private static Method getCruiseThrustMethod;
+    private static Method setCruiseThrustMethod;
+    private static Method getDescendThrustMethod;
+    private static Method setDescendThrustMethod;
 
     private static Class<?> speedModeClass;
     private static Class<?> profileModeClass;
@@ -69,7 +75,8 @@ public final class FlightAssistantControlBridge {
     private static int lateralMode = 2;
     private static int targetSpeed = 15;
     private static int climbPercent = 100;
-    private static int descendPercent = 0;
+    private static int cruisePercent = 90;
+    private static int descendPercent = 30;
     private static float targetPitch = 5.0f;
     private static int targetAltitude = 0;
     private static int targetHeading = 360;
@@ -132,6 +139,12 @@ public final class FlightAssistantControlBridge {
             Class<?> controlInputClass = Class.forName("ru.octol1ttle.flightassistant.api.autoflight.ControlInput");
             getThrustCurrentMethod = thrustComputer.getClass().getMethod("getCurrent");
             setThrustTargetMethod = thrustComputer.getClass().getMethod("setTarget", float.class, controlInputClass);
+            getClimbThrustMethod = autoflightClass.getMethod("getClimbThrust");
+            setClimbThrustMethod = autoflightClass.getMethod("setClimbThrust", float.class);
+            getCruiseThrustMethod = autoflightClass.getMethod("getCruiseThrust");
+            setCruiseThrustMethod = autoflightClass.getMethod("setCruiseThrust", float.class);
+            getDescendThrustMethod = autoflightClass.getMethod("getDescendThrust");
+            setDescendThrustMethod = autoflightClass.getMethod("setDescendThrust", float.class);
 
             Class<?> thrustModeClass = Class.forName("ru.octol1ttle.flightassistant.impl.computer.autoflight.AutoFlightComputer$ThrustMode");
             Class<?> verticalModeClass = Class.forName("ru.octol1ttle.flightassistant.impl.computer.autoflight.AutoFlightComputer$VerticalMode");
@@ -176,6 +189,10 @@ public final class FlightAssistantControlBridge {
     }
 
     private static void readCurrentState() throws ReflectiveOperationException {
+        climbPercent = Math.round((Float) getClimbThrustMethod.invoke(autoflight) * 100.0f);
+        cruisePercent = Math.round((Float) getCruiseThrustMethod.invoke(autoflight) * 100.0f);
+        descendPercent = Math.round((Float) getDescendThrustMethod.invoke(autoflight) * 100.0f);
+
         Object thrust = getThrustModeMethod.invoke(autoflight);
         if (thrust == null) {
             thrustMode = 2;
@@ -217,6 +234,10 @@ public final class FlightAssistantControlBridge {
             return;
         }
         try {
+            setClimbThrustMethod.invoke(autoflight, climbPercent / 100.0f);
+            setCruiseThrustMethod.invoke(autoflight, cruisePercent / 100.0f);
+            setDescendThrustMethod.invoke(autoflight, descendPercent / 100.0f);
+
             Object thrust = switch (thrustMode) {
                 case 0 -> speedModeClass.getConstructor(int.class, Component.class).newInstance(targetSpeed, null);
                 case 1 -> profileModeClass.getConstructor(float.class, float.class, Component.class)
@@ -466,7 +487,16 @@ public final class FlightAssistantControlBridge {
     }
 
     public static void setClimbPercent(int value) {
-        climbPercent = value;
+        climbPercent = Math.max(0, Math.min(100, value));
+        apply();
+    }
+
+    public static int getCruisePercent() {
+        return cruisePercent;
+    }
+
+    public static void setCruisePercent(int value) {
+        cruisePercent = Math.max(0, Math.min(100, value));
         apply();
     }
 
@@ -475,7 +505,7 @@ public final class FlightAssistantControlBridge {
     }
 
     public static void setDescendPercent(int value) {
-        descendPercent = value;
+        descendPercent = Math.max(0, Math.min(100, value));
         apply();
     }
 

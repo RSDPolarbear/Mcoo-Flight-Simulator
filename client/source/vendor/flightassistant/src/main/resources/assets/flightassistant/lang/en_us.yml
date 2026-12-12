@@ -355,6 +355,7 @@ mode.flightassistant:
     speed: SPEED
     climb: THR CLB
     descend: THR DES
+    cruise: THR CRZ
     takeoff: THR TO # TODO: fix confusion with TOGA somehow
     landing: THR LAND
   vertical:

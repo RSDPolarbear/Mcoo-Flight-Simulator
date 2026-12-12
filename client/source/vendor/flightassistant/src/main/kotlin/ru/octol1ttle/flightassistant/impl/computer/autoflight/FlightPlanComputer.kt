@@ -78,11 +78,19 @@ class FlightPlanComputer(computers: ComputerBus) : Computer(computers) {
             return FlightPhase.UNKNOWN
         }
 
+        val targetIndex: Int = enrouteData.indexOf(target)
+        // Mcoo fork: the last enroute waypoint is always the approach fix (MFS appends a synthetic
+        // fix before the arrival airport). Start the approach phase as soon as it becomes the
+        // active target, even when its altitude equals the cruise altitude, so the auto-throttle
+        // can leave thrust mode and decelerate to the last navaid's speed over the final leg.
+        if (targetIndex == enrouteData.size - 1 && enrouteData.size > 1 && !arrivalData.isDefault()) {
+            return FlightPhase.APPROACH
+        }
+
         val cruiseAltitude: Int = getCruiseAltitude() ?: return FlightPhase.UNKNOWN
         val firstCruise: Int = enrouteData.indexOfFirst { it.altitude == cruiseAltitude }
         val lastCruise: Int = enrouteData.indexOfLast { it.altitude == cruiseAltitude }
 
-        val targetIndex: Int = enrouteData.indexOf(target)
         if (targetIndex <= firstCruise) {
             return FlightPhase.CLIMB
         }
@@ -212,12 +220,19 @@ class FlightPlanComputer(computers: ComputerBus) : Computer(computers) {
     fun getThrustMode(): AutoFlightComputer.ThrustMode? {
         return when (currentPhase) {
             FlightPhase.TAKEOFF -> ConstantThrustMode(departureData.takeoffThrust, Component.translatable("mode.flightassistant.thrust.takeoff"))
+            FlightPhase.CLIMB -> ConstantThrustMode(computers.autoflight.climbThrust, Component.translatable("mode.flightassistant.thrust.climb"))
+            FlightPhase.CRUISE -> ConstantThrustMode(computers.autoflight.cruiseThrust, Component.translatable("mode.flightassistant.thrust.cruise"))
+            FlightPhase.DESCEND -> ConstantThrustMode(computers.autoflight.descendThrust, Component.translatable("mode.flightassistant.thrust.descend"))
+            FlightPhase.APPROACH -> {
+                // Mcoo fork: speed hold is an approach-only mode. The approach target comes from
+                // the last navigation point, so each aircraft decelerates to its planned speed
+                // instead of a single common airspeed.
+                val target: EnrouteWaypoint = getEnrouteTarget() ?: return null
+                SpeedThrustMode(if (target.speed > 0) target.speed else DEFAULT_APPROACH_SPEED)
+            }
             FlightPhase.LANDING -> ConstantThrustMode(arrivalData.landingThrust, Component.translatable("mode.flightassistant.thrust.landing"))
             FlightPhase.GO_AROUND -> ConstantThrustMode(1.0f, Component.translatable("mode.flightassistant.thrust.toga"))
-            else -> {
-                val target: EnrouteWaypoint = getEnrouteTarget() ?: return null
-                if (target.speed != 0) SpeedThrustMode(target.speed) else null
-            }
+            FlightPhase.UNKNOWN -> null
         }
     }
 
@@ -291,6 +306,9 @@ class FlightPlanComputer(computers: ComputerBus) : Computer(computers) {
 
     companion object {
         val ID: ResourceLocation = FlightAssistant.id("flight_plan")
+
+        /** Fallback approach speed when the last plan waypoint does not carry a speed. */
+        const val DEFAULT_APPROACH_SPEED: Int = 15
     }
 
     enum class FlightPhase {

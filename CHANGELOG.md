@@ -1,5 +1,28 @@
 # Changelog
 
+## 26.13.1
+
+### Client
+
+- **Auto-throttle split by flight phase.** Normal flight no longer chases one common airspeed:
+  takeoff / climb / cruise / descent / go-around hold a thrust setting instead, so fast aircraft
+  are not capped by a slow aircraft's speed target and thrust no longer swings between idle and
+  full power. A new **CRUISE %** field (default 90) joins the existing climb / descent percentages
+  (descent now defaults to 30 % so a descent does not idle the engine and bleed speed into a stall).
+- **Speed hold is approach-only.** Once the last flight-plan waypoint becomes the active target,
+  the autothrottle switches to speed hold and decelerates to that waypoint's `speed` (fallback 15),
+  clamped to at least `stallSpeed × 1.2`; landing still uses the arrival airport's `landingThrust`.
+  The manual speed mode is also only active in the approach phase.
+- **Approach phase fix.** The synthetic final approach fix appended before the arrival airport has
+  the same altitude as the last navaid, which previously kept the phase at CRUISE forever. The
+  last enroute waypoint now always starts the APPROACH phase.
+- **Smoother speed loop.** ±0.8 m/s deadband, ±0.08/tick thrust slew, horizontal (XZ) speed instead
+  of 3D speed; engine-target loop retuned (0.02 deadband, lower gain, ±0.45 axis limit) so
+  `engineTarget` no longer oscillates between 0.2 and 1.0 in level cruise.
+- Hardcore panel: thrust mode labels are now **approach / profile / plan**, with four thrust rows
+  (speed / cruise % / climb % / descend %) inside the AUTOFLIGHT card.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.13.0
 
 ### Client

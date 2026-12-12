@@ -112,6 +112,20 @@ Mcoo Flight Simulator jar.
       无法改变引擎目标。副作用：手动 TOGA 触发的复飞判定暂时不可达（代码保留）。
     - 客户端配套：删除 `ThrustStepController`、`KEY_DEFAULTS` 的四条推力键、简单面板的
       「FA 总开关 ↔ 减推力」换位逻辑；硬核面板只列 `flightassistant` 命名空间模块。
+13. **26.13.1 自动油门按阶段分工**：
+    - `AutoFlightComputer`：新增 `climbThrust` / `cruiseThrust` / `descendThrust`（0..1），由主工程
+      硬核面板的爬升% / 巡航% / 下降% 写入；默认 1.0 / 0.9 / 0.3。
+    - `FlightPlanComputer.getThrustMode()`：起飞 / 爬升 / 巡航 / 下降 / 落地 / 复飞都用常量推力
+      （不再用统一空速目标）；只有 APPROACH 用 `SpeedThrustMode`，目标取最后一个航点的速度。
+    - `FlightPlanComputer.updateFlightPhase()`：最后一个航点（MFS 自动补的机场前合成点）成为当前
+      目标时直接进入 APPROACH，即使它的高度等于巡航高度（否则这种计划的末段会永远停在 CRUISE）。
+    - `SpeedThrustMode`：只在 APPROACH 生效；其它阶段按当前垂直模式选爬升 / 巡航 / 下降推力。
+      进近目标夹到 `stallSpeed × 1.2` 以上，速度环加 ±0.8 m/s 死区与 ±0.08/tick 推力限幅，并用
+      水平速度（XZ）而不是 3D 速度，避免与下降 / 爬升耦合。
+    - `FAMcooControl.throttleAxis`：引擎目标环改为低增益 + 死区 + 积分限幅 + ±0.45 轴限幅，
+      修复巡航时 `engineTarget` 在 0.2↔1.0 之间来回大起大落。
+    - 语言文件补 `mode.flightassistant.thrust.cruise`（中 / 英 / 俄）。
+
 ## 构建
 
 需要 Java 25（`java-runtime-epsilon` 即可）和 Gradle 9.9.x：

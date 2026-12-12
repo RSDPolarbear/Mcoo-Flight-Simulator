@@ -236,7 +236,7 @@ public final class HardcorePanelScreen extends Screen {
         int x0 = cardX + (cardWidth - blockWidth) / 2;
         int columnY = y0 + 26;
         this.addModeColumn(x0, columnY, switchWidth, "推力模式",
-                new String[]{"速度", "剖面", "计划"},
+                new String[]{"进近", "剖面", "计划"},
                 FlightAssistantControlBridge::getThrustMode, FlightAssistantControlBridge::setThrustMode);
         this.addModeColumn(x0 + columnWidth, columnY, switchWidth, "垂直模式",
                 new String[]{"俯仰", "高度", "计划"},
@@ -245,26 +245,30 @@ public final class HardcorePanelScreen extends Screen {
                 new String[]{"航向", "坐标", "计划"},
                 FlightAssistantControlBridge::getLateralMode, FlightAssistantControlBridge::setLateralMode);
 
-        int fieldY = y0 + 70;
+        // Four thrust rows: manual approach speed, then the climb / cruise / descent power settings.
+        int fieldY = y0 + 64;
+        int rowHeight = 13;
         this.addField(x0, fieldY, "速度", FlightAssistantControlBridge.getTargetSpeed(), true,
                 value -> FlightAssistantControlBridge.setTargetSpeed((int) value));
-        this.addField(x0, fieldY + 14, "爬升%", FlightAssistantControlBridge.getClimbPercent(), true,
+        this.addField(x0, fieldY + rowHeight, "巡航%", FlightAssistantControlBridge.getCruisePercent(), true,
+                value -> FlightAssistantControlBridge.setCruisePercent((int) value));
+        this.addField(x0, fieldY + rowHeight * 2, "爬升%", FlightAssistantControlBridge.getClimbPercent(), true,
                 value -> FlightAssistantControlBridge.setClimbPercent((int) value));
-        this.addField(x0, fieldY + 28, "下降%", FlightAssistantControlBridge.getDescendPercent(), true,
+        this.addField(x0, fieldY + rowHeight * 3, "下降%", FlightAssistantControlBridge.getDescendPercent(), true,
                 value -> FlightAssistantControlBridge.setDescendPercent((int) value));
 
         int verticalX = x0 + columnWidth;
         this.addField(verticalX, fieldY, "俯仰", FlightAssistantControlBridge.getTargetPitch(), false,
                 value -> FlightAssistantControlBridge.setTargetPitch((float) value));
-        this.addField(verticalX, fieldY + 14, "高度", FlightAssistantControlBridge.getTargetAltitude(), true,
+        this.addField(verticalX, fieldY + rowHeight, "高度", FlightAssistantControlBridge.getTargetAltitude(), true,
                 value -> FlightAssistantControlBridge.setTargetAltitude((int) value));
 
         int lateralX = x0 + 2 * columnWidth;
         this.addField(lateralX, fieldY, "航向", FlightAssistantControlBridge.getTargetHeading(), true,
                 value -> FlightAssistantControlBridge.setTargetHeading((int) value));
-        this.addField(lateralX, fieldY + 14, "X", FlightAssistantControlBridge.getTargetX(), true,
+        this.addField(lateralX, fieldY + rowHeight, "X", FlightAssistantControlBridge.getTargetX(), true,
                 value -> FlightAssistantControlBridge.setTargetX((int) value));
-        this.addField(lateralX, fieldY + 28, "Z", FlightAssistantControlBridge.getTargetZ(), true,
+        this.addField(lateralX, fieldY + rowHeight * 2, "Z", FlightAssistantControlBridge.getTargetZ(), true,
                 value -> FlightAssistantControlBridge.setTargetZ((int) value));
     }
 

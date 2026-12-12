@@ -53,6 +53,18 @@ object FAMcooControl {
     private const val PITCH_COMMAND_SLEW_PER_TICK: Float = 0.12f
 
     /**
+     * Mcoo fork engine-target loop tuning. The platform's throttle axis is a rate command, so a
+     * high proportional gain used to saturate the axis for any error above 0.25 and made the
+     * engine target swing between idle and full power. Keep the loop gentle, with a small deadband,
+     * a slow trim integral and a limited axis command.
+     */
+    private const val THROTTLE_DEADBAND: Double = 0.02
+    private const val THROTTLE_PROPORTIONAL_GAIN: Double = 0.8
+    private const val THROTTLE_INTEGRAL_GAIN: Double = 0.3
+    private const val THROTTLE_INTEGRAL_STEP: Double = 0.01
+    private const val THROTTLE_OUTPUT_LIMIT: Double = 0.45
+
+    /**
      * Mcoo fork: temporary engine target used during the ILS decision-height hand-over. While set,
      * the auto-thrust drives the engine to this value instead of the active mode target, so the
      * platform keeps that power once the provider releases the aircraft to the pilot.
@@ -199,9 +211,13 @@ object FAMcooControl {
             return 0.0f
         }
         val error = (target - actual).toDouble()
-        throttleIntegral = (throttleIntegral + error * 0.05).coerceIn(-0.5, 0.5)
-        val output = 4.0 * error + 2.0 * throttleIntegral
-        return output.toFloat().coerceIn(-1.0f, 1.0f)
+        if (kotlin.math.abs(error) < THROTTLE_DEADBAND) {
+            throttleIntegral *= 0.99
+            return 0.0f
+        }
+        throttleIntegral = (throttleIntegral + error * THROTTLE_INTEGRAL_STEP).coerceIn(-1.0, 1.0)
+        val output = THROTTLE_PROPORTIONAL_GAIN * error + THROTTLE_INTEGRAL_GAIN * throttleIntegral
+        return output.coerceIn(-THROTTLE_OUTPUT_LIMIT, THROTTLE_OUTPUT_LIMIT).toFloat()
     }
 
     private fun normalizeHeading(value: Float): Float {

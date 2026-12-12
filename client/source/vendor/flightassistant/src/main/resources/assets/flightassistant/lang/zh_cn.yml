@@ -353,6 +353,7 @@ mode.flightassistant:
     speed: 速度
     climb: 推力 爬升
     descend: 推力 下降
+    cruise: 推力 巡航
     takeoff: 推力 起飞
     landing: 推力 着陆
   vertical:

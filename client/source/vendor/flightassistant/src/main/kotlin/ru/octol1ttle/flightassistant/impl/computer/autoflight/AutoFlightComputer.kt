@@ -37,6 +37,24 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
     var selectedVerticalMode: VerticalMode? = null
     var selectedLateralMode: LateralMode? = null
 
+    /**
+     * Mcoo fork: thrust targets for the phase-managed auto-throttle. The MFS panel writes these
+     * through FlightAssistantControlBridge. Normal flight holds thrust instead of a single common
+     * airspeed, because every vehicle has a different achievable speed band.
+     */
+    var climbThrust: Float = 1.0f
+        set(value) {
+            field = value.coerceIn(0.0f, 1.0f)
+        }
+    var cruiseThrust: Float = 0.9f
+        set(value) {
+            field = value.coerceIn(0.0f, 1.0f)
+        }
+    var descendThrust: Float = 0.3f
+        set(value) {
+            field = value.coerceIn(0.0f, 1.0f)
+        }
+
     val activeThrustMode: ThrustMode?
         get() = selectedThrustMode ?: computers.plan.getThrustMode()
 
