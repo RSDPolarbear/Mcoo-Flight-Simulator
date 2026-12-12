@@ -94,6 +94,18 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
             setAutoPilot(false, alert = false)
         }
 
+        // Mcoo fork: autopilot / auto-thrust belong to the vehicle-only capability. Turning them
+        // on while walking or gliding must not leave them armed for the next vehicle.
+        if (!computers.data.flying) {
+            if (autoThrust) {
+                setAutoThrust(false, alert = false)
+            }
+            if (autopilot) {
+                setAutoPilot(false, alert = false)
+            }
+            return
+        }
+
         pitchResistance = (pitchResistance - FATickCounter.timePassed * 10.0f).coerceAtLeast(0.0f)
         headingResistance = (headingResistance - FATickCounter.timePassed * 20.0f).coerceAtLeast(0.0f)
     }

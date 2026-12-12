@@ -80,6 +80,12 @@ alert.flightassistant: # TODO: get rid of alert categories, more flexible alert 
   stall:
     .: STALL
     detection_fault: DETECT FAULT
+  vehicle:
+    .: VEHICLE
+    fault: SYS FAULT
+    overspeed: OVERSPEED
+    altitude: MAX ALT
+    engine_out: ENGINE OUT
   navigation:
     .: NAV
     air_data_fault: AIR DATA FAULT

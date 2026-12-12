@@ -81,6 +81,12 @@ alert.flightassistant:
     terrain_ahead: ЗЕМЛЯ ВПЕРЕДИ
     below_glide_slope: НИЖЕ ГЛИССАДЫ
     pull_up: ТЯНИ ВВЕРХ
+  vehicle:
+    .: ВС
+    fault: ОТКАЗ СИСТ
+    overspeed: ПРЕВЫШ СКОР
+    altitude: ПРЕВЫШ ВЫС
+    engine_out: ОТКАЗ ДВИГ
   navigation:
     .: НАВИГАЦ
     air_data_fault: ОТКАЗ ДАНН ПОЛЕТ

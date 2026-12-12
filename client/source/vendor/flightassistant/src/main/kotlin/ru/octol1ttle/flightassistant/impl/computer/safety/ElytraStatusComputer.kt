@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.item.enchantment.Enchantments
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.computer.Computer
 import ru.octol1ttle.flightassistant.api.computer.ComputerBus
@@ -27,6 +28,13 @@ class ElytraStatusComputer(computers: ComputerBus) : Computer(computers) {
 
     override fun tick() {
         val data: AirDataComputer = computers.data
+        if (FAMcooMode.fullData) {
+            // Mcoo fork: elytra-only safety (auto-open, underwater close, durability) is disabled
+            // while piloting a vehicle; it must never fire from a mounted player.
+            activeElytra = null
+            syncedFlyingState = null
+            return
+        }
         activeElytra = findActiveElytra(data.player)
 
         if (activeElytra == null || data.player.onGround()) {
@@ -34,7 +42,7 @@ class ElytraStatusComputer(computers: ComputerBus) : Computer(computers) {
             return
         }
         if (syncedFlyingState != null) {
-            if (syncedFlyingState != data.flying) {
+            if (syncedFlyingState != data.fallFlying) {
                 syncedFlyingState = null
             }
             return
@@ -43,11 +51,11 @@ class ElytraStatusComputer(computers: ComputerBus) : Computer(computers) {
             return
         }
 
-        if (FAConfig.safety.elytraCloseUnderwater && data.flying && data.player.isUnderWater) {
+        if (FAConfig.safety.elytraCloseUnderwater && data.fallFlying && data.player.isUnderWater) {
             sendSwitchState(data)
         }
 
-        val flying: Boolean = data.flying || data.player.abilities.mayfly
+        val flying: Boolean = data.fallFlying || data.player.abilities.mayfly
         val hasUsableElytra: Boolean =
 //? if >=1.21.4 {
             net.minecraft.world.entity.EquipmentSlot.VALUES.any { data.player.getItemBySlot(it) == activeElytra && net.minecraft.world.entity.LivingEntity.canGlideUsing(data.player.getItemBySlot(it), it) }
@@ -65,7 +73,7 @@ class ElytraStatusComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     private fun sendSwitchState(data: AirDataComputer) {
-        syncedFlyingState = data.flying
+        syncedFlyingState = data.fallFlying
         data.player.connection.send(ServerboundPlayerCommandPacket(data.player, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING))
     }
 

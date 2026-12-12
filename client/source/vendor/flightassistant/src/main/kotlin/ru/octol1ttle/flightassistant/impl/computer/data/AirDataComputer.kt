@@ -27,8 +27,18 @@ import ru.octol1ttle.flightassistant.config.FAConfig
 class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Computer(computers) {
     val player: LocalPlayer
         get() = checkNotNull(mc.player)
+
+    /**
+     * Mcoo fork: automation / alert activation is vehicle-only. The basic HUD does not depend on
+     * this flag; it is selected by [FAMcooMode.fullData] in [FAConfig.display].
+     */
     val flying: Boolean
+        get() = FAMcooMode.fullData
+
+    /** Elytra flight state, kept for the elytra-specific safety systems. */
+    val fallFlying: Boolean
         get() = player.isFallFlying
+
     val level: ClientLevel
         get() = checkNotNull(mc.level)
 

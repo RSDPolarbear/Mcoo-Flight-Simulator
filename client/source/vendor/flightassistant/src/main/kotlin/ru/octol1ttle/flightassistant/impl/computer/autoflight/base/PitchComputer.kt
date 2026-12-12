@@ -4,6 +4,7 @@ import kotlin.math.abs
 import ru.octol1ttle.flightassistant.api.util.extensions.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Player
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.computer.Computer
@@ -54,6 +55,11 @@ class PitchComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     override fun renderTick() {
+        // Mcoo fork: while piloting a vehicle the autopilot writes to the platform's control sink
+        // from FAMcooControl; never rotate the player as a proxy for aircraft attitude.
+        if (FAMcooMode.fullData) {
+            return
+        }
         val input = activeInput ?: return
 
         if (canMoveOrBlockPitch() && input.status == ControlInput.Status.ACTIVE) {

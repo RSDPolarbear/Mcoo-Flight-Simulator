@@ -3,6 +3,7 @@ package ru.octol1ttle.flightassistant.impl.computer.autoflight.base
 import kotlin.math.abs
 import ru.octol1ttle.flightassistant.api.util.extensions.*
 import net.minecraft.resources.ResourceLocation
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.autoflight.roll.RollSource
@@ -25,6 +26,11 @@ class RollComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     override fun renderTick() {
+        // Mcoo fork: the platform's ordinary steer axis performs the bank; no player/roll source
+        // (Do a Barrel Roll and similar) is driven while piloting a vehicle.
+        if (FAMcooMode.fullData) {
+            return
+        }
         val inputs: List<ControlInput> = computers.dispatchQuery(TargetRollQuery()).sortedBy { it.priority.value }
         val finalInput: ControlInput = inputs.getActiveHighestPriority().firstOrNull() ?: return
 

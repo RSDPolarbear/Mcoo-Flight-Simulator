@@ -61,6 +61,10 @@ object FAMcooMode {
      */
     @JvmStatic
     fun hidesNativeVehicleHud(): Boolean = hasVehicleStatus() && FAConfig.hudEnabled
+
+    /** Mcoo fork: true while the local player is piloting a telemetry-backed vehicle. */
+    @JvmStatic
+    fun isVehicleMode(): Boolean = fullData
 }
 
 /**
@@ -117,6 +121,52 @@ class FAMcooVehicleState {
     var lowFuelAlert: Boolean = false
     @JvmField
     var lowHealthAlert: Boolean = false
+
+    /** Server-issued instance id of the piloted vehicle. */
+    @JvmField
+    var instanceId: String = ""
+
+    /** Terrain height above ground in blocks, or NaN when the platform cannot resolve it. */
+    @JvmField
+    var agl: Double = Double.NaN
+
+    /** True while the server reports the vehicle as being on the ground. */
+    @JvmField
+    var onGround: Boolean = false
+
+    /** Envelope values from the vehicle pack; NaN means "unknown, do not infer". */
+    @JvmField
+    var stallSpeed: Float = Float.NaN
+    @JvmField
+    var maxSpeed: Float = Float.NaN
+    @JvmField
+    var maxAltitude: Double = Double.NaN
+    @JvmField
+    var maxPitch: Float = Float.NaN
+    @JvmField
+    var maxRoll: Float = Float.NaN
+    @JvmField
+    var collisionSafeSpeed: Float = Float.NaN
+    @JvmField
+    var groundTaxiSpeed: Float = Float.NaN
+
+    /** Server HUD power feedback (API 1.2). */
+    @JvmField
+    var engineTarget: Float = Float.NaN
+    @JvmField
+    var enginePower: Float = Float.NaN
+    @JvmField
+    var powered: Boolean = false
+    @JvmField
+    var powerAvailable: Boolean = false
+    @JvmField
+    var afterburner: Boolean = false
+    @JvmField
+    var gearDeployed: Boolean = false
+    @JvmField
+    var lightsOn: Boolean = false
+    @JvmField
+    var autodrive: Boolean = false
 }
 
 /**

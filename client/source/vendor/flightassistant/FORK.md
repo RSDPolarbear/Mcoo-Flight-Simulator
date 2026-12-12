@@ -62,6 +62,22 @@ Mcoo Flight Simulator jar.
    - 新增语言键 `short.flightassistant.vehicle_durability` 与
      `status.flightassistant.vehicle_fuel`（zh_cn / en_us / ru_ru）。
    - 未驾驶载具、或无载具状态数据时，一切显示与 26.10.0 完全一致（自动回退，含鞘翅 / 烟花识别）。
+9. **26.12.0 载具飞行能力（D19/D20/D21）**：
+   - `AirDataComputer.flying` 改为 `FAMcooMode.fullData`；新增 `fallFlying` 保留鞘翅滑翔判断。
+     鞘翅只保留基础 HUD；告警、AP、AT、FD、计划航线只在载具模式生效。
+   - `ElytraStatusComputer` 在载具模式直接停用自动开伞 / 水下收伞 / 鞘翅耐久；`AlertDisplay`
+     只在载具模式显示，鞘翅 / 步行不再出告警。
+   - 新增 `FAMcooControl`：把 `PitchComputer` / `HeadingComputer` / `ThrustComputer` 的目标
+     换算成普通 `VehicleInputSink` 的四轴 PID（俯仰取反、航向取反、油门用 `engineTarget` 反馈）。
+     对应 `renderTick` 在载具模式不再改玩家旋转 / 放烟花；AP/AT 断开或下机时 provider 返回 false。
+   - 新增 `VehicleEnvelopeComputer` + `VehicleEnvelopeAlert`（超速 / 最高高度 / 发动机失效），
+     失速改用 `VehicleFlightParams.stallSpeed`，GPWS 的 AGL 改用平台 terrain probe；
+     包线缺失（NaN）时不猜阈值。
+   - `ThrustComputer` / `FireworkComputer` / `ElytraDurabilityDisplay` 在载具模式使用
+     `VehicleStatus` 的油门 / 燃料 / 耐久；无状态时隐藏对应槽位而不是回退到鞘翅 / 烟花。
+   - `FAMcooVehicleState` 增加 AGL、包线、engineTarget / enginePower / powered / powerAvailable /
+     gear / lights / autodrive 等字段；`FAMcooMode.isVehicleMode()` 供 Java 侧调用。
+   - `AutoFlightComputer` 在非载具模式自动断开 AP/AT，避免把鞘翅状态带入下一次驾驶。
 
 ## 构建
 

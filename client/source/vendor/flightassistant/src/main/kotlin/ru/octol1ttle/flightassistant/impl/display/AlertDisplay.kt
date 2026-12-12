@@ -1,5 +1,6 @@
 package ru.octol1ttle.flightassistant.impl.display
 
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.api.util.extensions.FAGuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -20,7 +21,9 @@ class AlertDisplay(computers: ComputerBus) : Display(computers) {
     private val withUnderline: Style = Style.EMPTY.withUnderlined(true)
 
     override fun allowedByConfig(): Boolean {
-        return FAConfig.display.showAlerts
+        // Mcoo fork: alerts are part of the vehicle-only flight capability. Basic HUD for elytra /
+        // walking keeps the instruments but shows no alerts.
+        return FAConfig.display.showAlerts && FAMcooMode.fullData
     }
 
     override fun render(guiGraphics: FAGuiGraphics) {

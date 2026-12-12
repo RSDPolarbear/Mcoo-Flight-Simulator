@@ -22,9 +22,17 @@ class ElytraDurabilityDisplay(computers: ComputerBus) : Display(computers) {
             val x: Int = (HudFrame.left + (HudFrame.width - HudFrame.height) * 0.25f).toInt()
             val y: Int = HudFrame.bottom + 1
 
-            if (FAMcooMode.hasVehicleStatus()) {
-                // Mcoo fork: while piloting a vehicle the aircraft health replaces elytra durability.
+            if (FAMcooMode.fullData) {
+                // Mcoo fork: while piloting a vehicle the aircraft health replaces elytra
+                // durability. Without status data the slot is hidden rather than showing the
+                // player's elytra against an aircraft.
+                if (!FAMcooMode.hasVehicleStatus()) {
+                    return
+                }
                 val vehicle = FAMcooMode.vehicleState
+                if (!vehicle.healthRatio.isFinite()) {
+                    return
+                }
                 val color: Int = if (vehicle.lowHealthAlert) warningColor else primaryColor
                 drawRightAlignedString(Component.translatable("short.flightassistant.vehicle_durability"),
                     x - 15, y + 2, color)

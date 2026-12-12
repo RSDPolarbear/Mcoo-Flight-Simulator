@@ -4,13 +4,15 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.11.0+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.12.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
 收进同一个 jar。FlightAssistant 自 26.9.0 起以 **fork 形式扁平并入**，不再是嵌套 jar；
 自 26.10.0 起，安装 [Fly Me to the Mcoo](https://github.com/McooServers/Fly-Me-to-the-Mcoo)
 并骑乘其载具时，HUD 自动改用飞机遥测（姿态 / 速度 / 高度 / 航向 / 坡度），下机回退基础仪表。
+26.12.0 起接入 FMTM 26.37.69 / API 1.2：载具状态 HUD 接管、只关数值面板、AP/AT 经
+`VehicleInputSink` 接管、载具告警与 AGL 呼号；鞘翅 / 步行只保留基础 HUD。
 服务端是可选伴生模组，向安装客户端的玩家下发导航数据与可选地形。
 
 ## 必要前置
@@ -28,7 +30,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 | Architectury | 21.0.3 | 必需（FlightAssistant 依赖） |
 | Fabric Language Kotlin | 1.13.13+kotlin.2.4.10 | 必需（FlightAssistant 依赖） |
 | ModMenu | 20.0.2 | 可选 |
-| [Fly Me to the Mcoo](https://github.com/McooServers/Fly-Me-to-the-Mcoo) | ≥ 26.33.63+26.2 | 可选软依赖；完全数据 HUD 需要。同时安装时 Fabric API 需 ≥ 0.161.0+26.2 |
+| [Fly Me to the Mcoo](https://github.com/McooServers/Fly-Me-to-the-Mcoo) | ≥ 26.37.69+26.2 | 可选软依赖；完全数据 HUD / 载具控制需要 API 1.2。同时安装时 Fabric API 需 ≥ 0.161.0+26.2 |
 
 FlightAssistant 已 fork 并合并进客户端 jar，**不要再单独安装**。
 Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以单独安装，与本模组互不依赖。
@@ -46,11 +48,11 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.11.0+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.12.0+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
-4. 可选：安装 Fly Me to the Mcoo ≥ `26.33.63+26.2`（客户端 + 服务端），骑乘其载具即可
-   自动启用完全数据 HUD；不装则使用基础仪表。
+4. 可选：安装 Fly Me to the Mcoo ≥ `26.37.69+26.2`（客户端 + 服务端），骑乘其载具即可
+   自动启用完全数据 HUD / 载具 AP/AT；旧版或不装则使用基础仪表。
 5. 服务端（可选）：把 `mcoo-flight-simulator-server-26.2.13+mc26.2.jar` 放进服务端 `mods/`。
 
 详细功能与配置见 [`client/README.md`](client/README.md)，服务端见 [`server/README.md`](server/README.md)。
@@ -67,7 +69,7 @@ gradle build
 ```text
 client/libs/hiore-26.52.60+26.2.jar
 client/libs/yet_another_config_lib_v3-3.9.6+26.2-fabric.jar
-client/libs/flymetothemcoo-api-26.35.67+26.2.jar
+client/libs/flymetothemcoo-api-26.37.69+26.2.jar
 client/vendor/flightassistant/artifact/flightassistant-fabric-3.2.0+mc26.2.jar
 ```
 

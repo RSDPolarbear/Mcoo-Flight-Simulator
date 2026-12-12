@@ -44,6 +44,7 @@ import ru.octol1ttle.flightassistant.impl.alert.stall.FullStallAlert
 import ru.octol1ttle.flightassistant.impl.alert.thrust.NoThrustSourceAlert
 import ru.octol1ttle.flightassistant.impl.alert.thrust.ReverseThrustNotSupportedAlert
 import ru.octol1ttle.flightassistant.impl.alert.thrust.ThrustLockedAlert
+import ru.octol1ttle.flightassistant.impl.alert.vehicle.VehicleEnvelopeAlert
 import ru.octol1ttle.flightassistant.impl.computer.autoflight.AutoFlightComputer
 import ru.octol1ttle.flightassistant.impl.computer.autoflight.FireworkComputer
 import ru.octol1ttle.flightassistant.impl.computer.autoflight.FlightPlanComputer
@@ -142,6 +143,11 @@ class AlertComputer(computers: ComputerBus, private val soundManager: SoundManag
                 .add(ComputerFaultAlert(computers, StallComputer.ID, Component.translatable("alert.flightassistant.stall.detection_fault")))
                 .add(FullStallAlert(computers))
                 .add(ApproachingStallAlert(computers))
+        )
+        register(
+            AlertCategory(Component.translatable("alert.flightassistant.vehicle"))
+                .add(ComputerFaultAlert(computers, VehicleEnvelopeComputer.ID, Component.translatable("alert.flightassistant.vehicle.fault")))
+                .add(VehicleEnvelopeAlert(computers))
         )
         register(
             AlertCategory(Component.translatable("alert.flightassistant.thrust"))

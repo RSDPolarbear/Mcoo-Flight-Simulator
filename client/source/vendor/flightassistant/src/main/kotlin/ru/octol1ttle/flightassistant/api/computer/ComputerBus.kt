@@ -63,6 +63,9 @@ interface ComputerBus : ModuleView<Computer> {
     val stall: StallComputer
         get() = get(StallComputer.ID) as StallComputer
 
+    val envelope: VehicleEnvelopeComputer
+        get() = get(VehicleEnvelopeComputer.ID) as VehicleEnvelopeComputer
+
     val voidProximity: VoidProximityComputer
         get() = get(VoidProximityComputer.ID) as VoidProximityComputer
 }

@@ -11,6 +11,7 @@ import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.computer.Computer
@@ -48,7 +49,18 @@ class GroundProximityComputer(computers: ComputerBus) : Computer(computers) {
 
     override fun tick() {
         if (computers.chunk.isCurrentLoaded) {
-            groundY = computeGroundY()?.throwIfNotInRange(computers.data.level.bottomY.toDouble()..Double.MAX_VALUE)
+            if (FAMcooMode.fullData) {
+                // Mcoo fork: use the platform's terrain probe for the aircraft's real AGL. The
+                // player bounding box is not a reliable aircraft footprint while mounted.
+                val agl = FAMcooMode.vehicleState.agl
+                groundY = if (agl.isFinite()) {
+                    (computers.data.altitude - agl).throwIfNotInRange(computers.data.level.bottomY.toDouble()..Double.MAX_VALUE)
+                } else {
+                    computeGroundY()?.throwIfNotInRange(computers.data.level.bottomY.toDouble()..Double.MAX_VALUE)
+                }
+            } else {
+                groundY = computeGroundY()?.throwIfNotInRange(computers.data.level.bottomY.toDouble()..Double.MAX_VALUE)
+            }
         }
 
         if (!computers.data.flying || computers.data.player.isInWater) {

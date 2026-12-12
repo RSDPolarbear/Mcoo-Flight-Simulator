@@ -1,5 +1,36 @@
 # Changelog
 
+## 26.12.0
+
+### Client
+
+- **Vehicle-only flight capability on Fly Me to the Mcoo 26.37.69 / API 1.2.**
+  Autopilot, auto-thrust, flight directors, alerts, flight-plan tracking, ILS and Airbus
+  altitude callouts now run only while piloting an FMTM vehicle; elytra gliding and walking keep
+  the basic HUD only.
+- **Control through the platform sink.** A registered ordinary `FlightSimControlProvider`
+  translates FlightAssistant pitch / heading / thrust targets into `VehicleInputSink` PID axes.
+  It returns `false` whenever the autopilot is disengaged, the player dismounts, telemetry is
+  lost or an exception occurs, restoring native keyboard / MouseFlight input on the same tick.
+  Auto-thrust requires the autopilot to be engaged (the basic sink cannot take only throttle).
+- **Real vehicle status HUD.** `VehicleStatus` now feeds the throttle / aircraft durability /
+  fuel readings, and API 1.2 `setVehicleHudPanelVisible(false)` hides only the five numeric rows,
+  keeping the low-fuel / low-durability banners, alert sounds and MouseFlight marker.
+- **Vehicle envelope alerts.** New `VehicleEnvelopeComputer` / `VehicleEnvelopeAlert` cover
+  overspeed, maximum altitude and engine-out; stall uses the pack `stallSpeed`, GPWS uses the
+  platform AGL probe. Missing pack limits stay NaN and never invent thresholds.
+- **Airbus callouts use vehicle AGL / descent**, not elytra gliding; the 3 s startup silence,
+  5-block re-arm and per-height latches are unchanged.
+- **Soft-dependency hardening.** All FMTM API 1.2 references are isolated in `FmtmApiAdapter`,
+  loaded reflectively only when both `FlyMeApi` and `VehicleStatus` are present; FMTM absent or
+  older than API 1.2 keeps the basic HUD without `NoClassDefFoundError`.
+- Dependencies: `flymetothemcoo-api-26.37.69+26.2.jar` (`compileOnly`, `suggests` >= 26.37.69),
+  PCL / test instances updated; old 26.35.67 jar backed up.
+
+### Server
+
+- No change. Server remains **26.2.13+mc26.2**.
+
 ## 26.11.0
 
 ### Client

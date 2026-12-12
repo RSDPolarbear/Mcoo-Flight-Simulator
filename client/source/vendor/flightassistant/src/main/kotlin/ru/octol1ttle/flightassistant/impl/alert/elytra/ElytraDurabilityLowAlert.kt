@@ -1,5 +1,6 @@
 package ru.octol1ttle.flightassistant.impl.alert.elytra
 
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.api.util.extensions.*
 import ru.octol1ttle.flightassistant.api.util.extensions.FAGuiGraphics
 import net.minecraft.network.chat.Component
@@ -16,6 +17,9 @@ class ElytraDurabilityLowAlert(computers: ComputerBus) : Alert(computers), ECAMA
     override val data: AlertData = AlertData.MASTER_CAUTION
 
     override fun shouldActivate(): Boolean {
+        if (FAMcooMode.fullData) {
+            return false
+        }
         if (!FAConfig.safety.elytraDurabilityAlertMode.caution()) {
             return false
         }

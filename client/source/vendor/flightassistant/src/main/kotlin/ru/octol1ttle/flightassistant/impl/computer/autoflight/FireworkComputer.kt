@@ -176,10 +176,13 @@ class FireworkComputer(computers: ComputerBus, private val mc: Minecraft) : Comp
 
     override fun <Response> handleQuery(query: ComputerQuery<Response>) {
         if (query is StatusDisplay.StatusMessageQuery) {
-            if (FAMcooMode.hasVehicleStatus()) {
-                // Mcoo fork: while piloting a vehicle the fuel reading replaces the firework count.
-                query.respond(Component.translatable("status.flightassistant.vehicle_fuel",
-                    FAMcooMode.vehicleState.fuelRatio.asPercentage(0)))
+            if (FAMcooMode.fullData) {
+                // Mcoo fork: while piloting a vehicle the fuel reading replaces the firework
+                // count. Without status data the slot is hidden instead of showing fireworks.
+                if (FAMcooMode.hasVehicleStatus() && FAMcooMode.vehicleState.fuelRatio.isFinite()) {
+                    query.respond(Component.translatable("status.flightassistant.vehicle_fuel",
+                        FAMcooMode.vehicleState.fuelRatio.asPercentage(0)))
+                }
                 return
             }
             if (computers.thrust.getThrustSource() == this) {

@@ -76,6 +76,7 @@ internal object ComputerHost : ModuleController<Computer>, ComputerBus {
         register(StallComputer.ID, StallComputer(this))
         register(VoidProximityComputer.ID, VoidProximityComputer(this))
         register(GroundProximityComputer.ID, GroundProximityComputer(this))
+        register(VehicleEnvelopeComputer.ID, VehicleEnvelopeComputer(this))
         register(ElytraStatusComputer.ID, ElytraStatusComputer(this))
         register(ChunkStatusComputer.ID, ChunkStatusComputer(this))
 

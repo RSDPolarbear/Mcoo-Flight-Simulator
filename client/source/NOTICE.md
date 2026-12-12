@@ -54,9 +54,9 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 
 - 作者：McooServers；许可：GPL-3.0-only
 - 项目：https://github.com/McooServers/Fly-Me-to-the-Mcoo
-- 本项目只在编译期引用其公开 API 构件 `flymetothemcoo-api`（`compileOnly`），运行时由
-  FMTM 主 Mod 通过 Jar-in-Jar 提供；**不打包、不内嵌、不反编译**其任何实现代码。
-- 未安装 FMTM 时本模组功能不受影响（HUD 使用基础数据）。
+- 本项目只在编译期引用其公开 API 构件 `flymetothemcoo-api`（API 1.2，`compileOnly`），
+  运行时由 FMTM 主 Mod 通过 Jar-in-Jar 提供；**不打包、不内嵌、不反编译**其任何实现代码。
+- 最低软依赖版本 `26.37.69+26.2`；未安装 / 旧版 FMTM 时本模组功能不受影响（HUD 使用基础数据）。
 
 ## 关于 Do a Barrel Roll
 

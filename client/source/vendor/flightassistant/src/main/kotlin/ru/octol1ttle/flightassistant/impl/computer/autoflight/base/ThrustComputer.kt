@@ -44,13 +44,27 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     override fun tick() {
-        val thrustSource: ThrustSource? = getThrustSource()
-
         val inputs: List<ControlInput> = computers.dispatchQuery(TargetThrustQuery()).sortedBy { it.priority.value }
         val finalInput: ControlInput? = inputs.getActiveHighestPriority().maxByOrNull { it.target }
 
         noThrustSource = false
         reverseUnsupported = false
+
+        if (FAMcooMode.fullData) {
+            // Mcoo fork: the vehicle engine replaces fireworks. Keep the autothrust target here;
+            // FAMcooControl converts it into a power-rate input for the platform.
+            if (finalInput?.status == ControlInput.Status.ACTIVE && !FAKeyMappings.isHoldingThrust()) {
+                setTarget(finalInput.target, finalInput)
+                activeInput = finalInput
+                thrustLocked = false
+            } else {
+                activeInput = null
+                thrustLocked = false
+            }
+            return
+        }
+
+        val thrustSource: ThrustSource? = getThrustSource()
 
         if (finalInput?.status == ControlInput.Status.ACTIVE && !FAKeyMappings.isHoldingThrust()) {
             setTarget(finalInput.target, finalInput)
@@ -99,10 +113,13 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
 
     override fun <Response> handleQuery(query: ComputerQuery<Response>) {
         if (query is StatusDisplay.StatusMessageQuery) {
-            if (FAMcooMode.hasVehicleStatus()) {
-                // Mcoo fork: while piloting a vehicle the platform throttle feeds this reading.
-                query.respond(Component.translatable("status.flightassistant.thrust",
-                    FAMcooMode.vehicleState.throttle.asPercentage(0)))
+            if (FAMcooMode.fullData) {
+                // Mcoo fork: while piloting a vehicle the platform target power feeds this reading.
+                // Without status data the slot is hidden instead of falling back to fireworks.
+                if (FAMcooMode.hasVehicleStatus() && FAMcooMode.vehicleState.throttle.isFinite()) {
+                    query.respond(Component.translatable("status.flightassistant.thrust",
+                        FAMcooMode.vehicleState.throttle.asPercentage(0)))
+                }
                 return
             }
             // TODO: show actual thrust output and requested thrust (both by user and autoflight)

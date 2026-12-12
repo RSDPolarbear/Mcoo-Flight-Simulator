@@ -41,6 +41,6 @@
   },
   "suggests": {
     "modmenu": "*",
-    "flymetothemcoo": ">=26.33.63+26.2"
+    "flymetothemcoo": ">=26.37.69+26.2"
   }
 }

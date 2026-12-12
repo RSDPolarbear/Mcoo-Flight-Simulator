@@ -2,6 +2,7 @@ package dev.betterelytra.callout;
 
 import dev.betterelytra.BetterElytraFlight;
 import dev.betterelytra.config.BetterElytraConfig;
+import dev.betterelytra.integration.PilotView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -10,10 +11,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.levelgen.Heightmap;
+import ru.octol1ttle.flightassistant.FAMcooMode;
+import ru.octol1ttle.flightassistant.FAMcooVehicleState;
 
 /**
- * Radio-altitude callouts, triggered when the player's AGL height crosses a threshold
- * while gliding.
+ * Radio-altitude callouts, triggered while piloting a Fly Me to the Mcoo vehicle.
+ *
+ * <p>The aircraft's own AGL and vertical speed are used; the old elytra-glide trigger is gone, so
+ * gliding no longer produces altitude callouts.</p>
  */
 public final class CalloutEngine {
     private final BetterElytraConfig config;
@@ -38,7 +43,7 @@ public final class CalloutEngine {
             return;
         }
 
-        if (!player.isFallFlying()) {
+        if (!PilotView.inVehicle()) {
             if (this.wasFlying) {
                 reset();
             }
@@ -46,6 +51,7 @@ public final class CalloutEngine {
             return;
         }
 
+        FAMcooVehicleState vehicle = FAMcooMode.vehicleState;
         long now = System.currentTimeMillis();
         if (!this.wasFlying) {
             this.wasFlying = true;
@@ -53,20 +59,24 @@ public final class CalloutEngine {
             this.tracker.reset();
         }
 
-        BlockPos position = player.blockPosition();
-        if (!level.isLoaded(position)) {
-            return;
+        double aglValue = vehicle.agl;
+        if (!Double.isFinite(aglValue)) {
+            // Platform has no terrain probe: fall back to the world surface under the aircraft.
+            BlockPos position = BlockPos.containing(vehicle.x, vehicle.y, vehicle.z);
+            if (!level.isLoaded(position)) {
+                return;
+            }
+            int groundY = level.getHeight(Heightmap.Types.WORLD_SURFACE, position.getX(), position.getZ());
+            aglValue = Math.max(0.0, vehicle.y - groundY);
         }
-
-        int groundY = level.getHeight(Heightmap.Types.WORLD_SURFACE, player.getBlockX(), player.getBlockZ());
-        int agl = Math.max(0, player.getBlockY() - groundY);
+        int agl = (int) Math.round(aglValue);
 
         if (now - this.flightStartMs < this.config.startupSilenceMs) {
             this.tracker.setPreviousAgl(agl);
             return;
         }
 
-        boolean descending = !this.config.descendingOnly || player.getDeltaMovement().y < -0.05;
+        boolean descending = !this.config.descendingOnly || vehicle.velocityY < -0.05;
         int threshold = this.tracker.update(agl, descending, now, this.config::isCalloutEnabled);
         if (threshold >= 0) {
             play(minecraft, threshold);

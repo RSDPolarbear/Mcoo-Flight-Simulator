@@ -4,6 +4,7 @@ import dev.betterelytra.BetterElytraFlight;
 import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.flightplan.RoutePlan;
 import dev.betterelytra.integration.FlightAssistantBridge;
+import dev.betterelytra.integration.PilotView;
 import dev.betterelytra.nav.NavData;
 import dev.betterelytra.nav.NavDataStore;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -45,8 +46,8 @@ public final class AirportDistanceHud implements HudElement {
         if (airport == null) {
             return;
         }
-        double dx = minecraft.player.getX() - airport.x;
-        double dz = minecraft.player.getZ() - airport.z;
+        double dx = PilotView.x() - airport.x;
+        double dz = PilotView.z() - airport.z;
         int distance = (int) Math.round(Math.hypot(dx, dz));
         String text = airport.displayName() + "  " + distance + " 格";
         var font = minecraft.font;

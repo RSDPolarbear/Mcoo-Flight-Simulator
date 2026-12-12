@@ -3,6 +3,7 @@ package dev.betterelytra.flightplan;
 import dev.betterelytra.BetterElytraFlight;
 import dev.betterelytra.callout.CalloutSounds;
 import dev.betterelytra.integration.FlightAssistantControlBridge;
+import dev.betterelytra.integration.PilotView;
 import dev.betterelytra.nav.NavData;
 import dev.betterelytra.nav.NavDataStore;
 import net.minecraft.client.Minecraft;
@@ -61,6 +62,10 @@ public final class IlsController {
             fail(minecraft, "盲降需要进入世界后才能接通");
             return;
         }
+        if (!PilotView.inVehicle()) {
+            fail(minecraft, "盲降需要驾驶 FMTM 载具");
+            return;
+        }
         RoutePlan plan = PlanManager.current();
         if (plan == null || !plan.isComplete()) {
             fail(minecraft, "盲降需要完整计划：起飞机场 → 导航点 → 落地机场");
@@ -72,26 +77,26 @@ public final class IlsController {
             fail(minecraft, "盲降的落地机场不在当前导航数据中");
             return;
         }
-        IlsApproach approach = resolveApproach(plan, data, arrival, player);
+        IlsApproach approach = resolveApproach(plan, data, arrival);
         if (approach == null) {
             fail(minecraft, "盲降需要跑道数据，或至少一个导航点来推导航向");
             return;
         }
-        double dx = player.getX() - approach.thresholdX();
-        double dz = player.getZ() - approach.thresholdZ();
+        double dx = PilotView.x() - approach.thresholdX();
+        double dz = PilotView.z() - approach.thresholdZ();
         double distance = Math.hypot(dx, dz);
         if (distance < 150.0) {
             fail(minecraft, "距离入口太近，先复飞或重新进近");
             return;
         }
         double pathY = glidePathY(approach, distance);
-        if (player.getY() > pathY + 30.0) {
-            fail(minecraft, "高于下滑道 " + Math.round(player.getY() - pathY) + " 格，先下降到约 "
+        if (PilotView.y() > pathY + 30.0) {
+            fail(minecraft, "高于下滑道 " + Math.round(PilotView.y() - pathY) + " 格，先下降到约 "
                     + Math.round(pathY) + " 格");
             return;
         }
-        if (player.getY() < pathY - 80.0) {
-            fail(minecraft, "低于下滑道 " + Math.round(pathY - player.getY()) + " 格，先爬升到约 "
+        if (PilotView.y() < pathY - 80.0) {
+            fail(minecraft, "低于下滑道 " + Math.round(pathY - PilotView.y()) + " 格，先爬升到约 "
                     + Math.round(pathY) + " 格");
             return;
         }
@@ -116,7 +121,7 @@ public final class IlsController {
         enabled = true;
         prompted = true;
         promptText = null;
-        aboveDecision = player.getY() > approach.elevation() + approach.decisionHeight();
+        aboveDecision = PilotView.y() > approach.elevation() + approach.decisionHeight();
         outerPassed = distance <= IlsProfile.OUTER_DISTANCE;
         innerPassed = distance <= IlsProfile.INNER_DISTANCE;
         airportId = arrival.id;
@@ -126,7 +131,7 @@ public final class IlsController {
         BetterElytraFlight.LOGGER.info("ILS coupled to {} at DH {}", approach.label(), approach.decisionHeight());
     }
 
-    private static IlsApproach resolveApproach(RoutePlan plan, NavData data, NavData.Airport arrival, LocalPlayer player) {
+    private static IlsApproach resolveApproach(RoutePlan plan, NavData data, NavData.Airport arrival) {
         NavData.Runway runway = arrival.runway;
         if (runway == null) {
             runway = derivedRunway(plan, data, arrival);
@@ -139,7 +144,7 @@ public final class IlsController {
                     runway.heading, runway.glideslope, runway.decisionHeight, arrival.landingThrust);
         }
 
-        int playerHeading = compassHeading(player);
+        int playerHeading = compassHeading();
         IlsApproach best = null;
         double bestScore = Double.MAX_VALUE;
         for (NavData.End end : runway.ends) {
@@ -147,8 +152,8 @@ public final class IlsController {
                 continue;
             }
             int heading = end.heading == null ? runway.heading : end.heading;
-            double dx = player.getX() - end.x;
-            double dz = player.getZ() - end.z;
+            double dx = PilotView.x() - end.x;
+            double dz = PilotView.z() - end.z;
             double distance = Math.hypot(dx, dz);
             double alignment = Math.abs(Mth.wrapDegrees(playerHeading - heading));
             double forwardX = Math.sin(Math.toRadians(heading));
@@ -166,8 +171,8 @@ public final class IlsController {
         return best;
     }
 
-    private static int compassHeading(LocalPlayer player) {
-        return Math.floorMod(Math.round(player.getYRot() + 180.0f), 360);
+    private static int compassHeading() {
+        return PilotView.heading();
     }
 
     private static NavData.Runway derivedRunway(RoutePlan plan, NavData data, NavData.Airport arrival) {
@@ -198,6 +203,10 @@ public final class IlsController {
             enabled = false;
             return;
         }
+        if (!PilotView.inVehicle()) {
+            disable(false);
+            return;
+        }
         RoutePlan plan = PlanManager.current();
         if (plan == null || plan.arrival == null || !plan.arrival.equals(airportId)) {
             disable(false);
@@ -212,8 +221,8 @@ public final class IlsController {
             disable(false);
             return;
         }
-        double dx = minecraft.player.getX() - activeApproach.thresholdX();
-        double dz = minecraft.player.getZ() - activeApproach.thresholdZ();
+        double dx = PilotView.x() - activeApproach.thresholdX();
+        double dz = PilotView.z() - activeApproach.thresholdZ();
         double distance = Math.hypot(dx, dz);
         if (!outerPassed && distance <= IlsProfile.OUTER_DISTANCE) {
             outerPassed = true;
@@ -225,7 +234,7 @@ public final class IlsController {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
                     CalloutSounds.MARKER_INNER, 0.8f));
         }
-        if (minecraft.player.getY() > decisionY) {
+        if (PilotView.y() > decisionY) {
             aboveDecision = true;
         } else if (aboveDecision && distance < 600.0) {
             disable(true);
@@ -241,6 +250,11 @@ public final class IlsController {
             promptText = null;
             return;
         }
+        if (!PilotView.inVehicle()) {
+            prompted = false;
+            promptText = null;
+            return;
+        }
         RoutePlan plan = PlanManager.current();
         if (plan == null || !plan.isComplete()) {
             prompted = false;
@@ -249,22 +263,22 @@ public final class IlsController {
         }
         NavData data = NavDataStore.data();
         NavData.Airport arrival = data.airport(plan.arrival);
-        IlsApproach approach = arrival == null ? null : resolveApproach(plan, data, arrival, player);
+        IlsApproach approach = arrival == null ? null : resolveApproach(plan, data, arrival);
         if (approach == null) {
             prompted = false;
             promptText = null;
             return;
         }
-        double dx = player.getX() - approach.thresholdX();
-        double dz = player.getZ() - approach.thresholdZ();
+        double dx = PilotView.x() - approach.thresholdX();
+        double dz = PilotView.z() - approach.thresholdZ();
         double distance = Math.hypot(dx, dz);
         double forwardX = Math.sin(Math.toRadians(approach.heading()));
         double forwardZ = -Math.cos(Math.toRadians(approach.heading()));
         double along = dx * forwardX + dz * forwardZ;
         double lateral = Math.abs(dx * forwardZ - dz * forwardX);
-        double alignment = Math.abs(Mth.wrapDegrees(compassHeading(player) - approach.heading()));
+        double alignment = Math.abs(Mth.wrapDegrees(compassHeading() - approach.heading()));
         double pathY = glidePathY(approach, distance);
-        double vertical = player.getY() - pathY;
+        double vertical = PilotView.y() - pathY;
 
         boolean inRange = distance >= 30.0
                 && distance <= CAPTURE_RANGE

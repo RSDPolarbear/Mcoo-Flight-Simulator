@@ -4,6 +4,7 @@ import kotlin.math.abs
 import ru.octol1ttle.flightassistant.api.util.extensions.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Player
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.computer.Computer
@@ -25,6 +26,10 @@ class HeadingComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     override fun renderTick() {
+        // Mcoo fork: vehicle steering is sent through FAMcooControl, not by turning the player.
+        if (FAMcooMode.fullData) {
+            return
+        }
         val input = activeInput ?: return
 
         if (computers.data.automationsAllowed() && input.status == ControlInput.Status.ACTIVE) {

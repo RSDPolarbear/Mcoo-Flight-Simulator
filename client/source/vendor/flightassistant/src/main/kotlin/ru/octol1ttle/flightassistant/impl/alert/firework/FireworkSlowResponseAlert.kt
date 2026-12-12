@@ -1,5 +1,6 @@
 package ru.octol1ttle.flightassistant.impl.alert.firework
 
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.api.util.extensions.*
 import ru.octol1ttle.flightassistant.api.util.extensions.FAGuiGraphics
 import net.minecraft.network.chat.Component
@@ -15,6 +16,9 @@ class FireworkSlowResponseAlert(computers: ComputerBus) : Alert(computers), ECAM
     override val data: AlertData = AlertData.MASTER_CAUTION
 
     override fun shouldActivate(): Boolean {
+        if (FAMcooMode.fullData) {
+            return false
+        }
         return computers.firework.responseTimes.average() >= 10
     }
 

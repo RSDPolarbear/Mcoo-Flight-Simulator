@@ -80,6 +80,12 @@ alert.flightassistant:
   stall:
     .: 失速
     detection_fault: 检测故障
+  vehicle:
+    .: 载具
+    fault: 系统故障
+    overspeed: 超速
+    altitude: 超过最大高度
+    engine_out: 发动机失效
   navigation:
     .: 导航
     air_data_fault: 大气数据故障
