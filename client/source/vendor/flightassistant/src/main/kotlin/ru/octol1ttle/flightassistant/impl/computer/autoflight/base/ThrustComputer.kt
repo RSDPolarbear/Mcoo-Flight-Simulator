@@ -39,6 +39,14 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
     var thrustLocked: Boolean = false // TODO: what an annoying mechanic
         private set
 
+    /**
+     * Mcoo fork: true only while full thrust was commanded by the pilot (TOGA key / manual
+     * throttle), not by the auto-throttle saturating at 100 %. The flight plan uses this for its
+     * go-around decision so that an auto-thrust spool-up on approach cannot fake a TOGA.
+     */
+    var manualToga: Boolean = false
+        private set
+
     override fun invokeEvents() {
         ThrustSourceRegistrationCallback.EVENT.invoker().register(sources::add)
     }
@@ -100,6 +108,7 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
         val oldThrust: Float = current
         if (oldThrust != target || input == null) {
             current = target.throwIfNotInRange(-1.0f..1.0f)
+            manualToga = input == null && current >= 1.0f - 1.0e-4f
             ThrustChangeCallback.EVENT.invoker().onThrustChange(oldThrust, current, input)
             lastChangeAutomatic = input != null
         }
@@ -144,6 +153,7 @@ class ThrustComputer(computers: ComputerBus) : Computer(computers) {
         noThrustSource = false
         reverseUnsupported = false
         thrustLocked = false
+        manualToga = false
     }
 
     companion object {

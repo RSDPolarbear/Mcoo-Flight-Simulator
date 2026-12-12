@@ -54,6 +54,11 @@ public final class PilotView {
         return inVehicle() ? FAMcooMode.vehicleState.agl : Double.NaN;
     }
 
+    /** True while the platform reports the piloted vehicle as resting on the ground. */
+    public static boolean onGround() {
+        return inVehicle() && FAMcooMode.vehicleState.onGround;
+    }
+
     /** Vertical speed in blocks per client tick. */
     public static double verticalSpeed() {
         return inVehicle() ? FAMcooMode.vehicleState.velocityY : player().getDeltaMovement().y;

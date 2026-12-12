@@ -1,5 +1,28 @@
 # Changelog
 
+## 26.12.1
+
+### Client
+
+- **Verification pass for 26.12.0, plus three fixes.** No new features.
+- **ILS is airborne-only.** `IlsController` now rejects coupling and suppresses the
+  "ILS can be armed" prompt while the platform reports the vehicle on the ground, so a
+  runway / platform take-off can no longer be captured by the autopilot.
+- **Auto-thrust saturation is no longer a go-around.** The FlightAssistant fork now only
+  enters `GO_AROUND` on a pilot-commanded TOGA (`ThrustComputer.manualToga`); an
+  auto-thrust spool-up from idle to 100 % during an approach no longer aborts the approach.
+- **Envelope warnings trigger at the platform clamp.** The platform limits the vehicle to the
+  pack's `max_y` / `maxSpeed`, so the old strict `>` checks never fired. Maximum altitude now
+  warns at `>= maxAltitude`; overspeed warns at `maxSpeed - 0.5 m/s` (nose-projection /
+  telemetry rounding allowance).
+- **Verified end-to-end (PCL + minimal `fmtm` profile, FMTM 26.37.69 / API 1.2):**
+  planned ILS from 420 blocks (localizer / glideslope / AP+AT / DH disconnect / runway
+  touchdown), stall / overspeed / maximum-altitude / engine-out warnings, manual AP/AT with
+  altitude hold and release in the `fmtm` profile, and the in-world hardcore panel in PCL
+  (semi-transparent, ESC returns directly, FMTM low-fuel / low-durability banners and
+  MouseFlight marker preserved).
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.12.0
 
 ### Client

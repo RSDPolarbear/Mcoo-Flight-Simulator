@@ -27,8 +27,11 @@ class VehicleEnvelopeComputer(computers: ComputerBus) : Computer(computers) {
         }
         val state = FAMcooMode.vehicleState
         val speed = computers.data.forwardVelocityPerSecond.length()
-        overspeed = state.maxSpeed.isFinite() && state.maxSpeed > 0.0f && speed > state.maxSpeed
-        altitudeExceeded = state.maxAltitude.isFinite() && computers.data.altitude > state.maxAltitude
+        // The platform also clamps the airspeed at the pack's max speed, so equality is Vne.
+        // Allow half a metre per second for the nose-projection / telemetry rounding.
+        overspeed = state.maxSpeed.isFinite() && state.maxSpeed > 0.0f && speed >= state.maxSpeed - 0.5f
+        // The platform clamps the vehicle at the pack's max_y, so equality is the ceiling.
+        altitudeExceeded = state.maxAltitude.isFinite() && computers.data.altitude >= state.maxAltitude
         engineOut = state.statusAvailable && (
             !state.powerAvailable ||
                 (state.engineTarget.isFinite() && state.engineTarget > 0.05f && !state.powered)

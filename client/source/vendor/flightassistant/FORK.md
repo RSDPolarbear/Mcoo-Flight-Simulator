@@ -78,6 +78,15 @@ Mcoo Flight Simulator jar.
    - `FAMcooVehicleState` 增加 AGL、包线、engineTarget / enginePower / powered / powerAvailable /
      gear / lights / autodrive 等字段；`FAMcooMode.isVehicleMode()` 供 Java 侧调用。
    - `AutoFlightComputer` 在非载具模式自动断开 AP/AT，避免把鞘翅状态带入下一次驾驶。
+10. **26.12.1 验证修复**：
+    - `ThrustComputer` 新增 `manualToga`：仅当 `setTarget` 由飞行员手动调用（TOGA 键 / 手动
+      满推，`input == null` 且目标为 1.0）时置位；自动油门下发目标时清零。`reset()` 同步清零。
+    - `FlightPlanComputer` 的 APPROACH / LANDING → GO_AROUND 判定从
+      `computers.thrust.current == 1.0f` 改为 `computers.thrust.manualToga`。这样 AT 从低速
+      把推力拉到 100% 不会被误判为复飞，只有飞行员主动 TOGA 才复飞。
+    - `VehicleEnvelopeComputer`：平台的 `max_y` / `maxSpeed` 会钳制载具，原严格 `>` 永不触发。
+      最高高度改为 `altitude >= maxAltitude`；超速改为 `speed >= maxSpeed - 0.5`（机头投影 /
+      遥测取整余量）。失速与发动机失效不变。
 
 ## 构建
 

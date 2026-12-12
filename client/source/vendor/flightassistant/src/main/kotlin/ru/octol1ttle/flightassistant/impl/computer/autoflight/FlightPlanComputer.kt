@@ -70,7 +70,7 @@ class FlightPlanComputer(computers: ComputerBus) : Computer(computers) {
                 return FlightPhase.GO_AROUND
             }
             if (currentPhase == FlightPhase.APPROACH || currentPhase == FlightPhase.LANDING) {
-                if (computers.thrust.current == 1.0f) {
+                if (computers.thrust.manualToga) {
                     return FlightPhase.GO_AROUND
                 }
                 return FlightPhase.LANDING

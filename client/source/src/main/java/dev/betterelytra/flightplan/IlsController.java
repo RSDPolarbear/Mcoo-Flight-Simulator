@@ -66,6 +66,10 @@ public final class IlsController {
             fail(minecraft, "盲降需要驾驶 FMTM 载具");
             return;
         }
+        if (PilotView.onGround()) {
+            fail(minecraft, "盲降需要离地后接通");
+            return;
+        }
         RoutePlan plan = PlanManager.current();
         if (plan == null || !plan.isComplete()) {
             fail(minecraft, "盲降需要完整计划：起飞机场 → 导航点 → 落地机场");
@@ -251,6 +255,11 @@ public final class IlsController {
             return;
         }
         if (!PilotView.inVehicle()) {
+            prompted = false;
+            promptText = null;
+            return;
+        }
+        if (PilotView.onGround()) {
             prompted = false;
             promptText = null;
             return;
