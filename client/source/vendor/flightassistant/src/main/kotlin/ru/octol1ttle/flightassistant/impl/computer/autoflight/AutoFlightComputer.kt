@@ -5,6 +5,7 @@ import ru.octol1ttle.flightassistant.api.util.extensions.*
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import ru.octol1ttle.flightassistant.FAKeyMappings
+import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.FlightAssistant
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.autoflight.thrust.ThrustChangeCallback
@@ -79,6 +80,14 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
             }
         })
         EntityTurnEvents.X_ROT.register(EntityTurnEvents.EntityTurn { pitchDelta, output ->
+            // Mcoo fork: while piloting a vehicle the view is independent of the controls. The
+            // platform's free look (left Alt by default) turns the local player while our control
+            // provider drives the aircraft, so a turned view is not "the pilot grabbed the stick"
+            // and must not disconnect the autopilot.
+            if (FAMcooMode.fullData) {
+                pitchResistance = 0.0f
+                return@EntityTurn
+            }
             if (computers.data.flying && autopilot) {
                 pitchResistance += abs(pitchDelta)
                 if (pitchResistance < 20.0f) {
@@ -91,6 +100,12 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
             pitchResistance = 0.0f
         })
         EntityTurnEvents.Y_ROT.register(EntityTurnEvents.EntityTurn { headingDelta, output ->
+            // Mcoo fork: same as the pitch handler — free-looking around the cockpit must not be
+            // mistaken for a heading override.
+            if (FAMcooMode.fullData) {
+                headingResistance = 0.0f
+                return@EntityTurn
+            }
             if (computers.data.flying && autopilot) {
                 headingResistance += abs(headingDelta)
                 if (headingResistance < 40.0f) {
@@ -115,7 +130,7 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
             return
         }
 
-        if (FAKeyMappings.globalAutomationOverride.isDown) {
+        if (FAKeyMappings.isHoldingGlobalAutomationOverride()) {
             setAutoThrust(false, alert = false)
             setAutoPilot(false, alert = false)
         }

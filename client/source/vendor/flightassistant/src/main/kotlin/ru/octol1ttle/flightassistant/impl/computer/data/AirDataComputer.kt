@@ -121,7 +121,7 @@ class AirDataComputer(computers: ComputerBus, private val mc: Minecraft) : Compu
     }
 
     fun automationsAllowed(checkFlying: Boolean = true): Boolean {
-        if (FAKeyMappings.globalAutomationOverride.isDown) {
+        if (FAKeyMappings.isHoldingGlobalAutomationOverride()) {
             return false
         }
         //? if <26.2 {

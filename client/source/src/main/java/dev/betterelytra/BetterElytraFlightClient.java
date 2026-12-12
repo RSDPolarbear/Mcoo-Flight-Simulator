@@ -53,7 +53,9 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             Map.entry("key.category.flightassistant.main.toggle_enabled", GLFW.GLFW_KEY_KP_DIVIDE),
             Map.entry("key.category.flightassistant.main.open_flightassistant_setup", GLFW.GLFW_KEY_UNKNOWN),
             Map.entry("key.category.flightassistant.main.autopilot_disconnect", GLFW.GLFW_KEY_UNKNOWN),
-            Map.entry("key.category.flightassistant.main.global_automation_override", GLFW.GLFW_KEY_LEFT_ALT),
+            // 26.14.3: left Alt belongs to the vehicle platform's free look, so FlightAssistant's
+            // manual-takeover override ships unbound instead of fighting it for the same key.
+            Map.entry("key.category.flightassistant.main.global_automation_override", GLFW.GLFW_KEY_UNKNOWN),
             Map.entry("key.category.flightassistant.main.hide_current_alert", GLFW.GLFW_KEY_KP_0),
             Map.entry("key.category.flightassistant.main.show_hidden_alert", GLFW.GLFW_KEY_UNKNOWN));
 

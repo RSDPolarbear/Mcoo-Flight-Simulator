@@ -139,6 +139,19 @@ Mcoo Flight Simulator jar.
     - `FlightPlanComputer.getThrustMode()`：DESCEND 改用 `DescentThrustMode`；阶段机、APPROACH
       速度保持、LANDING 推力、ILS 几何不变。
     - 重新构建并更新 `artifact/`（1,249,236 B）；主工程 26.14.1 并入。
+16. **26.14.3 载具自由视角兼容**：
+    - `FAKeyMappings`：「手动接管全局」默认键从 **左 Alt** 改为**未绑定**（`InputConstants.UNKNOWN`）。
+      左 Alt 是 Fly Me to the Mcoo 自由视角的默认键，两个功能抢同一个键会让玩家一按住视角就掉 AP。
+      需要手动接管的玩家仍可自己改绑一个不与平台冲突的键。
+    - `FAKeyMappings.isHoldingGlobalAutomationOverride()`：新增，替代三处直接读
+      `globalAutomationOverride.isDown`。载具模式下（`FAMcooMode.fullData`）该键仍绑在左 Alt 时
+      不视为手动接管（老存档 / 老 `options.txt` 里已经写入左 Alt 的情况同样生效）；改绑到其它键时
+      照常工作。`AutoFlightComputer` / `AirDataComputer.automationsAllowed` /
+      `AutomationModesDisplay`（推力与俯仰模式行）全部改走这个方法。
+    - `AutoFlightComputer` 的 `EntityTurnEvents` 俯仰 / 航向阻力：载具模式下直接跳过。载具里视角
+      由平台的自由视角驱动、飞机由控制 provider 驱动，转头不是「飞行员抢操纵」，旧逻辑会先把视角
+      锁住、转够 20°/40° 后断开 AP（`alert = true`）。
+    - 重新构建并更新 `artifact/`（1,249,438 B）；主工程 26.14.3 并入。
 
 ## 构建
 

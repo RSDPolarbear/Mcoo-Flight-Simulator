@@ -38,6 +38,23 @@ public final class HiOreSupport {
     }
 
     /**
+     * Simple panel that opens the HiOre cross-mod drawer as soon as it is mounted. The hardcore
+     * panel uses this for its top-left hamburger: HiOre's drawer needs a mounted HiOre scene, so
+     * the menu is shown on the simple panel with the hardcore panel as the parent.
+     */
+    public static Screen createSimpleScreenWithModMenu(Screen parent) {
+        if (!PRESENT || Boolean.getBoolean("betterelytra.disableHiOre")) {
+            return null;
+        }
+        try {
+            return new HiOreSimpleScreen(parent, true);
+        } catch (Throwable throwable) {
+            BetterElytraFlight.LOGGER.warn("HiOre simple panel unavailable", throwable);
+            return null;
+        }
+    }
+
+    /**
      * Publishes the simple panel to HiOre's cross-mod screen registry. Other HiOre-based mods
      * can then jump to this panel from their own switcher, and we can jump to them.
      */

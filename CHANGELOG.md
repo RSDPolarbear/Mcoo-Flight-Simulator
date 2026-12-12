@@ -1,5 +1,29 @@
 # Changelog
 
+## 26.14.3
+
+### Client
+
+- **Hardcore panel: HiOre cross-mod menu entry in the top-left.** The hardcore panel now draws the
+  same hamburger icon the simple panel has in its title bar. The panel itself is a plain screen, and
+  HiOre's switcher drawer can only be opened on a mounted HiOre scene, so the button hands over to
+  the simple panel and opens the drawer right away, keeping the hardcore panel as the parent — closing
+  the simple panel returns to the hardcore panel and the saved `uiMode` stays `hardcore`. Missing
+  HiOre shows a toast instead of failing. The 640×360 layout, the other cards and the `SIMPLE` button
+  are unchanged.
+- **Free look no longer disturbs the autopilot.** FlightAssistant's "global automation override" used
+  to be bound to left Alt, the same default key the vehicle platform uses for free look, so holding it
+  silently switched AP/AT off. It now ships unbound, and while piloting a vehicle it is ignored even if
+  a player keeps it on left Alt (rebinding it to another key still works). The pitch/heading
+  "pilot grabbed the controls" resistance is also skipped in vehicle mode: there the platform's free
+  look turns the view while the control provider flies, so a turned view is not an override — it used
+  to cancel the turn and then disconnect the AP with an alert after 20°/40°.
+  - Verified with Fly Me to the Mcoo 26.40.78 and 26.43.80 on a biplane: holding left Alt and turning
+    the view ~120° keeps `ap=true at=true fd=true`, no "autopilot disconnected" alert, and releasing
+    the key returns the view to the nose. Only the fork's key default and the two automation checks
+    changed; FMTM's free look, its camera API and the server are untouched.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.14.2
 
 ### Client

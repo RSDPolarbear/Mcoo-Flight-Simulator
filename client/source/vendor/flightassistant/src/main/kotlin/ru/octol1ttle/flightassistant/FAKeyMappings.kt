@@ -23,6 +23,9 @@ object FAKeyMappings {
     private const val KEY_LEFT_ALT = org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_LALT
     private const val KEY_KP_0 = org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_KP_0
     private const val KEY_KP_DECIMAL = org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_KP_PERIOD
+    // Mcoo fork: Fly Me to the Mcoo binds its own free-look to this key by default, so it belongs
+    // to the platform while piloting a vehicle (see isHoldingGlobalAutomationOverride).
+    private const val KEY_FREE_LOOK = org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_LALT
 //?} else {
     /*private val KEYBOARD_INPUT = InputConstants.Type.KEYSYM
     private const val KEY_KP_ENTER = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER
@@ -30,7 +33,12 @@ object FAKeyMappings {
     private const val KEY_LEFT_ALT = org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT
     private const val KEY_KP_0 = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_0
     private const val KEY_KP_DECIMAL = org.lwjgl.glfw.GLFW.GLFW_KEY_KP_DECIMAL
+    // Mcoo fork: Fly Me to the Mcoo binds its own free-look to this key by default, so it belongs
+    // to the platform while piloting a vehicle (see isHoldingGlobalAutomationOverride).
+    private const val KEY_FREE_LOOK = org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_ALT
 *///?}
+
+    private val FREE_LOOK_KEY: InputConstants.Key = KEYBOARD_INPUT.getOrCreate(KEY_FREE_LOOK)
 
     internal val keyMappings: MutableList<KeyMapping> = ArrayList()
 
@@ -49,7 +57,10 @@ object FAKeyMappings {
         openFlightAssistantSetup = addKeyMapping("open_flightassistant_setup", KEY_KP_ENTER)
 
         autopilotDisconnect = addKeyMapping("autopilot_disconnect", KEY_CAPS_LOCK) // TODO: replace with "Toggle FD", "Toggle A/T", "Toggle AP"
-        globalAutomationOverride = addKeyMapping("global_automation_override", KEY_LEFT_ALT)
+        // Mcoo fork: left Alt used to be the default here, but the vehicle platform binds its
+        // free-look to the same key. Leaving it unbound by default keeps the two features apart;
+        // players who want the override can bind it to a free key (see isHoldingGlobalAutomationOverride).
+        globalAutomationOverride = addKeyMapping("global_automation_override", InputConstants.UNKNOWN.value)
 
         hideCurrentAlert = addKeyMapping("hide_current_alert", KEY_KP_0)
         showHiddenAlert = addKeyMapping("show_hidden_alert", KEY_KP_DECIMAL)
@@ -99,5 +110,24 @@ object FAKeyMappings {
      */
     fun isHoldingThrust(): Boolean {
         return false
+    }
+
+    /**
+     * Mcoo fork: the "global automation override" key must never steal the vehicle platform's
+     * free-look key. Fly Me to the Mcoo looks around with left Alt by default, and holding it used
+     * to drop AP/AT every tick, so the player could not look around while the autopilot flew.
+     *
+     * While piloting a vehicle the override only counts when it is bound to some other key; a
+     * player who deliberately keeps it on the platform key can still fly manually by switching
+     * AP/AT off in the panel.
+     */
+    fun isHoldingGlobalAutomationOverride(): Boolean {
+        if (!globalAutomationOverride.isDown) {
+            return false
+        }
+        if (!FAMcooMode.fullData) {
+            return true
+        }
+        return !globalAutomationOverride.matches(FREE_LOOK_KEY)
     }
 }

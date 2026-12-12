@@ -37,7 +37,7 @@ class AutomationModesDisplay(computers: ComputerBus) : Display(computers) {
         val thrustUnusable: Boolean = computers.thrust.noThrustSource || computers.thrust.reverseUnsupported
 
         val input: ControlInput? = computers.thrust.activeInput
-        if ((input != null && FAKeyMappings.isHoldingThrust()) || FAKeyMappings.globalAutomationOverride.isDown) {
+        if ((input != null && FAKeyMappings.isHoldingThrust()) || FAKeyMappings.isHoldingGlobalAutomationOverride()) {
             thrustDisplay.render(guiGraphics, Component.translatable("mode.flightassistant.thrust.override").setColor(cautionColor), ControlInput.Status.ACTIVE, cautionColor)
             return
         }
@@ -75,7 +75,7 @@ class AutomationModesDisplay(computers: ComputerBus) : Display(computers) {
     }
 
     private fun renderPitchMode(guiGraphics: FAGuiGraphics) {
-        if (FAKeyMappings.globalAutomationOverride.isDown) {
+        if (FAKeyMappings.isHoldingGlobalAutomationOverride()) {
             pitchDisplay.render(guiGraphics, Component.translatable("mode.flightassistant.vertical.override").setColor(cautionColor), ControlInput.Status.ACTIVE, cautionColor)
             return
         }

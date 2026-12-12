@@ -54,6 +54,11 @@ public final class HardcorePanelScreen extends Screen {
     private static final int MODE_RED = 0xFFB3261E;
     private static final int MODE_RED_HOVER = 0xFFD84343;
     private static final int MODE_TEXT = 0xFFFFFFFF;
+    /** HiOre cross-mod menu entry drawn in the top bar, mirroring the simple panel's hamburger. */
+    private static final int MENU_X = 4;
+    private static final int MENU_Y = 5;
+    private static final int MENU_SIZE = 16;
+    private static final int MENU_HOVER = 0x33FFFFFF;
 
     private static final int CALLOUT_HEIGHT = 84;
     private static final int MID_HEIGHT = 132;
@@ -499,6 +504,7 @@ public final class HardcorePanelScreen extends Screen {
     private void drawTopBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         graphics.fill(0, 0, DESIGN_WIDTH, TOP, 0xFF0B0E11);
         graphics.fill(0, TOP - 1, DESIGN_WIDTH, TOP, PanelStyle.EDGE_LIGHT);
+        this.drawMenuButton(graphics, mouseX, mouseY);
         graphics.centeredText(this.font, Component.literal("FLIGHT PANEL"), DESIGN_WIDTH / 2, 3, PanelStyle.TEXT_TITLE);
         graphics.centeredText(this.font, Component.literal("Mcoo Flight Simulator"), DESIGN_WIDTH / 2, 13, PanelStyle.TEXT_DIM);
 
@@ -514,6 +520,37 @@ public final class HardcorePanelScreen extends Screen {
 
     private int modeX() {
         return DESIGN_WIDTH - MARGIN - MODE_WIDTH;
+    }
+
+    /**
+     * Top-left hamburger: the same HiOre cross-mod switcher entry the simple panel has in its
+     * title bar. The hardcore panel is not a HiOre scene, so HiOre's drawer cannot be opened on
+     * top of it; the button hands over to the HiOre simple panel with the drawer already open and
+     * keeps this panel as the parent, so dismissing the simple panel comes straight back here.
+     */
+    private void drawMenuButton(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (this.isInside(mouseX, mouseY, MENU_X, MENU_Y, MENU_SIZE, MENU_SIZE)) {
+            graphics.fill(MENU_X, MENU_Y, MENU_X + MENU_SIZE, MENU_Y + MENU_SIZE, MENU_HOVER);
+        }
+        int left = MENU_X + 3;
+        int right = MENU_X + MENU_SIZE - 3;
+        for (int bar = 0; bar < 3; bar++) {
+            int barY = MENU_Y + 4 + bar * 3;
+            graphics.fill(left, barY, right, barY + 1, PanelStyle.TEXT_TITLE);
+        }
+    }
+
+    private void openModMenu() {
+        if (this.minecraft == null) {
+            return;
+        }
+        Screen menu = HiOreSupport.createSimpleScreenWithModMenu(this);
+        if (menu == null) {
+            this.showToast("HiOre 未安装，无法打开模组菜单");
+            return;
+        }
+        this.config.save();
+        this.minecraft.setScreenAndShow(menu);
     }
 
     private boolean isInside(double mouseX, double mouseY, int x, int y, int width, int height) {
@@ -538,6 +575,11 @@ public final class HardcorePanelScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         MouseButtonEvent designEvent = this.toDesign(event);
+        if (designEvent.button() == 0 && this.isInside(designEvent.x(), designEvent.y(),
+                MENU_X, MENU_Y, MENU_SIZE, MENU_SIZE)) {
+            this.openModMenu();
+            return true;
+        }
         if (designEvent.button() == 0 && this.isInside(designEvent.x(), designEvent.y(),
                 this.modeX(), 4, MODE_WIDTH, MODE_HEIGHT)) {
             this.switchToSimple();

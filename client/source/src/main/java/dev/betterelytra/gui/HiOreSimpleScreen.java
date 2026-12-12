@@ -41,6 +41,7 @@ import dev.hiore.theme.TypeRole;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -62,15 +63,21 @@ public final class HiOreSimpleScreen extends Screen {
     private final Screen parent;
     private final BetterElytraConfig config;
     private final List<SliderBinding> sliders = new ArrayList<>();
+    private boolean modMenuPending;
     private HiOreHost host;
     private OreLayoutGroup contentHost;
     private OreWidget settingsPage;
     private OreWidget aboutPage;
 
     public HiOreSimpleScreen(Screen parent) {
+        this(parent, false);
+    }
+
+    public HiOreSimpleScreen(Screen parent, boolean openModMenuOnMount) {
         super(Component.translatable("screen.better_elytra_flight.title"));
         this.parent = parent;
         this.config = BetterElytraFlightClient.config();
+        this.modMenuPending = openModMenuOnMount;
     }
 
     @Override
@@ -91,6 +98,15 @@ public final class HiOreSimpleScreen extends Screen {
                 Space.SM,
                 List.of(factory));
         this.host = HiOreHost.mount(this, model);
+        if (this.modMenuPending) {
+            this.modMenuPending = false;
+            HiOreHost mounted = this.host;
+            Minecraft.getInstance().execute(() -> {
+                if (mounted.isMounted()) {
+                    mounted.openModSwitcher(HiOreSupport.SCREEN_ID);
+                }
+            });
+        }
     }
 
     private OreWidget buildRoot(ComponentContext context) {
