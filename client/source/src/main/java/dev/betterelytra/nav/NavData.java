@@ -49,6 +49,8 @@ public final class NavData {
         public float takeoffThrust = 1.0f;
         /** 0..1, used by FA when the plan is in LANDING phase. */
         public float landingThrust = 0.0f;
+        /** Approach target speed in m/s; 0 or missing falls back to 15. */
+        public int approachSpeed = 15;
         /** Optional ILS runway definition; if absent the last route leg is used as the approach course. */
         public Runway runway;
 
@@ -65,6 +67,11 @@ public final class NavData {
 
         public String displayName() {
             return this.name == null || this.name.isBlank() ? this.id : this.name;
+        }
+
+        /** Approach speed in m/s with the legacy/absent-value fallback. */
+        public int approachSpeedOrDefault() {
+            return this.approachSpeed > 0 ? this.approachSpeed : 15;
         }
     }
 
@@ -93,6 +100,8 @@ public final class NavData {
         public int elevation;
         /** Approach course toward this threshold; null lets the client derive it from the other end. */
         public Integer heading;
+        /** Navaid id appended as the final plan waypoint when the chart picks this end. */
+        public String approachNavaid;
 
         public End() {
         }
@@ -116,8 +125,6 @@ public final class NavData {
         public int x;
         public int z;
         public int altitude;
-        /** FA target speed for this leg. */
-        public int speed = 15;
 
         public Navaid() {
         }

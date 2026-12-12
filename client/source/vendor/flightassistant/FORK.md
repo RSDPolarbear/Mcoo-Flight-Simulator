@@ -125,6 +125,10 @@ Mcoo Flight Simulator jar.
     - `FAMcooControl.throttleAxis`：引擎目标环改为低增益 + 死区 + 积分限幅 + ±0.45 轴限幅，
       修复巡航时 `engineTarget` 在 0.2↔1.0 之间来回大起大落。
     - 语言文件补 `mode.flightassistant.thrust.cruise`（中 / 英 / 俄）。
+14. **26.14.0 未改 fork**：进近速度来源从「最后导航点的 `speed`」改为「落地机场的
+    `approachSpeed`」，由主工程 `FlightPlanAdapter` 写入机场前合成航点的 `speed` 字段，
+    FA 的 `SpeedThrustMode` / 阶段机 / ILS 几何全部不变；`EnrouteWaypoint.speed` 仍保留，
+    普通航点传 0。本轮没有重建 FA artifact。
 
 ## 构建
 

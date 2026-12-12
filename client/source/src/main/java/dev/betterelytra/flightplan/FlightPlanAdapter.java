@@ -44,7 +44,6 @@ public final class FlightPlanAdapter {
             List<Object> waypoints = new ArrayList<>();
             int waypointIndex = 0;
             int lastNavaidAltitude = Integer.MIN_VALUE;
-            int lastNavaidSpeed = 15;
             for (String navaidId : plan.navaids) {
                 NavData.Navaid navaid = data.navaid(navaidId);
                 if (navaid == null) {
@@ -53,11 +52,13 @@ public final class FlightPlanAdapter {
                 Object active = waypointIndex == 0
                         ? Enum.valueOf(activeClass.asSubclass(Enum.class), "TARGET")
                         : null;
+                // Navaids now only carry position + altitude: speed 0 keeps the thrust-only
+                // phases (climb/cruise/descent) free of a speed target; the synthetic approach
+                // fix below carries the airport's approach speed instead.
                 waypoints.add(waypointClass
                         .getConstructor(int.class, int.class, int.class, int.class, activeClass, UUID.class)
-                        .newInstance(navaid.x, navaid.z, navaid.altitude, navaid.speed, active, UUID.randomUUID()));
+                        .newInstance(navaid.x, navaid.z, navaid.altitude, 0, active, UUID.randomUUID()));
                 lastNavaidAltitude = navaid.altitude;
-                lastNavaidSpeed = navaid.speed;
                 waypointIndex++;
             }
 
@@ -94,7 +95,7 @@ public final class FlightPlanAdapter {
                             lastNavaidAltitude == Integer.MIN_VALUE
                                     ? arrival.elevation + 60
                                     : lastNavaidAltitude,
-                            lastNavaidSpeed > 0 ? lastNavaidSpeed : 15,
+                            arrival.approachSpeedOrDefault(),
                             null, UUID.randomUUID()));
 
             Object minimums = Enum.valueOf(minimumsClass.asSubclass(Enum.class), "ABSOLUTE");
@@ -105,8 +106,9 @@ public final class FlightPlanAdapter {
             Object flightPlan = planClass.getConstructor(departureClass, List.class, arrivalClass)
                     .newInstance(departureData, waypoints, arrivalData);
             planComputer.getClass().getMethod("load", planClass).invoke(planComputer, flightPlan);
-            BetterElytraFlight.LOGGER.info("Activated route plan {}: {} -> {} -> {}",
-                    plan.displayName(), plan.departure, plan.navaids, plan.arrival);
+            BetterElytraFlight.LOGGER.info("Activated route plan {}: {} -> {} -> {} (approach {} m/s)",
+                    plan.displayName(), plan.departure, plan.navaids, plan.arrival,
+                    arrival.approachSpeedOrDefault());
             return true;
         } catch (Throwable throwable) {
             BetterElytraFlight.LOGGER.warn("Could not convert route plan to FlightAssistant plan", throwable);
@@ -159,11 +161,12 @@ public final class FlightPlanAdapter {
             int innerAltitude = (int) Math.round(IlsProfile.altitude(approach, innerDistance));
 
             Object target = Enum.valueOf(activeClass.asSubclass(Enum.class), "TARGET");
+            int approachSpeed = approach.approachSpeed();
             List<Object> waypoints = new ArrayList<>();
             waypoints.add(waypointClass.getConstructor(int.class, int.class, int.class, int.class, activeClass, UUID.class)
-                    .newInstance(outerX, outerZ, outerAltitude, 15, target, UUID.randomUUID()));
+                    .newInstance(outerX, outerZ, outerAltitude, approachSpeed, target, UUID.randomUUID()));
             waypoints.add(waypointClass.getConstructor(int.class, int.class, int.class, int.class, activeClass, UUID.class)
-                    .newInstance(innerX, innerZ, innerAltitude, 15, null, UUID.randomUUID()));
+                    .newInstance(innerX, innerZ, innerAltitude, approachSpeed, null, UUID.randomUUID()));
 
             Object minimums = Enum.valueOf(minimumsClass.asSubclass(Enum.class), "ABSOLUTE");
             Object arrivalData = arrivalClass
@@ -176,8 +179,9 @@ public final class FlightPlanAdapter {
             Object flightPlan = planClass.getConstructor(departureClass, List.class, arrivalClass)
                     .newInstance(departureData, waypoints, arrivalData);
             planComputer.getClass().getMethod("load", planClass).invoke(planComputer, flightPlan);
-            BetterElytraFlight.LOGGER.info("Armed ILS for {} heading {} glideslope {} DH {}",
-                    approach.label(), approach.heading(), approach.glideslope(), approach.decisionHeight());
+            BetterElytraFlight.LOGGER.info("Armed ILS for {} heading {} glideslope {} DH {} (approach {} m/s)",
+                    approach.label(), approach.heading(), approach.glideslope(), approach.decisionHeight(),
+                    approachSpeed);
             return true;
         } catch (Throwable throwable) {
             BetterElytraFlight.LOGGER.warn("Could not build ILS plan", throwable);

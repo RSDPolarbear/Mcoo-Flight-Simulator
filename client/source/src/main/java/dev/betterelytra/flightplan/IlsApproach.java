@@ -1,7 +1,8 @@
 package dev.betterelytra.flightplan;
 
 /**
- * Runtime description of one selected runway end: threshold, course, glideslope and DH.
+ * Runtime description of one selected runway end: threshold, course, glideslope,
+ * DH and the arrival airport's approach speed.
  */
 public record IlsApproach(
         String label,
@@ -11,5 +12,6 @@ public record IlsApproach(
         int heading,
         float glideslope,
         int decisionHeight,
-        float landingThrust) {
+        float landingThrust,
+        int approachSpeed) {
 }

@@ -1,11 +1,12 @@
 {
   "airports": [
     { "id": "ZSSS", "name": "虹桥", "x": 0, "z": 100, "elevation": 64,
+      "takeoffThrust": 1.0, "landingThrust": 0.4, "approachSpeed": 18,
       "runway": {
         "decisionHeight": 8,
         "ends": [
-          { "name": "北端", "x": 0, "z": 0, "elevation": 64, "heading": 180 },
-          { "name": "南端", "x": 0, "z": 200, "elevation": 64, "heading": 0 }
+          { "name": "北端", "x": 0, "z": 0, "elevation": 64, "heading": 180, "approachNavaid": "SHA" },
+          { "name": "南端", "x": 0, "z": 200, "elevation": 64, "heading": 0, "approachNavaid": "SHA" }
         ]
       } },
     { "id": "ZSPD", "name": "浦东", "x": 2200, "z": -1200, "elevation": 64 },

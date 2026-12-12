@@ -154,7 +154,8 @@ public final class IlsController {
         }
         if (runway.ends == null || runway.ends.isEmpty()) {
             return new IlsApproach(arrival.displayName(), arrival.x, arrival.z, arrival.elevation,
-                    runway.heading, runway.glideslope, runway.decisionHeight, arrival.landingThrust);
+                    runway.heading, runway.glideslope, runway.decisionHeight, arrival.landingThrust,
+                    arrival.approachSpeedOrDefault());
         }
 
         int playerHeading = compassHeading();
@@ -178,7 +179,8 @@ public final class IlsController {
                 best = new IlsApproach(
                         arrival.displayName() + " " + end.displayName(),
                         end.x, end.z, end.elevation, heading,
-                        runway.glideslope, runway.decisionHeight, arrival.landingThrust);
+                        runway.glideslope, runway.decisionHeight, arrival.landingThrust,
+                        arrival.approachSpeedOrDefault());
             }
         }
         return best;

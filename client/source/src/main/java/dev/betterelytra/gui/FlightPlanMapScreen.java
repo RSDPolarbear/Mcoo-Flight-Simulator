@@ -1,8 +1,10 @@
 package dev.betterelytra.gui;
 
+import dev.betterelytra.flightplan.ApproachNavaids;
 import dev.betterelytra.flightplan.FlightPlanAdapter;
 import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.flightplan.RoutePlan;
+import dev.betterelytra.integration.PilotView;
 import dev.betterelytra.nav.NavData;
 import dev.betterelytra.nav.NavDataStore;
 import dev.betterelytra.flightplan.IlsProfile;
@@ -43,6 +45,8 @@ public final class FlightPlanMapScreen extends Screen {
     private double dragCenterX;
     private double dragCenterZ;
     private String status = "";
+    /** Last waypoint appended automatically for the arrival's near runway end, if any. */
+    private String autoApproachNavaid;
 
     public FlightPlanMapScreen(Screen parent) {
         super(Component.literal("创建飞行计划"));
@@ -402,8 +406,7 @@ public final class FlightPlanMapScreen extends Screen {
                     this.status = "落地机场不能和起飞机场相同";
                     return true;
                 }
-                this.draft.arrival = bestAirport.id;
-                this.status = "落地机场：" + bestAirport.displayName() + "，可以创建计划";
+                this.selectArrival(bestAirport);
             }
             return true;
         }
@@ -415,9 +418,57 @@ public final class FlightPlanMapScreen extends Screen {
         return false;
     }
 
+    /**
+     * Records the arrival airport and, when its near runway end has a bound navaid,
+     * appends that navaid as the last plan waypoint automatically. Airports without
+     * runway ends or without a usable binding keep the old manual selection flow.
+     */
+    private void selectArrival(NavData.Airport airport) {
+        this.removeAutoApproachNavaid();
+        this.draft.arrival = airport.id;
+        boolean havePosition = PilotView.available();
+        ApproachNavaids.Match match = ApproachNavaids.resolve(airport, this.data, havePosition,
+                havePosition ? PilotView.x() : 0.0,
+                havePosition ? PilotView.z() : 0.0);
+        if (!match.hasEnd()) {
+            this.status = "落地机场：" + airport.displayName()
+                    + "（无跑道端数据，可继续手动选最后航点）";
+            return;
+        }
+        String endName = match.end().displayName();
+        if (!match.hasNavaid()) {
+            this.status = "落地机场：" + airport.displayName()
+                    + "（" + endName + " 未绑定有效进近点，可继续手动选最后航点）";
+            return;
+        }
+        NavData.Navaid navaid = match.navaid();
+        if (this.draft.navaids.contains(navaid.id)) {
+            this.status = "落地机场：" + airport.displayName()
+                    + "，近端进近点 " + navaid.displayName() + " 已在计划中（" + endName + "）";
+            return;
+        }
+        this.draft.navaids.add(navaid.id);
+        this.autoApproachNavaid = navaid.id;
+        this.status = "落地机场：" + airport.displayName()
+                + "，已自动加入近端进近点 " + navaid.displayName() + "（" + endName + "）";
+    }
+
+    /** Removes the automatically appended waypoint, but only while it is still the last one. */
+    private void removeAutoApproachNavaid() {
+        if (this.autoApproachNavaid == null) {
+            return;
+        }
+        int last = this.draft.navaids.size() - 1;
+        if (last >= 0 && this.autoApproachNavaid.equals(this.draft.navaids.get(last))) {
+            this.draft.navaids.remove(last);
+        }
+        this.autoApproachNavaid = null;
+    }
+
     private void undo() {
         if (this.draft.arrival != null) {
             this.draft.arrival = null;
+            this.removeAutoApproachNavaid();
         } else if (!this.draft.navaids.isEmpty()) {
             this.draft.navaids.remove(this.draft.navaids.size() - 1);
         } else {
@@ -428,6 +479,7 @@ public final class FlightPlanMapScreen extends Screen {
 
     private void clearSelection() {
         this.draft = RoutePlan.empty();
+        this.autoApproachNavaid = null;
         this.status = "已清空选择";
     }
 

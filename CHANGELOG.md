@@ -1,5 +1,35 @@
 # Changelog
 
+## 26.14.0
+
+### Client
+
+- **Navaids now only carry a position and an altitude.** The per-waypoint `speed` field is gone from
+  the client model, the navdata example and the navdata editor; old files that still contain it keep
+  loading and the field is simply ignored (and no longer written back by the editor).
+- **Arrival airports carry the approach speed.** `approachSpeed` (m/s, 0..100, missing or `<=0`
+  means 15) is now the only source for the approach target speed. The autothrottle still only holds
+  speed in the APPROACH phase and FA still clamps it to at least `stallSpeed × 1.2`.
+- **Runway ends can bind an approach navaid.** Each of the two runway ends gains an optional
+  `approachNavaid`. When a landing airport is picked on the flight-plan chart, the client selects the
+  runway end nearest to the pilot/vehicle threshold and appends that end's navaid as the last plan
+  waypoint automatically, so the final approach fix no longer has to be selected by hand.
+  - An already selected point is not duplicated; the status line reports it as already planned.
+  - Undo removes the automatically appended point only while it is still the last waypoint, so
+    manually selected navaids are never deleted by accident.
+  - Airports without runway ends, ends without a binding, or bindings to a missing navaid degrade to
+    the previous manual selection flow with an explanatory status line.
+- **ILS uses the airport approach speed.** The synthetic outer/inner ILS fixes now use the arrival
+  airport's `approachSpeed` (fallback 15) instead of a hard-coded 15; the 400/100-block geometry,
+  3 degree glideslope and decision height behaviour are unchanged.
+- **Navdata editor**: removed the navaid speed field, added the airport approach speed and a runway
+  end binding dropdown, added save-time validation for the value ranges and binding ids, repackaged
+  the Windows executable and refreshed the README.
+- **Compatibility**: old navdata (with `navaid.speed`, without the new fields) loads normally and
+  falls back to 15 m/s; new navdata keeps working in older clients because the removed `speed` field
+  defaults to 15. The server is unchanged and keeps forwarding the raw JSON.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.13.1
 
 ### Client
