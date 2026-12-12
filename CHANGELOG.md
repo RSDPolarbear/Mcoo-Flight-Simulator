@@ -1,5 +1,22 @@
 # Changelog
 
+## 26.14.1
+
+### Client
+
+- **Descent thrust no longer starves fast aircraft.** The descent phase holds a fixed thrust setting,
+  and the old 30 % default was not enough for a jet: the Eclipse test flight bled speed below its
+  stall speed in the descent and hit the ground before reaching the next waypoint. The panel's
+  **DESCENT %** default is now 60 %.
+- **Descent underspeed guard.** The fixed hold is complemented by a speed floor: when the aircraft
+  drops below `stallSpeed × 1.2` (or 65 % of the climb/cruise reference speed when the pack does not
+  declare a stall speed), the auto-throttle adds thrust proportionally up to 100 %. Normal descents
+  still fly at the configured setting; APPROACH speed hold, the landing thrust and the flight phase
+  machine are unchanged.
+- The speed reference is recorded during climb/cruise and cleared on touchdown/reset, so switching
+  aircraft or starting a new flight does not inherit a stale value.
+- FA fork rebuilt and merged; no server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.14.0
 
 ### Client

@@ -129,6 +129,16 @@ Mcoo Flight Simulator jar.
     `approachSpeed`」，由主工程 `FlightPlanAdapter` 写入机场前合成航点的 `speed` 字段，
     FA 的 `SpeedThrustMode` / 阶段机 / ILS 几何全部不变；`EnrouteWaypoint.speed` 仍保留，
     普通航点传 0。本轮没有重建 FA artifact。
+15. **26.14.1 下降推力保护**：
+    - `AutoFlightComputer`：`descendThrust` 默认 0.3 → **0.6**；新增 `referenceSpeedMps`，在
+      CLIMB / CRUISE 阶段记录水平速度峰值，`!data.flying` 与 `reset()` 时清零。
+    - 新增 `DescentThrustMode`（`modes/BuiltInThrustModes.kt`）：下降段速度低于下限时按缺口补
+      推力（下限 = `stallSpeed × 1.2`，未声明失速时 = 参考速度 × 0.65；参考值 < 3 m/s 不启用），
+      正常速度仍输出设定推力。`SpeedThrustMode.phaseThrust` 的 DESCEND 分支与
+      `VerticalProfileThrustMode` 的下降分支共用同一保护。
+    - `FlightPlanComputer.getThrustMode()`：DESCEND 改用 `DescentThrustMode`；阶段机、APPROACH
+      速度保持、LANDING 推力、ILS 几何不变。
+    - 重新构建并更新 `artifact/`（1,249,236 B）；主工程 26.14.1 并入。
 
 ## 构建
 

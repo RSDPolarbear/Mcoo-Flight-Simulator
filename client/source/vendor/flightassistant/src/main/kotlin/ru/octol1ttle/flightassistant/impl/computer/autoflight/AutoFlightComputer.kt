@@ -50,10 +50,18 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
         set(value) {
             field = value.coerceIn(0.0f, 1.0f)
         }
-    var descendThrust: Float = 0.3f
+    var descendThrust: Float = 0.6f
         set(value) {
             field = value.coerceIn(0.0f, 1.0f)
         }
+
+    /**
+     * Mcoo fork: horizontal speed seen during climb / cruise. The descent guard uses it as an
+     * aircraft-agnostic speed floor when the vehicle pack does not declare a stall speed.
+     * Reset whenever the aircraft is not flying and when the computers are reset.
+     */
+    var referenceSpeedMps: Double = 0.0
+        private set
 
     val activeThrustMode: ThrustMode?
         get() = selectedThrustMode ?: computers.plan.getThrustMode()
@@ -115,6 +123,7 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
         // Mcoo fork: autopilot / auto-thrust belong to the vehicle-only capability. Turning them
         // on while walking or gliding must not leave them armed for the next vehicle.
         if (!computers.data.flying) {
+            referenceSpeedMps = 0.0
             if (autoThrust) {
                 setAutoThrust(false, alert = false)
             }
@@ -122,6 +131,11 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
                 setAutoPilot(false, alert = false)
             }
             return
+        }
+
+        val phase: FlightPlanComputer.FlightPhase = computers.plan.currentPhase
+        if (phase == FlightPlanComputer.FlightPhase.CLIMB || phase == FlightPlanComputer.FlightPhase.CRUISE) {
+            referenceSpeedMps = maxOf(referenceSpeedMps, computers.data.velocityPerSecond.horizontalDistance())
         }
 
         pitchResistance = (pitchResistance - FATickCounter.timePassed * 10.0f).coerceAtLeast(0.0f)
@@ -179,6 +193,7 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     override fun reset() {
+        referenceSpeedMps = 0.0
         flightDirectors = false
         if (autoThrust) {
             autoThrustAlert = true

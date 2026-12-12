@@ -19,6 +19,66 @@ data class ConstantThrustMode(val target: Float, override val textOverride: Comp
 }
 
 /**
+ * Mcoo fork: descent thrust with an underspeed floor.
+ *
+ * A fixed descent thrust works for slow aircraft, but a fast jet can bleed below its stall
+ * speed while descending at a low setting (for example 30 %) and then drop out of the sky
+ * before reaching the next waypoint. The floor is the vehicle pack's stall speed × 1.2 when
+ * it is declared; otherwise the climb/cruise speed seen by the autoflight computer × 0.65.
+ * Below the floor the thrust is raised proportionally, so the hold value keeps working for
+ * normal descents while an underspeed condition is corrected automatically.
+ */
+data class DescentThrustMode(val baseThrust: Float, override val textOverride: Component? = null) : AutoFlightComputer.ThrustMode {
+    override fun getControlInput(computers: ComputerBus): ControlInput {
+        return ControlInput(
+            descentThrustWithGuard(computers, baseThrust),
+            textOverride ?: Component.translatable("mode.flightassistant.thrust.descend")
+        )
+    }
+}
+
+private fun descentThrustWithGuard(computers: ComputerBus, baseThrust: Float): Float {
+    val floor: Double = descentSpeedFloor(computers)
+    if (floor <= 0.0) {
+        return baseThrust
+    }
+    val speed: Double = computers.data.velocityPerSecond.horizontalDistance()
+    if (speed >= floor) {
+        return baseThrust
+    }
+    val deficit: Double = (floor - speed) / floor
+    val thrust: Float = (baseThrust + deficit.toFloat() * DESCENT_RECOVERY_GAIN).coerceIn(baseThrust, 1.0f)
+    if (System.getProperty("betterelytra.debugLog") == "true" && System.currentTimeMillis() - lastGuardLog > 2000L) {
+        lastGuardLog = System.currentTimeMillis()
+        guardLogger.info(
+            "Descent underspeed guard: speed={} floor={} thrust {} -> {}",
+            String.format("%.1f", speed), String.format("%.1f", floor),
+            String.format("%.2f", baseThrust), String.format("%.2f", thrust)
+        )
+    }
+    return thrust
+}
+
+private fun descentSpeedFloor(computers: ComputerBus): Double {
+    val stallSpeed: Float = FAMcooMode.vehicleState.stallSpeed
+    if (stallSpeed.isFinite() && stallSpeed > 0.0f) {
+        return stallSpeed * DESCENT_STALL_MARGIN
+    }
+    val reference: Double = computers.autoflight.referenceSpeedMps
+    return if (reference.isFinite() && reference > 3.0) reference * DESCENT_REFERENCE_FRACTION else 0.0
+}
+
+private var lastGuardLog: Long = 0L
+private val guardLogger = org.slf4j.LoggerFactory.getLogger("FlightAssistant")
+
+/** Speed floor for a descent as a multiple of the pack stall speed. */
+private const val DESCENT_STALL_MARGIN: Double = 1.2
+/** Fallback floor relative to the climb/cruise reference speed when the pack declares no stall speed. */
+private const val DESCENT_REFERENCE_FRACTION: Double = 0.65
+/** Thrust added per unit of relative speed deficit below the floor. */
+private const val DESCENT_RECOVERY_GAIN: Float = 2.0f
+
+/**
  * Mcoo fork: speed hold is an **approach-only** mode.
  *
  * Vehicles have very different achievable speeds (a biplane tops out around 13.75 m/s while a jet
@@ -77,7 +137,7 @@ data class SpeedThrustMode(override val targetSpeed: Int, override val textOverr
                 key = "mode.flightassistant.thrust.climb"
             }
             FlightPhase.DESCEND -> {
-                thrust = autoflight.descendThrust
+                thrust = descentThrustWithGuard(computers, autoflight.descendThrust)
                 key = "mode.flightassistant.thrust.descend"
             }
             FlightPhase.LANDING -> {
@@ -97,7 +157,7 @@ data class SpeedThrustMode(override val targetSpeed: Int, override val textOverr
                         key = "mode.flightassistant.thrust.climb"
                     }
                     vertical is AutoFlightComputer.FollowsAltitudeMode && vertical.targetAltitude < altitude - 5.0 -> {
-                        thrust = autoflight.descendThrust
+                        thrust = descentThrustWithGuard(computers, autoflight.descendThrust)
                         key = "mode.flightassistant.thrust.descend"
                     }
                     else -> {
@@ -128,8 +188,11 @@ data class VerticalProfileThrustMode(val climbThrust: Float, val descendThrust: 
         }
         val nearTarget: Boolean = abs(verticalMode.targetAltitude - computers.data.altitude) <= 5.0f
         val useClimbThrust: Boolean = nearTarget || verticalMode.targetAltitude > computers.data.altitude
+        val targetThrust: Float =
+            if (useClimbThrust) climbThrust
+            else descentThrustWithGuard(computers, descendThrust)
         return ControlInput(
-            if (useClimbThrust) climbThrust else descendThrust,
+            targetThrust,
             if (useClimbThrust) Component.translatable("mode.flightassistant.thrust.climb")
             else if (descendThrust != 0.0f) Component.translatable("mode.flightassistant.thrust.descend")
             else Component.translatable("mode.flightassistant.thrust.idle")

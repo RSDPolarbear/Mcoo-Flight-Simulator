@@ -76,7 +76,7 @@ public final class FlightAssistantControlBridge {
     private static int targetSpeed = 15;
     private static int climbPercent = 100;
     private static int cruisePercent = 90;
-    private static int descendPercent = 30;
+    private static int descendPercent = 60;
     private static float targetPitch = 5.0f;
     private static int targetAltitude = 0;
     private static int targetHeading = 360;
