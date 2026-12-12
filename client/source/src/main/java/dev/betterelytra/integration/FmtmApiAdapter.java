@@ -20,7 +20,9 @@ import ru.octol1ttle.flightassistant.FAMcooMode;
 import ru.octol1ttle.flightassistant.FAMcooVehicleState;
 import ru.octol1ttle.flightassistant.FAMcooVehicleTelemetry;
 
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Isolates every Fly Me to the Mcoo API reference. This class is loaded reflectively by
@@ -31,9 +33,18 @@ public final class FmtmApiAdapter {
     private static final String MOD_ID = "flymetothemcoo";
     private static final String MOD_ID_SELF = "elytra_flight_simulator";
 
+    /**
+     * Flight profiles that count as aircraft. Values come from the vehicle pack's
+     * {@code flight_profile} field, normalised by the platform (see its definition loader):
+     * aircraft default to {@code AIRPLANE}, ground vehicles to {@code GROUND_BASIC}.
+     */
+    private static final Set<String> AIRCRAFT_PROFILES = Set.of(
+            "AIRPLANE", "ROTORCRAFT", "AIRSHIP", "QUADCOPTER", "HELICOPTER", "SPACESHIP");
+
     private static StatusAdapter statusAdapter;
     private static boolean panelHidden;
     private static boolean warned;
+    private static String rejectedProfile = "";
 
     private FmtmApiAdapter() {
     }
@@ -105,6 +116,30 @@ public final class FmtmApiAdapter {
                 .orElse("?");
     }
 
+    /**
+     * @return true when the platform flight profile describes an aircraft. Ground profiles
+     *         (currently {@code GROUND_BASIC}, possibly other {@code GROUND_*} names later), empty
+     *         values and anything unknown are treated as "not an aircraft".
+     */
+    private static boolean isAircraftProfile(String flightProfile) {
+        if (flightProfile == null) {
+            return false;
+        }
+        return AIRCRAFT_PROFILES.contains(flightProfile.trim().toUpperCase(Locale.ROOT));
+    }
+
+    /** Logs a rejected profile once per distinct value, so a ground vehicle cannot flood the log. */
+    private static void noteRejectedProfile(String flightProfile) {
+        String profile = flightProfile == null ? "" : flightProfile.trim();
+        if (profile.equals(rejectedProfile)) {
+            return;
+        }
+        rejectedProfile = profile;
+        BetterElytraFlight.LOGGER.info(
+                "FMTM vehicle profile '{}' is not an aircraft; the HUD stays in basic mode",
+                profile.isEmpty() ? "<none>" : profile);
+    }
+
     private static void warnOnce(String message, Throwable throwable) {
         if (warned) {
             return;
@@ -163,6 +198,18 @@ public final class FmtmApiAdapter {
                 }
                 VehicleAttitude vehicle = snapshot.get();
                 if (!vehicle.localPlayerPiloting()) {
+                    setActive(false);
+                    return false;
+                }
+                // Only aircraft get the full-data HUD / vehicle automation. Ground vehicles are
+                // proxied by the same platform and can publish an attitude too, so the platform's
+                // flight profile is the discriminator: plain onGround, the proxy entity type or
+                // model would tie us to implementation details that change between releases.
+                // Unknown or empty profiles are rejected on purpose (better to miss an aircraft
+                // than to fly a go-kart).
+                String flightProfile = vehicle.flightProfile();
+                if (!isAircraftProfile(flightProfile)) {
+                    noteRejectedProfile(flightProfile);
                     setActive(false);
                     return false;
                 }

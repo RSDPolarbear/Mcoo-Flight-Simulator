@@ -27,6 +27,7 @@
     "key.better_elytra_flight.open_menu":  "打开Mcoo 飞行模拟设置",
     "key.better_elytra_flight.open_efb":  "打开 EFB 电子飞行包",
     "key.better_elytra_flight.toggle_ils":  "切换盲降",
+    "key.better_elytra_flight.toggle_hud":  "切换 HUD 显示",
     "key.categories.better_elytra_flight.main":  "Mcoo 飞行模拟",
     "subtitles.better_elytra_flight.hundred":  "一百（高度）",
     "subtitles.better_elytra_flight.fifty":  "五十（高度）",

@@ -35,6 +35,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
     private static KeyMapping openMenuKey;
     private static KeyMapping ilsToggleKey;
     private static KeyMapping efbKey;
+    private static KeyMapping hudToggleKey;
     private static int debugTicks;
     private static boolean debugOpened;
     private static boolean keybindsSuppressed;
@@ -50,6 +51,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             Map.entry("key.better_elytra_flight.open_menu", GLFW.GLFW_KEY_I),
             Map.entry("key.better_elytra_flight.open_efb", GLFW.GLFW_KEY_O),
             Map.entry("key.better_elytra_flight.toggle_ils", GLFW.GLFW_KEY_KP_1),
+            Map.entry("key.better_elytra_flight.toggle_hud", GLFW.GLFW_KEY_H),
             Map.entry("key.category.flightassistant.main.toggle_enabled", GLFW.GLFW_KEY_KP_DIVIDE),
             Map.entry("key.category.flightassistant.main.open_flightassistant_setup", GLFW.GLFW_KEY_UNKNOWN),
             Map.entry("key.category.flightassistant.main.autopilot_disconnect", GLFW.GLFW_KEY_UNKNOWN),
@@ -73,6 +75,10 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
 
     public static KeyMapping efbKey() {
         return efbKey;
+    }
+
+    public static KeyMapping hudToggleKey() {
+        return hudToggleKey;
     }
 
     /** True when the pressed key is the configured single-key EFB toggle. */
@@ -135,6 +141,11 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_O,
                 category));
+        hudToggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.better_elytra_flight.toggle_hud",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
+                category));
 
         CalloutEngine engine = new CalloutEngine(config);
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
@@ -170,6 +181,13 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             while (ilsToggleKey.consumeClick()) {
                 if (minecraft.gui.screen() == null) {
                     IlsController.setEnabled(!IlsController.isEnabled());
+                }
+            }
+            while (hudToggleKey.consumeClick()) {
+                // Same switch the panels expose: FlightAssistant's global HUD flag, persisted.
+                if (minecraft.gui.screen() == null && FlightAssistantBridge.isReady()) {
+                    FlightAssistantBridge.setGlobalBoolean("hudEnabled",
+                            !FlightAssistantBridge.getGlobalBoolean("hudEnabled"));
                 }
             }
             openDebugScreen(minecraft);

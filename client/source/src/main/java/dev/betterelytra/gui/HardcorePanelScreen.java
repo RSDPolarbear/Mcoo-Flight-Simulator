@@ -396,6 +396,9 @@ public final class HardcorePanelScreen extends Screen {
         if (BetterElytraFlightClient.ilsToggleKey() != null) {
             mappings.add(BetterElytraFlightClient.ilsToggleKey());
         }
+        if (BetterElytraFlightClient.hudToggleKey() != null) {
+            mappings.add(BetterElytraFlightClient.hudToggleKey());
+        }
         if (this.minecraft != null) {
             for (KeyMapping mapping : this.minecraft.options.keyMappings) {
                 String name = mapping.getName();

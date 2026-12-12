@@ -493,6 +493,9 @@ public final class HiOreSimpleScreen extends Screen {
         if (BetterElytraFlightClient.openMenuKey() != null) {
             mappings.add(BetterElytraFlightClient.openMenuKey());
         }
+        if (BetterElytraFlightClient.hudToggleKey() != null) {
+            mappings.add(BetterElytraFlightClient.hudToggleKey());
+        }
         if (this.minecraft != null) {
             for (KeyMapping mapping : this.minecraft.options.keyMappings) {
                 if (mapping.getName().startsWith("key.category.flightassistant.")

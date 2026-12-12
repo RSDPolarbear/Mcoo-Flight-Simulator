@@ -1,5 +1,25 @@
 # Changelog
 
+## 26.15.0
+
+### Client
+
+- **Only aircraft drive the flight-sim features.** The full-data HUD is now gated on the platform's
+  published flight profile instead of "riding any managed vehicle": aircraft profiles
+  (`AIRPLANE`, `ROTORCRAFT`, `AIRSHIP`, `QUADCOPTER`, `HELICOPTER`, `SPACESHIP`) enter full-data
+  mode, while `GROUND_BASIC`, an empty profile or any future unknown value falls back to the basic
+  HUD and logs `FMTM vehicle profile '…' is not an aircraft` once.
+  - Ground vehicles are proxied by the same platform (a yellow-glowing minecart today, a red-glowing
+    baby happy ghast for aircraft) but the proxy entity and model are implementation details — the
+    check reads `VehicleAttitude.flightProfile()` only, so a future ground-vehicle rework does not
+    require a mod update, and a future *air* profile must be added to the whitelist on purpose.
+  - The control path was already gated by the platform (`airplane && flightSimulatorSupported`),
+    so ground vehicles never reached the autopilot provider; this closes the telemetry/HUD side.
+- **Bindable HUD toggle.** New keybind **"Toggle HUD"** (default `H`) switches FlightAssistant's
+  global HUD flag exactly like the HUD switch in either panel, and persists it. It is listed in the
+  keybind areas of both the simple panel and the hardcore panel and can be rebound there.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.14.3
 
 ### Client
