@@ -10,6 +10,9 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 **最新发行版**：[`client-26.15.1`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.15.1)
 （资产 `mcoo-flight-simulator-26.15.1+mc26.2.jar`，源码随 tag 公开）。
 
+**新手先读**：[`client/docs/用户手册.md`](client/source/docs/用户手册.md)
+——安装、按键、两个面板、HUD、飞行计划、自动驾驶、盲降、与飞机模组联动，以及按现象查的排查手册。
+
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
 收进同一个 jar。FlightAssistant 自 26.9.0 起以 **fork 形式扁平并入**，不再是嵌套 jar；
 自 26.10.0 起，安装 [Fly Me to the Mcoo](https://github.com/McooServers/Fly-Me-to-the-Mcoo)

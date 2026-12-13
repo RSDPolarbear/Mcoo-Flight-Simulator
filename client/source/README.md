@@ -1,5 +1,7 @@
 # Mcoo Flight Simulator
 
+> **第一次用 / 遇到问题**：先看 [`docs/用户手册.md`](docs/用户手册.md)（安装、按键、两个面板、HUD、飞行计划、
+> 自动驾驶、盲降、与飞机模组联动、按现象排查）。
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
 一个面向 Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组：把 Airbus 高度呼号与
