@@ -83,6 +83,10 @@ public final class HiOreSupport {
         if (current instanceof HiOreSimpleScreen) {
             return;
         }
-        minecraft.setScreenAndShow(new HiOreSimpleScreen(current));
+        // Open without a parent: the calling screen belongs to another HiOre mod, and HiOre has
+        // already unmounted it by the time this panel closes. Re-showing that stale screen object
+        // is not supported by every mod (FMTM's garage remounts an empty scene), which caused an
+        // empty screen to appear and required a second ESC. Closing goes straight back to the game.
+        minecraft.setScreenAndShow(new HiOreSimpleScreen(null));
     }
 }

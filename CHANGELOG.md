@@ -1,5 +1,18 @@
 # Changelog
 
+## 26.15.2
+
+### Client
+
+- **Fixed the blank screen when leaving the mod from another HiOre mod's switcher.** Opening the
+  MFS panel from another HiOre-based mod (for example FMTM's vehicle garage) used that screen as
+  the parent. HiOre had already detached it, and re-showing the stale `Screen` instance could
+  render an empty panel (FMTM's garage only builds its UI on the first `init`), so pressing ESC
+  once showed a blank screen and a second ESC was needed to leave. The panel now opens without a
+  parent from the switcher, so ESC / **Done** returns straight to the game. The hardcore panel's
+  hamburger entry still returns to the hardcore panel.
+- No server change. Server remains **26.2.13+mc26.2**.
+
 ## 26.15.1
 
 ### Client
