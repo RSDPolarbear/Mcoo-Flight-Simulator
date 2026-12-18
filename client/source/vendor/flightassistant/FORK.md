@@ -163,6 +163,15 @@ Mcoo Flight Simulator jar.
     - `FAMcooVehicleState`：新增 `engineSpeed`（主工程从 FMTM 公开 API 1.2 的 `VehicleFlightParams` 写入）。
     - `SpeedThrustMode`：进近段不再直接按误差累加引擎目标，改为调用上述闭环；其它阶段逻辑不变。
     - 重新构建并更新 `artifact/flightassistant-fabric-3.2.0+mc26.2.jar`；主工程 26.15.3 并入。
+18. **26.15.4 AP/AT 地面接通门禁**：
+    - `AutoFlightComputer`：新增 `canEngageAutomation()`（`FAMcooMode.fullData && !FAMcooMode.vehicleState.onGround`）。
+      `setAutoThrust(true)` / `setAutoPilot(true)` 在当前为关闭状态且条件不满足时直接返回（保持关闭，
+      不设置断开告警）；`false`（断开）始终受理；已接通的 AP/AT 不因落地被强制断开。
+      这样硬核面板、FA 自带 `AutoFlightScreen` 以及任何调用方都走同一门禁。
+    - 主工程 `HardcorePanelScreen.buildAutoflight()`：自动油门 / 自动驾驶开关在 `true` 方向先检查
+      `PilotView.inVehicle()` / `PilotView.onGround()`，不满足时 toast「离地后才能接通自动油门 /
+      自动驾驶」并保持关闭（只是反馈，规则仍由 FA 核心 setter 保证）。
+    - 重新构建并更新 `artifact/flightassistant-fabric-3.2.0+mc26.2.jar`；主工程 26.15.4 并入。
 
 ## 构建
 

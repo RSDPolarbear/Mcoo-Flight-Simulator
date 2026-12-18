@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.15.4
+
+### Client
+
+- **Autopilot and auto-throttle can no longer be engaged on the ground.** Turning either one on
+  now requires piloting an aircraft off the ground (the platform's `onGround` flag). On the ground
+  the hardcore panel switches stay off and show a hint ("离地后才能接通自动油门 / 自动驾驶");
+  the FlightAssistant setters enforce the same rule for their own screens. Turning them off is
+  always allowed, and an autopilot already engaged in flight is not forced off by touchdown.
+- No FMTM source change and no protocol change. Server remains **26.2.13+mc26.2**.
+
 ## 26.15.3
 
 ### Client

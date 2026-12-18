@@ -236,9 +236,21 @@ public final class HardcorePanelScreen extends Screen {
         this.addSwitch(directorX, y0, 48, 22, "飞行指引",
                 FlightAssistantControlBridge::getFlightDirectors, FlightAssistantControlBridge::setFlightDirectors);
         this.addSwitch(directorX + 52, y0, 48, 22, "自动油门",
-                FlightAssistantControlBridge::getAutoThrust, FlightAssistantControlBridge::setAutoThrust);
+                FlightAssistantControlBridge::getAutoThrust,
+                value -> {
+                    if (value && !this.allowAutoflightEngage("自动油门")) {
+                        return;
+                    }
+                    FlightAssistantControlBridge.setAutoThrust(value);
+                });
         this.addSwitch(directorX + 104, y0, 48, 22, "自动驾驶",
-                FlightAssistantControlBridge::getAutopilot, FlightAssistantControlBridge::setAutopilot);
+                FlightAssistantControlBridge::getAutopilot,
+                value -> {
+                    if (value && !this.allowAutoflightEngage("自动驾驶")) {
+                        return;
+                    }
+                    FlightAssistantControlBridge.setAutopilot(value);
+                });
         this.addSwitch(directorX + 156, y0, 48, 22, "盲降",
                 IlsController::isEnabled, IlsController::setEnabled);
 
@@ -291,6 +303,23 @@ public final class HardcorePanelScreen extends Screen {
             labels[i] = Component.literal(options[i]);
         }
         this.addRenderableWidget(new ThreeWaySwitch(x, y, width, 32, Component.literal(label), labels, getter, setter));
+    }
+
+    /**
+     * Mcoo fork: the panel mirrors the core (FA) rule that autopilot / auto-throttle can only be
+     * engaged while piloting an aircraft off the ground. The core setter enforces it as well; this
+     * check only adds a hint so clicking the switch on the ground explains why nothing happened.
+     */
+    private boolean allowAutoflightEngage(String label) {
+        if (!PilotView.inVehicle()) {
+            this.showToast("只能在飞行载具中接通" + label);
+            return false;
+        }
+        if (PilotView.onGround()) {
+            this.showToast("离地后才能接通" + label);
+            return false;
+        }
+        return true;
     }
 
     private void addField(int x, int y, String label, double value, boolean integer, DoubleConsumer setter) {

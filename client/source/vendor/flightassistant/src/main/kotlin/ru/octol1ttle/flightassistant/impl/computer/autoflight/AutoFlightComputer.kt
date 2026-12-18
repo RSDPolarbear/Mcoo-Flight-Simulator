@@ -305,7 +305,19 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
         this.flightDirectors = flightDirectors
     }
 
+    /**
+     * Mcoo fork: autopilot and auto-throttle may only be engaged while piloting an aircraft that
+     * is off the ground. The platform's onGround flag is authoritative; a parked or taxiing
+     * aircraft cannot arm them. Disengaging is always allowed, and an automation already engaged
+     * in flight is not forced off by touchdown (this only gates engagement).
+     */
+    private fun canEngageAutomation(): Boolean =
+        FAMcooMode.fullData && !FAMcooMode.vehicleState.onGround
+
     fun setAutoThrust(autoThrust: Boolean, alert: Boolean? = null) {
+        if (autoThrust && !this.autoThrust && !canEngageAutomation()) {
+            return
+        }
         if (alert != null) {
             this.autoThrustAlert = this.autoThrust && !autoThrust && alert
         }
@@ -313,6 +325,9 @@ class AutoFlightComputer(computers: ComputerBus) : Computer(computers) {
     }
 
     fun setAutoPilot(autopilot: Boolean, alert: Boolean? = null) {
+        if (autopilot && !this.autopilot && !canEngageAutomation()) {
+            return
+        }
         if (alert != null) {
             this.autopilotAlert = this.autopilot && !autopilot && alert
         }
