@@ -15,6 +15,13 @@ public final class RoutePlan {
     public String departure;
     public List<String> navaids = new ArrayList<>();
     public String arrival;
+    /**
+     * Optional explicit landing runway/end ids chosen on the chart. Both null means "automatic"
+     * (chart/ILS then resolve the end from the route or the current position). Old plans simply
+     * miss these fields and stay valid.
+     */
+    public String arrivalRunwayId;
+    public String arrivalEndId;
     public long createdAt = System.currentTimeMillis();
 
     public static RoutePlan empty() {
@@ -46,12 +53,24 @@ public final class RoutePlan {
         return this.name == null || this.name.isBlank() ? "未命名计划" : this.name;
     }
 
+    public boolean hasLandingEnd() {
+        return this.arrivalRunwayId != null && !this.arrivalRunwayId.isBlank()
+                && this.arrivalEndId != null && !this.arrivalEndId.isBlank();
+    }
+
+    public void clearLandingEnd() {
+        this.arrivalRunwayId = null;
+        this.arrivalEndId = null;
+    }
+
     public RoutePlan copy() {
         RoutePlan copy = new RoutePlan();
         copy.name = this.name;
         copy.departure = this.departure;
         copy.navaids = new ArrayList<>(this.navaids);
         copy.arrival = this.arrival;
+        copy.arrivalRunwayId = this.arrivalRunwayId;
+        copy.arrivalEndId = this.arrivalEndId;
         copy.createdAt = this.createdAt;
         return copy;
     }

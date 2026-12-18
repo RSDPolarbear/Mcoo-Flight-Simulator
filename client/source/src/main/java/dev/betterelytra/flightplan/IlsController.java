@@ -14,10 +14,14 @@ import net.minecraft.util.Mth;
 import ru.octol1ttle.flightassistant.FAMcooControl;
 import ru.octol1ttle.flightassistant.FAMcooMode;
 
+import java.util.Objects;
+
 /**
- * Coupled straight-in ILS: selects the nearest/aligned runway end, builds a
- * synthetic localizer/glideslope plan, couples FA's autopilot + auto-thrust,
- * and disconnects at the configured decision height.
+ * Coupled straight-in ILS: uses the plan's explicit landing runway end when present,
+ * otherwise anchors on the last approach navaid and finally scores every runway end by
+ * position/heading. Builds a synthetic localizer/glideslope plan on the fixed 3 degree
+ * profile, couples FA's autopilot + auto-thrust, and disconnects at the configured
+ * decision height.
  */
 public final class IlsController {
     private static final double CAPTURE_RANGE = 600.0;
@@ -37,6 +41,8 @@ public final class IlsController {
     private static boolean outerPassed;
     private static boolean innerPassed;
     private static String airportId;
+    private static String planRunwayId;
+    private static String planEndId;
     private static IlsApproach activeApproach;
     private static int decisionY;
     private static boolean thrustHoldActive;
@@ -90,7 +96,8 @@ public final class IlsController {
             fail(minecraft, "盲降的落地机场不在当前导航数据中");
             return;
         }
-        IlsApproach approach = resolveApproach(plan, data, arrival);
+        Resolved resolved = resolveApproach(plan, data, arrival);
+        IlsApproach approach = resolved == null ? null : resolved.approach();
         if (approach == null) {
             fail(minecraft, "盲降需要跑道数据，或至少一个导航点来推导航向");
             return;
@@ -138,74 +145,81 @@ public final class IlsController {
         outerPassed = distance <= IlsProfile.OUTER_DISTANCE;
         innerPassed = distance <= IlsProfile.INNER_DISTANCE;
         airportId = arrival.id;
+        planRunwayId = plan.arrivalRunwayId;
+        planEndId = plan.arrivalEndId;
         activeApproach = approach;
         decisionY = approach.elevation() + approach.decisionHeight();
         notify(minecraft, "盲降已接通：" + approach.label() + " / DH " + approach.decisionHeight(), 4500);
-        BetterElytraFlight.LOGGER.info("ILS coupled to {} at DH {}", approach.label(), approach.decisionHeight());
+        BetterElytraFlight.LOGGER.info("ILS coupled to {} at DH {} (selection {})",
+                approach.label(), approach.decisionHeight(), resolved.source());
     }
 
-    private static IlsApproach resolveApproach(RoutePlan plan, NavData data, NavData.Airport arrival) {
-        NavData.Runway runway = arrival.runway;
-        if (runway == null) {
-            runway = derivedRunway(plan, data, arrival);
+    private record Resolved(IlsApproach approach, String source) {
+    }
+
+    private static Resolved resolveApproach(RoutePlan plan, NavData data, NavData.Airport arrival) {
+        String source;
+        RunwaySelection.Candidate candidate = RunwaySelection.explicit(
+                arrival, plan.arrivalRunwayId, plan.arrivalEndId);
+        if (candidate != null) {
+            source = "explicit " + plan.arrivalRunwayId + "/" + plan.arrivalEndId;
+        } else {
+            source = "auto";
+            NavData.Navaid last = lastNavaid(plan, data);
+            if (last != null) {
+                candidate = RunwaySelection.boundToNavaid(arrival, last.id);
+                if (candidate != null) {
+                    source = "route navaid " + last.id;
+                }
+            }
+            if (candidate == null) {
+                candidate = RunwaySelection.liveScore(arrival, PilotView.x(), PilotView.z(), compassHeading());
+                if (candidate != null) {
+                    source = "live score";
+                }
+            }
         }
-        if (runway == null) {
+        if (candidate != null) {
+            return new Resolved(toApproach(arrival, candidate), source);
+        }
+        Integer heading = derivedHeading(plan, data, arrival);
+        if (heading == null) {
             return null;
         }
-        if (runway.ends == null || runway.ends.isEmpty()) {
-            return new IlsApproach(arrival.displayName(), arrival.x, arrival.z, arrival.elevation,
-                    runway.heading, runway.glideslope, runway.decisionHeight, arrival.landingThrust,
-                    arrival.approachSpeedOrDefault());
-        }
+        IlsApproach derived = new IlsApproach(
+                arrival.displayName() + " 按航线推算 " + heading + "°",
+                arrival.x, arrival.z, arrival.elevation, heading,
+                (float) IlsProfile.GLIDESLOPE_DEGREES, 10, arrival.landingThrust,
+                arrival.approachSpeedOrDefault());
+        return new Resolved(derived, "derived heading " + heading);
+    }
 
-        int playerHeading = compassHeading();
-        IlsApproach best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (NavData.End end : runway.ends) {
-            if (end == null) {
-                continue;
-            }
-            int heading = end.heading == null ? runway.heading : end.heading;
-            double dx = PilotView.x() - end.x;
-            double dz = PilotView.z() - end.z;
-            double distance = Math.hypot(dx, dz);
-            double alignment = Math.abs(Mth.wrapDegrees(playerHeading - heading));
-            double forwardX = Math.sin(Math.toRadians(heading));
-            double forwardZ = -Math.cos(Math.toRadians(heading));
-            double along = dx * forwardX + dz * forwardZ;
-            double score = distance + alignment * 4.0 + (along > 20.0 ? 1000.0 : 0.0);
-            if (score < bestScore) {
-                bestScore = score;
-                best = new IlsApproach(
-                        arrival.displayName() + " " + end.displayName(),
-                        end.x, end.z, end.elevation, heading,
-                        runway.glideslope, runway.decisionHeight, arrival.landingThrust,
-                        arrival.approachSpeedOrDefault());
-            }
-        }
-        return best;
+    private static IlsApproach toApproach(NavData.Airport arrival, RunwaySelection.Candidate candidate) {
+        return new IlsApproach(
+                RunwaySelection.describe(arrival, candidate),
+                candidate.thresholdX(arrival), candidate.thresholdZ(arrival),
+                candidate.elevation(arrival), candidate.heading(),
+                (float) IlsProfile.GLIDESLOPE_DEGREES, candidate.decisionHeight(),
+                arrival.landingThrust, arrival.approachSpeedOrDefault());
     }
 
     private static int compassHeading() {
         return PilotView.heading();
     }
 
-    private static NavData.Runway derivedRunway(RoutePlan plan, NavData data, NavData.Airport arrival) {
-        if (plan.navaids.isEmpty()) {
+    private static NavData.Navaid lastNavaid(RoutePlan plan, NavData data) {
+        if (plan == null || plan.navaids == null || plan.navaids.isEmpty() || data == null) {
             return null;
         }
-        NavData.Navaid last = data.navaid(plan.navaids.get(plan.navaids.size() - 1));
+        return data.navaid(plan.navaids.get(plan.navaids.size() - 1));
+    }
+
+    private static Integer derivedHeading(RoutePlan plan, NavData data, NavData.Airport arrival) {
+        NavData.Navaid last = lastNavaid(plan, data);
         if (last == null) {
             return null;
         }
-        double dx = arrival.x - last.x;
-        double dz = arrival.z - last.z;
-        if (Math.abs(dx) < 0.01 && Math.abs(dz) < 0.01) {
-            return null;
-        }
-        int rawHeading = (int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)));
-        int heading = Math.floorMod(Math.round(rawHeading / 90.0f) * 90, 360);
-        return new NavData.Runway(heading, 3.0f, 10);
+        return RunwaySelection.headingFrom(last.x, last.z, arrival.x, arrival.z);
     }
 
     public static void tick() {
@@ -224,6 +238,11 @@ public final class IlsController {
         }
         RoutePlan plan = PlanManager.current();
         if (plan == null || plan.arrival == null || !plan.arrival.equals(airportId)) {
+            disable(false);
+            return;
+        }
+        if (!Objects.equals(plan.arrivalRunwayId, planRunwayId)
+                || !Objects.equals(plan.arrivalEndId, planEndId)) {
             disable(false);
             return;
         }
@@ -318,7 +337,8 @@ public final class IlsController {
         }
         NavData data = NavDataStore.data();
         NavData.Airport arrival = data.airport(plan.arrival);
-        IlsApproach approach = arrival == null ? null : resolveApproach(plan, data, arrival);
+        Resolved resolved = arrival == null ? null : resolveApproach(plan, data, arrival);
+        IlsApproach approach = resolved == null ? null : resolved.approach();
         if (approach == null) {
             prompted = false;
             promptText = null;
@@ -355,6 +375,7 @@ public final class IlsController {
                     CalloutSounds.ILS_CAPTURE, 0.75f));
             BetterElytraFlight.LOGGER.info("ILS capture window entered: {} distance={} lateral={}",
                     approach.label(), Math.round(distance), Math.round(lateral));
+            BetterElytraFlight.LOGGER.info("ILS selection: {} ({})", approach.label(), resolved.source());
         }
     }
 
@@ -383,6 +404,8 @@ public final class IlsController {
         outerPassed = false;
         innerPassed = false;
         airportId = null;
+        planRunwayId = null;
+        planEndId = null;
         activeApproach = null;
         thrustHoldActive = false;
         thrustHoldTicks = 0;

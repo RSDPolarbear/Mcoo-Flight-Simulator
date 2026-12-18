@@ -146,8 +146,8 @@ public final class FlightPlanAdapter {
             Object departureData = departureClass.getConstructor(int.class, int.class, int.class, float.class)
                     .newInstance(departure.x, departure.z, departure.elevation, departure.takeoffThrust);
 
-            // Fixed real-ILS-like profile for every airport: one 3° line,
-            // outer at 500 blocks, inner at 100, threshold crossing height 5.
+            // Fixed real-ILS-like profile for every runway: one 3° line,
+            // outer at 400 blocks, inner at 100, threshold crossing height 5.
             double headingRadians = Math.toRadians(approach.heading());
             double forwardX = Math.sin(headingRadians);
             double forwardZ = -Math.cos(headingRadians);
@@ -179,8 +179,9 @@ public final class FlightPlanAdapter {
             Object flightPlan = planClass.getConstructor(departureClass, List.class, arrivalClass)
                     .newInstance(departureData, waypoints, arrivalData);
             planComputer.getClass().getMethod("load", planClass).invoke(planComputer, flightPlan);
-            BetterElytraFlight.LOGGER.info("Armed ILS for {} heading {} glideslope {} DH {} (approach {} m/s)",
-                    approach.label(), approach.heading(), approach.glideslope(), approach.decisionHeight(),
+            BetterElytraFlight.LOGGER.info("Armed ILS for {} heading {} glideslope {} (fixed) DH {} (approach {} m/s)",
+                    approach.label(), approach.heading(), IlsProfile.GLIDESLOPE_DEGREES,
+                    approach.decisionHeight(),
                     approachSpeed);
             return true;
         } catch (Throwable throwable) {

@@ -1,5 +1,32 @@
 # Changelog
 
+## 26.16.0
+
+### Client
+
+- **Multiple runways and non-cardinal runway headings.** An airport now stores a `runways` list
+  (0..N runways, each with two ends) instead of a single `runway` object. Runways and ends have
+  stable ids, headings accept any 0..359 degrees (no snapping to 0/90/180/270), and
+  `airport.x/z` is now an airport reference point. Each runway keeps its own `decisionHeight`
+  and a recorded `glideslope`; the ILS glideslope stays fixed at 3 degrees. `approachSpeed`
+  remains airport-level. Legacy single-runway files are still read and migrated; the editor now
+  saves only `runways` and removes the legacy `runway` field.
+- **Explicit landing runway end.** The flight-plan chart has a "选择落地端" button that cycles
+  every runway end of the arrival airport and saves `arrivalRunwayId` / `arrivalEndId` in the
+  plan. ILS resolves its end as: explicit plan end → end bound to the last approach navaid →
+  live position/heading score. Labels and logs include airport, runway and end names. Old plans
+  without the fields fall back to automatic selection. The chart draws every runway line and
+  approach reference point (with runway/end labels); the auto-approach navaid logic searches
+  every runway end and shows the runway/end in the status line.
+- **EFB airport page.** The airport page lists all runways and lets the pilot page through them
+  with `< 1/3 >`; it shows that runway's DH, the fixed 3-degree glideslope (noting a recorded
+  value that does not take effect) and the planned landing end. It is still read-only.
+- **Navdata editor.** Supports adding/copying/deleting runways, per-runway name/DH/recorded
+  glideslope, arbitrary heading 0..359, stable ids, exactly two ends per runway, validation,
+  map preview and legacy migration; the packaged exe / portable zip were rebuilt.
+- No FMTM source change, no protocol change and no HiOre API change. Server remains
+  **26.2.13+mc26.2**.
+
 ## 26.15.4
 
 ### Client

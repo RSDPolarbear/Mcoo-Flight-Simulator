@@ -51,8 +51,16 @@ public final class NavData {
         public float landingThrust = 0.0f;
         /** Approach target speed in m/s; 0 or missing falls back to 15. */
         public int approachSpeed = 15;
-        /** Optional ILS runway definition; if absent the last route leg is used as the approach course. */
+        /**
+         * Legacy single-runway definition, kept only so old navdata can be parsed. The normaliser
+         * moves it into {@link #runways} and clears this field; new code must only read runways.
+         */
         public Runway runway;
+        /**
+         * 0..N runways. Each runway normally carries two ends, but legacy files may contain one
+         * runway with only a heading.
+         */
+        public List<Runway> runways = new ArrayList<>();
 
         public Airport() {
         }
@@ -76,8 +84,13 @@ public final class NavData {
     }
 
     public static final class Runway {
+        /** Stable id within the airport, referenced by saved plans; generated when missing. */
+        public String id;
+        /** Optional display name, e.g. {@code 09/27}. */
+        public String name;
         /** Legacy single-end approach course in degrees; used when {@link #ends} is empty. */
         public int heading;
+        /** Recorded value only: the ILS glideslope is fixed at 3 degrees in this release. */
         public float glideslope = 3.0f;
         public int decisionHeight = 10;
         /** One entry per runway end/threshold. Takes priority over the legacy heading. */
@@ -91,9 +104,21 @@ public final class NavData {
             this.glideslope = glideslope;
             this.decisionHeight = decisionHeight;
         }
+
+        public String displayName() {
+            if (this.name != null && !this.name.isBlank()) {
+                return this.name.trim();
+            }
+            if (this.id != null && !this.id.isBlank()) {
+                return this.id.trim();
+            }
+            return "跑道";
+        }
     }
 
     public static final class End {
+        /** Stable id within the runway, referenced by saved plans; generated when missing. */
+        public String id;
         public String name;
         public int x;
         public int z;

@@ -1,8 +1,9 @@
 package dev.betterelytra.flightplan;
 
 /**
- * Fixed real-ILS-like geometry shared by every airport: one straight 3° glideslope,
- * outer at 500 blocks, inner at 100 blocks, and a 5-block threshold crossing height.
+ * Fixed real-ILS-like geometry shared by every runway: one straight 3° glideslope,
+ * outer at 400 blocks, inner at 100 blocks, and a 5-block threshold crossing height.
+ * The per-runway {@code glideslope} field is recorded data only and does not change this.
  */
 public final class IlsProfile {
     public static final int OUTER_DISTANCE = 400;

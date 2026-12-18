@@ -97,7 +97,9 @@ public final class PlanStore {
 
     private static boolean sameRoute(RoutePlan left, RoutePlan right) {
         if (!java.util.Objects.equals(left.departure, right.departure)
-                || !java.util.Objects.equals(left.arrival, right.arrival)) {
+                || !java.util.Objects.equals(left.arrival, right.arrival)
+                || !java.util.Objects.equals(left.arrivalRunwayId, right.arrivalRunwayId)
+                || !java.util.Objects.equals(left.arrivalEndId, right.arrivalEndId)) {
             return false;
         }
         List<String> leftNavaids = left.navaids == null ? List.of() : left.navaids;

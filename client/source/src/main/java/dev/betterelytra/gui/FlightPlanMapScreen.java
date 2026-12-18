@@ -4,6 +4,7 @@ import dev.betterelytra.flightplan.ApproachNavaids;
 import dev.betterelytra.flightplan.FlightPlanAdapter;
 import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.flightplan.RoutePlan;
+import dev.betterelytra.flightplan.RunwaySelection;
 import dev.betterelytra.nav.NavData;
 import dev.betterelytra.nav.NavDataStore;
 import dev.betterelytra.flightplan.IlsProfile;
@@ -69,6 +70,9 @@ public final class FlightPlanMapScreen extends Screen {
         this.nameField.setValue(this.draft.name == null ? "" : this.draft.name);
         this.addRenderableWidget(this.nameField);
 
+        this.addRenderableWidget(Button.builder(Component.literal("选择落地端"), button -> this.cycleLandingEnd())
+                .bounds(center + 130, this.height - 96, 96, 20).build());
+
         int y = this.height - 32;
         this.addRenderableWidget(Button.builder(Component.literal("撤销"), button -> this.undo())
                 .bounds(center - 190, y, 64, 20).build());
@@ -89,14 +93,11 @@ public final class FlightPlanMapScreen extends Screen {
         List<int[]> points = new ArrayList<>();
         for (NavData.Airport airport : this.data.airports) {
             points.add(new int[]{airport.x, airport.z});
-            if (airport.runway != null && airport.runway.ends != null) {
-                for (NavData.End end : airport.runway.ends) {
-                    if (end == null) {
-                        continue;
-                    }
-                    int heading = end.heading == null ? airport.runway.heading : end.heading;
-                    points.add(IlsProfile.outerPoint(end.x, end.z, heading));
-                }
+            for (RunwaySelection.Candidate candidate : RunwaySelection.candidates(airport)) {
+                int thresholdX = candidate.thresholdX(airport);
+                int thresholdZ = candidate.thresholdZ(airport);
+                points.add(new int[]{thresholdX, thresholdZ});
+                points.add(IlsProfile.outerPoint(thresholdX, thresholdZ, candidate.heading()));
             }
         }
         for (NavData.Navaid navaid : this.data.navaids) {
@@ -301,47 +302,101 @@ public final class FlightPlanMapScreen extends Screen {
     }
 
     private void drawApproachReferences(GuiGraphicsExtractor graphics) {
+        ApproachNavaids.Match planned = this.currentArrivalMatch();
+        boolean hasArrival = this.draft.arrival != null;
         for (NavData.Airport airport : this.data.airports) {
-            if (airport.runway == null || airport.runway.ends == null) {
-                continue;
-            }
             boolean plannedArrival = airport.id.equals(this.draft.arrival);
-            boolean labelled = true;
-            for (NavData.End end : airport.runway.ends) {
-                if (end == null) {
+            boolean labelOuter = plannedArrival || !hasArrival;
+            for (NavData.Runway runway : airport.runways) {
+                if (runway == null) {
                     continue;
                 }
-                int heading = end.heading == null ? airport.runway.heading : end.heading;
-                int[] outer = IlsProfile.outerPoint(end.x, end.z, heading);
-                int[] inner = IlsProfile.innerPoint(end.x, end.z, heading);
-                if (plannedArrival) {
-                    this.line(graphics,
-                            (int) Math.round(this.screenX(end.x)),
-                            (int) Math.round(this.screenY(end.z)),
-                            (int) Math.round(this.screenX(outer[0])),
-                            (int) Math.round(this.screenY(outer[1])),
-                            0x557FE0C0);
+                this.drawRunwayLine(graphics, runway, planned, plannedArrival);
+                List<NavData.End> ends = new ArrayList<>();
+                if (runway.ends != null) {
+                    for (NavData.End end : runway.ends) {
+                        if (end != null) {
+                            ends.add(end);
+                        }
+                    }
                 }
-                this.drawReferenceMarker(graphics, outer[0], outer[1],
-                        end.displayName() + " 外", labelled, plannedArrival);
-                this.drawReferenceMarker(graphics, inner[0], inner[1],
-                        end.displayName() + " 内", labelled, plannedArrival);
+                if (ends.isEmpty()) {
+                    this.drawReferencePair(graphics, airport, runway, null, planned, plannedArrival,
+                            labelOuter, !hasArrival);
+                } else {
+                    for (NavData.End end : ends) {
+                        this.drawReferencePair(graphics, airport, runway, end, planned, plannedArrival,
+                                labelOuter, false);
+                    }
+                }
             }
         }
     }
 
+    private void drawRunwayLine(GuiGraphicsExtractor graphics, NavData.Runway runway,
+                                ApproachNavaids.Match planned, boolean plannedArrival) {
+        List<NavData.End> ends = new ArrayList<>();
+        if (runway.ends != null) {
+            for (NavData.End end : runway.ends) {
+                if (end != null) {
+                    ends.add(end);
+                }
+            }
+        }
+        if (ends.size() < 2) {
+            return;
+        }
+        boolean selectedRunway = plannedArrival && planned.hasRunway() && planned.runway() == runway;
+        int color = selectedRunway ? 0xFF7FE0C0 : plannedArrival ? 0xCC5C8A86 : 0xAA394B56;
+        this.line(graphics,
+                (int) Math.round(this.screenX(ends.get(0).x)),
+                (int) Math.round(this.screenY(ends.get(0).z)),
+                (int) Math.round(this.screenX(ends.get(1).x)),
+                (int) Math.round(this.screenY(ends.get(1).z)),
+                color);
+    }
+
+    private void drawReferencePair(GuiGraphicsExtractor graphics, NavData.Airport airport,
+                                   NavData.Runway runway, NavData.End end,
+                                   ApproachNavaids.Match planned, boolean plannedArrival,
+                                   boolean labelOuter, boolean labelInnerFallback) {
+        RunwaySelection.Candidate candidate = new RunwaySelection.Candidate(runway, end);
+        int heading = candidate.heading();
+        int thresholdX = candidate.thresholdX(airport);
+        int thresholdZ = candidate.thresholdZ(airport);
+        int[] outer = IlsProfile.outerPoint(thresholdX, thresholdZ, heading);
+        int[] inner = IlsProfile.innerPoint(thresholdX, thresholdZ, heading);
+        boolean selected = end != null && plannedArrival && planned.hasRunway()
+                && planned.runway() == runway && planned.end() == end;
+        String runwayLabel = RunwaySelection.runwayLabel(airport, runway);
+        String endSuffix = end == null ? "" : " " + end.displayName();
+        if (plannedArrival) {
+            this.line(graphics,
+                    (int) Math.round(this.screenX(thresholdX)),
+                    (int) Math.round(this.screenY(thresholdZ)),
+                    (int) Math.round(this.screenX(outer[0])),
+                    (int) Math.round(this.screenY(outer[1])),
+                    selected ? 0xAAFFB347 : 0x557FE0C0);
+        }
+        int color = selected ? 0xFFFFD27F : plannedArrival ? 0xFF7FE0C0 : 0xFF56717C;
+        boolean labelInner = labelInnerFallback || (plannedArrival && selected);
+        this.drawReferenceMarker(graphics, outer[0], outer[1],
+                labelOuter ? runwayLabel + endSuffix + " 外" : null, color);
+        this.drawReferenceMarker(graphics, inner[0], inner[1],
+                labelInner ? runwayLabel + endSuffix + " 内" : null, color);
+    }
+
     private void drawReferenceMarker(GuiGraphicsExtractor graphics, int worldX, int worldZ, String label,
-                                     boolean labelled, boolean plannedArrival) {
+                                     int color) {
         int x = (int) Math.round(this.screenX(worldX));
         int y = (int) Math.round(this.screenY(worldZ));
         if (x < -30 || x > this.width + 30 || y < TOP - 30 || y > this.height - BOTTOM + 30) {
             return;
         }
-        int color = plannedArrival ? 0xFF7FE0C0 : 0xFF56717C;
         graphics.fill(x - 4, y, x + 5, y + 1, color);
         graphics.fill(x, y - 4, x + 1, y + 5, color);
-        if (labelled) {
-            this.mapLabel(graphics, label, x + 6, y - 4, color);
+        if (label != null) {
+            this.mapLabel(graphics, label, x + 6, y + 5, color);
         }
     }
 
@@ -418,43 +473,105 @@ public final class FlightPlanMapScreen extends Screen {
     }
 
     /**
-     * Records the arrival airport and, when its near runway end has a bound navaid,
-     * appends that navaid as the last plan waypoint automatically. The near end is
-     * chosen from the route: the last waypoint the pilot selected before the airport
-     * (or the departure airport when the plan has no waypoints). Airports without
+     * Records the arrival airport and, when the route-selected runway end has a bound navaid,
+     * appends that navaid as the last plan waypoint automatically. The end is chosen from the
+     * route: the last waypoint the pilot selected before the airport (or the departure airport
+     * when the plan has no waypoints). Every runway of the airport is searched. The explicit
+     * landing-end fields stay empty until the pilot cycles them with the button; airports without
      * runway ends or without a usable binding keep the old manual selection flow.
      */
     private void selectArrival(NavData.Airport airport) {
         this.removeAutoApproachNavaid();
         this.draft.arrival = airport.id;
-        NavData.Navaid lastWaypoint = null;
-        if (!this.draft.navaids.isEmpty()) {
-            lastWaypoint = this.data.navaid(this.draft.navaids.get(this.draft.navaids.size() - 1));
-        }
+        this.draft.clearLandingEnd();
+        NavData.Navaid lastWaypoint = this.lastWaypoint();
         NavData.Airport departure = this.data.airport(this.draft.departure);
         ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
                 airport, this.data, lastWaypoint, departure);
+        this.applyLandingEnd(airport, match, "落地机场：" + airport.displayName(), false);
+    }
+
+    private NavData.Navaid lastWaypoint() {
+        if (this.draft.navaids == null || this.draft.navaids.isEmpty()) {
+            return null;
+        }
+        return this.data.navaid(this.draft.navaids.get(this.draft.navaids.size() - 1));
+    }
+
+    private ApproachNavaids.Match currentArrivalMatch() {
+        NavData.Airport arrival = this.data.airport(this.draft.arrival);
+        if (arrival == null) {
+            return new ApproachNavaids.Match(null, null, null);
+        }
+        NavData.Airport departure = this.data.airport(this.draft.departure);
+        return ApproachNavaids.resolveForChart(arrival, this.data,
+                this.draft.arrivalRunwayId, this.draft.arrivalEndId,
+                this.lastWaypoint(), departure);
+    }
+
+    /** Appends the bound approach navaid (once) and updates the status line for the chosen end. */
+    private void applyLandingEnd(NavData.Airport airport, ApproachNavaids.Match match,
+                                 String prefix, boolean explicit) {
         if (!match.hasEnd()) {
-            this.status = "落地机场：" + airport.displayName()
-                    + "（无跑道端数据，可继续手动选最后航点）";
+            this.status = prefix + "（无跑道端数据，可继续手动选最后航点）";
             return;
         }
-        String endName = match.end().displayName();
+        String endText = RunwaySelection.endLabel(airport, match.runway(), match.end());
         if (!match.hasNavaid()) {
-            this.status = "落地机场：" + airport.displayName()
-                    + "（" + endName + " 未绑定有效进近点，可继续手动选最后航点）";
+            this.status = prefix + "（" + endText + " 未绑定有效进近点，可继续手动选最后航点）";
             return;
         }
         NavData.Navaid navaid = match.navaid();
         if (this.draft.navaids.contains(navaid.id)) {
-            this.status = "落地机场：" + airport.displayName()
-                    + "，近端进近点 " + navaid.displayName() + " 已在计划中（" + endName + "）";
+            this.status = prefix + "（" + endText + "，进近点 " + navaid.displayName() + " 已在计划中）";
             return;
         }
         this.draft.navaids.add(navaid.id);
         this.autoApproachNavaid = navaid.id;
-        this.status = "落地机场：" + airport.displayName()
-                + "，已自动加入近端进近点 " + navaid.displayName() + "（" + endName + "）";
+        this.status = prefix + "（" + endText + "，已自动加入"
+                + (explicit ? "进近点 " : "近端进近点 ") + navaid.displayName() + "）";
+    }
+
+    /** Cycles the arrival airport's landing runway end and saves the explicit choice in the draft. */
+    private void cycleLandingEnd() {
+        NavData.Airport airport = this.data.airport(this.draft.arrival);
+        if (airport == null) {
+            this.status = "先选择落地机场，再选择落地端";
+            return;
+        }
+        List<RunwaySelection.Candidate> ends = RunwaySelection.endCandidates(airport);
+        if (ends.isEmpty()) {
+            this.status = "落地机场 " + airport.displayName() + " 没有跑道端数据";
+            return;
+        }
+        RunwaySelection.Candidate current = RunwaySelection.explicit(
+                airport, this.draft.arrivalRunwayId, this.draft.arrivalEndId);
+        if (current == null) {
+            current = this.autoCandidate(airport);
+        }
+        int index = -1;
+        if (current != null) {
+            for (int i = 0; i < ends.size(); i++) {
+                if (ends.get(i).equals(current)) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        RunwaySelection.Candidate next = ends.get((index + 1) % ends.size());
+        this.removeAutoApproachNavaid();
+        this.draft.arrivalRunwayId = next.runway().id;
+        this.draft.arrivalEndId = next.end().id;
+        ApproachNavaids.Match match = ApproachNavaids.resolveSelected(
+                airport, this.data, this.draft.arrivalRunwayId, this.draft.arrivalEndId);
+        this.applyLandingEnd(airport, match, "已选择落地端", true);
+    }
+
+    private RunwaySelection.Candidate autoCandidate(NavData.Airport airport) {
+        NavData.Airport departure = this.data.airport(this.draft.departure);
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                airport, this.data, this.lastWaypoint(), departure);
+        return match.hasEnd() ? new RunwaySelection.Candidate(match.runway(), match.end()) : null;
     }
 
     /** Removes the automatically appended waypoint, but only while it is still the last one. */
@@ -472,6 +589,7 @@ public final class FlightPlanMapScreen extends Screen {
     private void undo() {
         if (this.draft.arrival != null) {
             this.draft.arrival = null;
+            this.draft.clearLandingEnd();
             this.removeAutoApproachNavaid();
         } else if (!this.draft.navaids.isEmpty()) {
             this.draft.navaids.remove(this.draft.navaids.size() - 1);
@@ -491,6 +609,11 @@ public final class FlightPlanMapScreen extends Screen {
         if (!this.draft.isComplete()) {
             this.status = "需要：起飞机场 → 落地机场（导航点可选）";
             return;
+        }
+        NavData.Airport arrival = this.data.airport(this.draft.arrival);
+        if (arrival != null && this.draft.hasLandingEnd()
+                && RunwaySelection.explicit(arrival, this.draft.arrivalRunwayId, this.draft.arrivalEndId) == null) {
+            this.draft.clearLandingEnd();
         }
         if (!this.draft.referencesValidData(this.data)) {
             this.status = "有导航点已不在当前数据中，请重新选择";

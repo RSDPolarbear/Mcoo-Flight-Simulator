@@ -4,6 +4,7 @@ import dev.betterelytra.BetterElytraFlightClient;
 import dev.betterelytra.flightplan.IlsController;
 import dev.betterelytra.flightplan.PlanManager;
 import dev.betterelytra.flightplan.RoutePlan;
+import dev.betterelytra.flightplan.RunwaySelection;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.betterelytra.map.TerrainTileStore;
 import dev.betterelytra.nav.NavData;
@@ -42,6 +43,11 @@ public final class EfbScreen extends Screen {
     private final boolean[][] checked = new boolean[CHECK_TITLES.length][8];
     private int tab;
     private int checkCategory;
+    /** Airport-page runway focus: paging only changes the display, never the plan. */
+    private String runwayFocusKey;
+    private int runwayFocusIndex;
+    private int[] runwayPrevButton;
+    private int[] runwayNextButton;
 
     public EfbScreen(Screen parent) {
         this(parent, 0);
@@ -345,6 +351,8 @@ public final class EfbScreen extends Screen {
     }
 
     private void drawAirport(GuiGraphicsExtractor graphics, int x, int y, int w, int bottom) {
+        this.runwayPrevButton = null;
+        this.runwayNextButton = null;
         RoutePlan plan = PlanManager.current();
         NavData.Airport airport = plan == null ? null : NavDataStore.data().airport(plan.arrival);
         if (airport == null) {
@@ -353,33 +361,34 @@ public final class EfbScreen extends Screen {
             this.action(graphics, "打开航图");
             return;
         }
-        if (airport.runway == null || airport.runway.ends == null || airport.runway.ends.isEmpty()) {
+        List<NavData.Runway> runways = this.airportRunways(airport);
+        if (runways.isEmpty()) {
             this.text(graphics, "没有跑道数据；盲降将使用最后航段航向。", x, y + 68, 0xFF9FB4C2, w);
-            this.text(graphics, "决断高度默认 " + (airport.runway == null ? 10 : airport.runway.decisionHeight) + " 格。",
-                    x, y + 86, 0xFF9FB4C2, w);
+            this.text(graphics, "决断高度默认 10 格；下滑道固定 3°。", x, y + 86, 0xFF9FB4C2, w);
             this.action(graphics, "打开航图");
             return;
         }
 
+        RunwaySelection.Candidate planned = this.plannedLandingEnd(airport, plan);
+        boolean explicit = RunwaySelection.explicit(
+                airport, plan.arrivalRunwayId, plan.arrivalEndId) != null;
+        String key = this.runwayFocusKey(airport, plan);
+        if (!key.equals(this.runwayFocusKey)) {
+            this.runwayFocusKey = key;
+            this.runwayFocusIndex = planned == null
+                    ? 0 : Math.max(0, RunwaySelection.runwayIndex(airport, planned.runway()));
+        }
+        if (this.runwayFocusIndex < 0 || this.runwayFocusIndex >= runways.size()) {
+            this.runwayFocusIndex = 0;
+        }
+        NavData.Runway focused = runways.get(this.runwayFocusIndex);
+        String mode = explicit ? "显式" : "自动";
+        String plannedLabel = planned == null ? "未指定"
+                : planned.end() != null ? planned.end().displayName() + "（" + mode + "）"
+                : RunwaySelection.endLabel(airport, planned.runway(), null);
+
         if (this.compact()) {
-            this.text(graphics, "落地机场", x, y, 0xFFFFD27F, w);
-            this.text(graphics, airport.displayName(), x, y + 15, 0xFFEAF2F8, w);
-            this.text(graphics, "ID " + airport.id + "  X " + airport.x + "  Z " + airport.z
-                    + "  Y " + airport.elevation, x, y + 30, 0xFF9FB4C2, w);
-            int max = Math.min(2, airport.runway.ends.size());
-            for (int i = 0; i < max; i++) {
-                NavData.End end = airport.runway.ends.get(i);
-                if (end != null) {
-                    String heading = end.heading == null ? "自动" : end.heading + "°";
-                    this.text(graphics, end.displayName() + "  X" + end.x + " Z" + end.z
-                            + " 进近 " + heading, x, y + 48 + i * 14, 0xFFD8E4EC, w);
-                }
-            }
-            this.text(graphics, "DH " + airport.runway.decisionHeight
-                            + "  ·  外 400 / 内 100  ·  3°",
-                    x, y + 78, 0xFFFFD27F, w);
-            this.text(graphics, "捕获 150–600 · 横向 ≤120 · 航向差 ≤40°",
-                    x, y + 94, 0xFF9FB4C2, w);
+            this.drawCompactAirport(graphics, x, y, w, airport, runways, focused, planned, plannedLabel);
             this.action(graphics, "打开航图");
             return;
         }
@@ -391,37 +400,202 @@ public final class EfbScreen extends Screen {
                 x, y + 39, 0xFF9FB4C2, w);
 
         int row = y + 64;
-        this.card(graphics, x, row, w, 92, "RUNWAY / ILS");
-        row += 24;
-        if (airport.runway == null || airport.runway.ends == null || airport.runway.ends.isEmpty()) {
-            this.text(graphics, "没有跑道数据；盲降将使用最后航段航向。", x + 10, row, 0xFF9FB4C2, w - 20);
-            this.text(graphics, "决断高度默认 " + (airport.runway == null ? 10 : airport.runway.decisionHeight) + " 格。",
-                    x + 10, row + 18, 0xFF9FB4C2, w - 20);
+        int cardHeight = 136;
+        this.card(graphics, x, row, w, cardHeight, "RUNWAY / ILS");
+        this.drawRunwayPager(graphics, x, row + 8, w, runways.size(), this.runwayFocusIndex);
+        int lineY = row + 27;
+        this.text(graphics, "跑道 " + (this.runwayFocusIndex + 1) + "/" + runways.size() + "  "
+                        + RunwaySelection.runwayLabel(airport, focused) + "  ·  计划落地端 " + plannedLabel,
+                x + 10, lineY, 0xFFEAF2F8, w - 20);
+        this.text(graphics, "全部跑道：" + this.runwaySummary(airport, runways),
+                x + 10, lineY + 18, 0xFF9FB4C2, w - 20);
+        int endY = lineY + 38;
+        List<NavData.End> ends = this.runwayEnds(focused);
+        if (ends.isEmpty()) {
+            this.text(graphics, "旧单端数据：进近航向 " + Math.floorMod(focused.heading, 360) + "°",
+                    x + 10, endY, 0xFFD8E4EC, w - 20);
+            endY += 18;
         } else {
-            int max = Math.min(2, airport.runway.ends.size());
-            for (int i = 0; i < max; i++) {
-                NavData.End end = airport.runway.ends.get(i);
-                if (end == null) {
-                    continue;
-                }
+            for (int i = 0; i < ends.size() && i < 2; i++) {
+                NavData.End end = ends.get(i);
+                boolean selected = planned != null && planned.runway() == focused
+                        && planned.end() == end;
                 String heading = end.heading == null ? "自动" : end.heading + "°";
-                this.text(graphics, end.displayName() + "  X " + end.x + "  Z " + end.z
-                                + "  Y " + end.elevation + "  进近 " + heading,
-                        x + 10, row + i * 19, 0xFFEAF2F8, w - 20);
+                String binding = end.approachNavaid == null || end.approachNavaid.isBlank()
+                        ? "未绑定" : "→" + end.approachNavaid;
+                String line = (selected ? "★ " : "  ") + end.displayName()
+                        + "  X" + end.x + " Z" + end.z + " Y" + end.elevation
+                        + "  进近 " + heading + "  " + binding;
+                this.text(graphics, line, x + 10, endY + i * 18,
+                        selected ? 0xFFFFD27F : 0xFFD8E4EC, w - 20);
             }
-            this.text(graphics, "决断高度 " + airport.runway.decisionHeight
-                            + " 格  ·  外指点 400 / 内指点 100 格",
-                    x + 10, row + max * 19 + 4, 0xFFFFD27F, w - 20);
+            endY += Math.min(2, ends.size()) * 18;
         }
+        String glide = Math.abs(focused.glideslope - 3.0f) > 0.01f
+                ? "下滑道 3°（固定；记录值 " + focused.glideslope + "° 不生效）"
+                : "下滑道 3°（固定）";
+        this.text(graphics, "DH " + focused.decisionHeight + " 格  ·  " + glide
+                        + "  ·  外 400 / 内 100",
+                x + 10, endY + 4, 0xFFFFD27F, w - 20);
 
-        int footer = y + 174;
+        int footer = row + cardHeight + 8;
+        this.drawAirportApproachCard(graphics, x, footer, w, bottom);
+        this.action(graphics, "打开航图");
+    }
+
+    private void drawCompactAirport(GuiGraphicsExtractor graphics, int x, int y, int w,
+                                    NavData.Airport airport, List<NavData.Runway> runways,
+                                    NavData.Runway focused, RunwaySelection.Candidate planned,
+                                    String plannedLabel) {
+        this.text(graphics, "落地机场", x, y, 0xFFFFD27F, w);
+        this.text(graphics, airport.displayName(), x, y + 15, 0xFFEAF2F8, w);
+        this.text(graphics, "ID " + airport.id + "  X " + airport.x + "  Z " + airport.z
+                + "  Y " + airport.elevation, x, y + 30, 0xFF9FB4C2, w);
+        this.text(graphics, "跑道 " + (this.runwayFocusIndex + 1) + "/" + runways.size() + "  "
+                        + RunwaySelection.runwayLabel(airport, focused) + " · 端 " + plannedLabel,
+                x, y + 44, 0xFFEAF2F8, w - 84);
+        this.drawRunwayPager(graphics, x, y + 44, w, runways.size(), this.runwayFocusIndex);
+        int endY = y + 58;
+        List<NavData.End> ends = this.runwayEnds(focused);
+        if (ends.isEmpty()) {
+            this.text(graphics, "旧单端：" + Math.floorMod(focused.heading, 360) + "°",
+                    x, endY, 0xFFD8E4EC, w);
+            endY += 14;
+        } else {
+            for (int i = 0; i < ends.size() && i < 2; i++) {
+                NavData.End end = ends.get(i);
+                boolean selected = planned != null && planned.runway() == focused
+                        && planned.end() == end;
+                String heading = end.heading == null ? "自动" : end.heading + "°";
+                String line = (selected ? "★ " : "  ") + end.displayName()
+                        + "  X" + end.x + " Z" + end.z + " 进近 " + heading;
+                this.text(graphics, line, x, endY + i * 14,
+                        selected ? 0xFFFFD27F : 0xFFD8E4EC, w);
+            }
+            endY += Math.min(2, ends.size()) * 14;
+        }
+        this.text(graphics, "全部跑道：" + this.runwaySummary(airport, runways),
+                x, endY + 2, 0xFF9FB4C2, w);
+        endY += 16;
+        String glide = Math.abs(focused.glideslope - 3.0f) > 0.01f
+                ? "下滑道 3°（固定；记录 " + focused.glideslope + "° 不生效）"
+                : "下滑道 3°（固定）";
+        this.text(graphics, "DH " + focused.decisionHeight + " · " + glide + " · 外400/内100",
+                x, endY, 0xFFFFD27F, w);
+        this.text(graphics, "捕获 150–600 · 横向 ≤120 · 航向差 ≤40°",
+                x, endY + 15, 0xFF9FB4C2, w);
+    }
+
+    private void drawAirportApproachCard(GuiGraphicsExtractor graphics, int x, int footer, int w,
+                                         int bottom) {
         this.card(graphics, x, footer, w, Math.min(94, bottom - footer - 26), "APPROACH");
         int fy = footer + 26;
         this.text(graphics, "捕获范围 150–600 格  ·  横向 ≤120  ·  航向差 ≤40°",
                 x + 10, fy, 0xFF9FB4C2, w - 20);
-        this.text(graphics, "下滑道 3°  ·  外指点 400  ·  内指点 100  ·  到 DH 人工拉平",
+        this.text(graphics, "下滑道 3°（固定）  ·  外指点 400  ·  内指点 100  ·  到 DH 人工拉平",
                 x + 10, fy + 20, 0xFF9FB4C2, w - 20);
-        this.action(graphics, "打开航图");
+    }
+
+    private void drawRunwayPager(GuiGraphicsExtractor graphics, int x, int y, int width,
+                                 int count, int focus) {
+        if (count <= 1) {
+            return;
+        }
+        int prevX = x + width - 76;
+        int nextX = x + width - 16;
+        graphics.text(this.font, "<", prevX, y, 0xFFFFD27F, true);
+        graphics.text(this.font, (focus + 1) + "/" + count, prevX + 14, y, 0xFF9FB4C2, true);
+        graphics.text(this.font, ">", nextX, y, 0xFFFFD27F, true);
+        this.runwayPrevButton = new int[]{prevX - 4, y - 3, prevX + 12, y + 15};
+        this.runwayNextButton = new int[]{nextX - 4, y - 3, nextX + 14, y + 15};
+    }
+
+    private boolean handleRunwayPagerClick(int mouseX, int mouseY) {
+        if (this.runwayPrevButton == null && this.runwayNextButton == null) {
+            return false;
+        }
+        RoutePlan plan = PlanManager.current();
+        NavData.Airport airport = plan == null ? null : NavDataStore.data().airport(plan.arrival);
+        List<NavData.Runway> runways = this.airportRunways(airport);
+        if (runways.size() <= 1) {
+            return false;
+        }
+        if (this.inside(this.runwayPrevButton, mouseX, mouseY)) {
+            this.runwayFocusIndex = Math.floorMod(this.runwayFocusIndex - 1, runways.size());
+            return true;
+        }
+        if (this.inside(this.runwayNextButton, mouseX, mouseY)) {
+            this.runwayFocusIndex = Math.floorMod(this.runwayFocusIndex + 1, runways.size());
+            return true;
+        }
+        return false;
+    }
+
+    private boolean inside(int[] rect, int mouseX, int mouseY) {
+        return rect != null && mouseX >= rect[0] && mouseX <= rect[2]
+                && mouseY >= rect[1] && mouseY <= rect[3];
+    }
+
+    private RunwaySelection.Candidate plannedLandingEnd(NavData.Airport airport, RoutePlan plan) {
+        if (airport == null || plan == null) {
+            return null;
+        }
+        RunwaySelection.Candidate explicit = RunwaySelection.explicit(
+                airport, plan.arrivalRunwayId, plan.arrivalEndId);
+        if (explicit != null) {
+            return explicit;
+        }
+        NavData.Navaid lastWaypoint = null;
+        if (plan.navaids != null && !plan.navaids.isEmpty()) {
+            lastWaypoint = NavDataStore.data().navaid(plan.navaids.get(plan.navaids.size() - 1));
+        }
+        NavData.Airport departure = plan.departure == null
+                ? null : NavDataStore.data().airport(plan.departure);
+        return RunwaySelection.fromRoute(airport, lastWaypoint, departure);
+    }
+
+    private String runwayFocusKey(NavData.Airport airport, RoutePlan plan) {
+        String navaids = plan == null || plan.navaids == null ? "" : String.join(",", plan.navaids);
+        return airport.id + "|" + (plan == null ? "" : plan.createdAt) + "|"
+                + (plan == null ? "" : plan.departure) + "|"
+                + (plan == null ? "" : plan.arrival) + "|"
+                + (plan == null || plan.arrivalRunwayId == null ? "" : plan.arrivalRunwayId) + "|"
+                + (plan == null || plan.arrivalEndId == null ? "" : plan.arrivalEndId) + "|" + navaids;
+    }
+
+    private List<NavData.Runway> airportRunways(NavData.Airport airport) {
+        List<NavData.Runway> result = new ArrayList<>();
+        if (airport != null && airport.runways != null) {
+            for (NavData.Runway runway : airport.runways) {
+                if (runway != null) {
+                    result.add(runway);
+                }
+            }
+        }
+        return result;
+    }
+
+    private List<NavData.End> runwayEnds(NavData.Runway runway) {
+        List<NavData.End> result = new ArrayList<>();
+        if (runway != null && runway.ends != null) {
+            for (NavData.End end : runway.ends) {
+                if (end != null) {
+                    result.add(end);
+                }
+            }
+        }
+        return result;
+    }
+
+    private String runwaySummary(NavData.Airport airport, List<NavData.Runway> runways) {
+        StringBuilder builder = new StringBuilder();
+        for (NavData.Runway runway : runways) {
+            if (builder.length() > 0) {
+                builder.append(" / ");
+            }
+            builder.append(RunwaySelection.runwayLabel(airport, runway));
+        }
+        return builder.toString();
     }
 
     private void drawChecklists(GuiGraphicsExtractor graphics, int x, int y, int w, int bottom) {
@@ -627,6 +801,9 @@ public final class EfbScreen extends Screen {
                     this.tab = i;
                     return true;
                 }
+            }
+            if (this.tab == 2 && this.handleRunwayPagerClick(mx, my)) {
+                return true;
             }
             if ((this.tab == 1 || this.tab == 2)
                     && mx >= this.actionX() && mx <= this.actionX() + this.actionW()

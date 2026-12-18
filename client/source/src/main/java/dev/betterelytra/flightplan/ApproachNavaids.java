@@ -2,25 +2,26 @@ package dev.betterelytra.flightplan;
 
 import dev.betterelytra.nav.NavData;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
  * Picks the runway end the pilot is approaching and resolves the navaid bound to it.
  *
  * <p>The flight-plan chart appends that navaid as the last plan waypoint, so the pilot no
- * longer has to pick the final approach point by hand. Everything here is pure data logic
- * (no Minecraft classes) so it can be unit-tested.</p>
+ * longer has to pick the final approach point by hand. All runways of the arrival airport are
+ * searched. Everything here is pure data logic (no Minecraft classes) so it can be unit-tested.</p>
  */
 public final class ApproachNavaids {
     private ApproachNavaids() {
     }
 
     /**
-     * One end/binding pair. {@code end} is null when the airport has no runway ends;
+     * One runway/end/binding triple. {@code end} is null when the airport has no runway ends;
      * {@code navaid} is null when the end exists but has no usable binding.
      */
-    public record Match(NavData.End end, NavData.Navaid navaid) {
+    public record Match(NavData.Runway runway, NavData.End end, NavData.Navaid navaid) {
+        public boolean hasRunway() {
+            return this.runway != null;
+        }
+
         public boolean hasEnd() {
             return this.end != null;
         }
@@ -35,32 +36,42 @@ public final class ApproachNavaids {
      *                   back to the first (editor order) runway end.
      */
     public static Match resolve(NavData.Airport arrival, NavData data, boolean useNearest, double x, double z) {
-        NavData.End end = selectEnd(arrival, useNearest, x, z);
-        if (end == null) {
-            return new Match(null, null);
-        }
-        String id = end.approachNavaid;
-        NavData.Navaid navaid = id == null || id.isBlank() || data == null
-                ? null
-                : data.navaid(id.trim());
-        return new Match(end, navaid);
+        RunwaySelection.Candidate candidate = useNearest
+                ? RunwaySelection.nearestEnd(arrival, x, z)
+                : RunwaySelection.firstEnd(arrival);
+        return match(candidate, data);
+    }
+
+    /** Resolves an explicitly selected landing runway end (saved in the plan). */
+    public static Match resolveSelected(NavData.Airport arrival, NavData data,
+                                        String runwayId, String endId) {
+        return match(RunwaySelection.explicit(arrival, runwayId, endId), data);
     }
 
     /**
      * Resolves the runway end from the route rather than from the live player position: the end
-     * nearest to the last waypoint the pilot selected before the arrival airport wins. Without a
-     * selected waypoint the departure airport is used (direct airport-to-airport plans), and only
-     * when the route has neither does it fall back to the first editor-order end.
+     * bound to (or nearest to) the last waypoint the pilot selected before the arrival airport
+     * wins. Without a selected waypoint the departure airport is used (direct airport-to-airport
+     * plans), and only when the route has neither does it fall back to the first end in editor
+     * order.
      */
     public static Match resolveForRoute(NavData.Airport arrival, NavData data,
                                         NavData.Navaid lastWaypoint, NavData.Airport departure) {
-        if (lastWaypoint != null) {
-            return resolve(arrival, data, true, lastWaypoint.x, lastWaypoint.z);
+        return match(RunwaySelection.fromRoute(arrival, lastWaypoint, departure), data);
+    }
+
+    /**
+     * Chart rule: an explicit landing end saved in the draft wins; otherwise fall back to the
+     * route-based choice (binding of the last waypoint, then nearest end, departure, first end).
+     */
+    public static Match resolveForChart(NavData.Airport arrival, NavData data,
+                                        String runwayId, String endId,
+                                        NavData.Navaid lastWaypoint, NavData.Airport departure) {
+        RunwaySelection.Candidate explicit = RunwaySelection.explicit(arrival, runwayId, endId);
+        if (explicit != null) {
+            return match(explicit, data);
         }
-        if (departure != null) {
-            return resolve(arrival, data, true, departure.x, departure.z);
-        }
-        return resolve(arrival, data, false, 0.0, 0.0);
+        return resolveForRoute(arrival, data, lastWaypoint, departure);
     }
 
     /**
@@ -68,35 +79,17 @@ public final class ApproachNavaids {
      * or null when the airport has no ends.
      */
     public static NavData.End nearestEnd(NavData.Airport arrival, double x, double z) {
-        return selectEnd(arrival, true, x, z);
+        RunwaySelection.Candidate candidate = RunwaySelection.nearestEnd(arrival, x, z);
+        return candidate == null ? null : candidate.end();
     }
 
-    private static NavData.End selectEnd(NavData.Airport arrival, boolean useNearest, double x, double z) {
-        List<NavData.End> ends = ends(arrival);
-        if (ends.isEmpty()) {
-            return null;
+    private static Match match(RunwaySelection.Candidate candidate, NavData data) {
+        if (candidate == null || candidate.end() == null) {
+            return new Match(null, null, null);
         }
-        if (!useNearest) {
-            return ends.get(0);
-        }
-        NavData.End best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (NavData.End end : ends) {
-            double dx = x - end.x;
-            double dz = z - end.z;
-            double distance = dx * dx + dz * dz;
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = end;
-            }
-        }
-        return best;
-    }
-
-    private static List<NavData.End> ends(NavData.Airport arrival) {
-        if (arrival == null || arrival.runway == null || arrival.runway.ends == null) {
-            return List.of();
-        }
-        return arrival.runway.ends.stream().filter(end -> end != null).collect(Collectors.toList());
+        NavData.End end = candidate.end();
+        String id = end.approachNavaid == null ? null : end.approachNavaid.trim();
+        NavData.Navaid navaid = id == null || id.isEmpty() || data == null ? null : data.navaid(id);
+        return new Match(candidate.runway(), end, navaid);
     }
 }

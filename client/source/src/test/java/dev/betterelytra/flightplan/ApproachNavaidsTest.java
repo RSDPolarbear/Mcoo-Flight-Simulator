@@ -14,17 +14,35 @@ class ApproachNavaidsTest {
         NavData.Airport airport = new NavData.Airport("JXS", "Jinxi", -1637, 669, -61);
         airport.approachSpeed = 25;
         NavData.Runway runway = new NavData.Runway(0, 3.0f, 8);
+        runway.id = "R1";
+        runway.name = "09/27";
         NavData.End south = new NavData.End("南端", -1637, 769, -61, 0);
+        south.id = "S";
         south.approachNavaid = "JXSS1";
         NavData.End north = new NavData.End("北端", -1637, 569, -61, 180);
+        north.id = "N";
         north.approachNavaid = "JXSN1";
         runway.ends.add(south);
         runway.ends.add(north);
-        airport.runway = runway;
+        airport.runways.add(runway);
         data.airports.add(airport);
         data.navaids.add(new NavData.Navaid("JXSN1", "JXSN1", -1637, 70, -21));
         data.navaids.add(new NavData.Navaid("JXSS1", "JXSS1", -1637, 1269, -21));
         return data;
+    }
+
+    private static NavData.Runway diagonalRunway() {
+        NavData.Runway runway = new NavData.Runway(45, 3.0f, 10);
+        runway.id = "R2";
+        runway.name = "04/22";
+        NavData.End a = new NavData.End("04", -1500, 1000, -61, 45);
+        a.id = "A";
+        a.approachNavaid = "DIAG1";
+        NavData.End b = new NavData.End("22", -1400, 1100, -61, 225);
+        b.id = "B";
+        runway.ends.add(a);
+        runway.ends.add(b);
+        return runway;
     }
 
     @Test
@@ -36,6 +54,7 @@ class ApproachNavaidsTest {
 
         assertEquals("北端", match.end().displayName());
         assertEquals("JXSN1", match.navaid().id);
+        assertEquals("R1", match.runway().id);
     }
 
     @Test
@@ -81,6 +100,7 @@ class ApproachNavaidsTest {
 
         assertNull(match.end());
         assertNull(match.navaid());
+        assertNull(match.runway());
         assertFalse(match.hasEnd());
         assertFalse(match.hasNavaid());
     }
@@ -90,13 +110,15 @@ class ApproachNavaidsTest {
         NavData data = new NavData();
         NavData.Airport airport = new NavData.Airport("JXS", "Jinxi", -1637, 669, -61);
         NavData.Runway runway = new NavData.Runway(0, 3.0f, 8);
+        runway.id = "R1";
         runway.ends.add(new NavData.End("南端", -1637, 769, -61, 0));
-        airport.runway = runway;
+        airport.runways.add(runway);
         data.airports.add(airport);
 
         ApproachNavaids.Match match = ApproachNavaids.resolve(airport, data, true, -1637, 900);
 
         assertTrue(match.hasEnd());
+        assertTrue(match.hasRunway());
         assertFalse(match.hasNavaid());
         assertNull(match.navaid());
     }
@@ -116,7 +138,7 @@ class ApproachNavaidsTest {
     @Test
     void bindingIsTrimmedBeforeLookup() {
         NavData data = dataWithBothEndsBound();
-        data.airport("JXS").runway.ends.get(1).approachNavaid = "  JXSN1  ";
+        data.airport("JXS").runways.get(0).ends.get(1).approachNavaid = "  JXSN1  ";
 
         ApproachNavaids.Match match = ApproachNavaids.resolve(
                 data.airport("JXS"), data, true, -1637, 500);
@@ -193,5 +215,47 @@ class ApproachNavaidsTest {
 
         assertNull(match.end());
         assertNull(match.navaid());
+    }
+
+    @Test
+    void nearestEndSearchesEveryRunway() {
+        NavData data = dataWithBothEndsBound();
+        NavData.Airport airport = data.airport("JXS");
+        airport.runways.add(diagonalRunway());
+        data.navaids.add(new NavData.Navaid("DIAG1", "DIAG1", -1500, 1000, 300));
+
+        ApproachNavaids.Match match = ApproachNavaids.resolve(airport, data, true, -1500, 1000);
+
+        assertEquals("R2", match.runway().id);
+        assertEquals("04", match.end().displayName());
+        assertEquals("DIAG1", match.navaid().id);
+    }
+
+    @Test
+    void boundNavaidWinsOverAHostileNearestEndAcrossRunways() {
+        NavData data = dataWithBothEndsBound();
+        NavData.Airport airport = data.airport("JXS");
+        airport.runways.add(diagonalRunway());
+        data.navaids.add(new NavData.Navaid("DIAG1", "DIAG1", -1637, 900, 300));
+        NavData.Navaid last = data.navaid("DIAG1");
+        // The waypoint sits closer to the south end, but it is bound to the diagonal runway.
+        ApproachNavaids.Match match = ApproachNavaids.resolveForRoute(
+                airport, data, last, null);
+
+        assertEquals("R2", match.runway().id);
+        assertEquals("04", match.end().displayName());
+        assertEquals("DIAG1", match.navaid().id);
+    }
+
+    @Test
+    void explicitSelectionBeatsTheRouteEnd() {
+        NavData data = dataWithBothEndsBound();
+        NavData.Airport airport = data.airport("JXS");
+
+        ApproachNavaids.Match match = ApproachNavaids.resolveForChart(
+                airport, data, "R1", "N", data.navaid("JXSS1"), null);
+
+        assertEquals("北端", match.end().displayName());
+        assertEquals("JXSN1", match.navaid().id);
     }
 }
