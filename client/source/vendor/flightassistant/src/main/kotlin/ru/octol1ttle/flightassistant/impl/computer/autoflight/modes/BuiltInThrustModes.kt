@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component
 import ru.octol1ttle.flightassistant.FAMcooMode
 import ru.octol1ttle.flightassistant.api.autoflight.ControlInput
 import ru.octol1ttle.flightassistant.api.computer.ComputerBus
-import ru.octol1ttle.flightassistant.api.util.FATickCounter
 import ru.octol1ttle.flightassistant.impl.computer.autoflight.AutoFlightComputer
 import ru.octol1ttle.flightassistant.impl.computer.autoflight.FlightPlanComputer
 import ru.octol1ttle.flightassistant.impl.computer.autoflight.FlightPlanComputer.FlightPhase
@@ -101,20 +100,17 @@ data class SpeedThrustMode(override val targetSpeed: Int, override val textOverr
             // tells us what that minimum is.
             target = maxOf(target, stallSpeed * APPROACH_STALL_MARGIN)
         }
-        val currentThrust: Float = computers.thrust.current
         // Use horizontal speed: the 3D velocity picks up the climb/descent component and makes the
         // speed loop fight the vertical mode during the approach.
         val currentSpeed: Double = computers.data.velocityPerSecond.horizontalDistance()
-        val error: Double = target - currentSpeed
-        if (abs(error) < SPEED_DEADBAND) {
-            return ControlInput(currentThrust, speedText())
-        }
-        val correction: Double = (error * FATickCounter.TICK_TIME.pow(1.5f))
-            .coerceIn(-SPEED_COMMAND_SLEW, SPEED_COMMAND_SLEW)
-        return ControlInput(
-            (currentThrust + correction).toFloat().coerceIn(0.0f, 1.0f),
-            speedText()
+        val command = computers.autoflight.updateApproachSpeedHold(
+            target,
+            currentSpeed,
+            computers.thrust.current,
+            FAMcooMode.vehicleState.enginePower,
+            FAMcooMode.vehicleState.engineSpeed
         )
+        return ControlInput(command, speedText())
     }
 
     private fun speedText(): Component {
@@ -171,10 +167,6 @@ data class SpeedThrustMode(override val targetSpeed: Int, override val textOverr
     }
 
     private companion object {
-        /** Speed error band where the current thrust is simply held. */
-        const val SPEED_DEADBAND: Double = 0.8
-        /** Maximum thrust change per tick from the speed loop. */
-        const val SPEED_COMMAND_SLEW: Double = 0.08
         /** Approach speed floor as a multiple of the pack stall speed. */
         const val APPROACH_STALL_MARGIN: Double = 1.2
     }

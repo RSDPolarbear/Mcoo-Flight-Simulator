@@ -152,6 +152,17 @@ Mcoo Flight Simulator jar.
       由平台的自由视角驱动、飞机由控制 provider 驱动，转头不是「飞行员抢操纵」，旧逻辑会先把视角
       锁住、转够 20°/40° 后断开 AP（`alert = true`）。
     - 重新构建并更新 `artifact/`（1,249,438 B）；主工程 26.14.3 并入。
+17. **26.15.3 进近推力平滑**：
+    - `AutoFlightComputer`：新增进近速度保持状态与 `updateApproachSpeedHold()`。速度环改为推力
+      空间 I+D：`T = 引擎目标²`，`dT/dt = k_i·(目标速度 − 水平速度) − k_d·速度变化率`；
+      `k_i = 0.35² / k_t`、`k_d = (2·1.0·0.35 − 0.12) / k_t`，`k_t` 取 FMTM 公开
+      `VehicleFlightParams.engineSpeed()` × 500（缺失时回退 50）；速度变化率按 10 Hz 遥测
+      计算并低通；死区 0.2 m/s；引擎目标命令限速 0.015/tick（0.3/s）；进场初始推力用
+      `0.12 × 目标速度 / k_t`（接近目标速度时用当前推力）；非进近 / 关 AT / 不飞行 / reset 时清空。
+    - `FAMcooControl`：引擎目标跟踪死区 0.02 → 0.002（低引擎目标进近时精度需求；其余增益/限幅不变）。
+    - `FAMcooVehicleState`：新增 `engineSpeed`（主工程从 FMTM 公开 API 1.2 的 `VehicleFlightParams` 写入）。
+    - `SpeedThrustMode`：进近段不再直接按误差累加引擎目标，改为调用上述闭环；其它阶段逻辑不变。
+    - 重新构建并更新 `artifact/flightassistant-fabric-3.2.0+mc26.2.jar`；主工程 26.15.3 并入。
 
 ## 构建
 

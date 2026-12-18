@@ -155,6 +155,12 @@ class FAMcooVehicleState {
     var engineTarget: Float = Float.NaN
     @JvmField
     var enginePower: Float = Float.NaN
+    /**
+     * Mcoo fork: pack `engineSpeed` from the vehicle flight params. Used only to scale the
+     * approach speed-hold gains (thrust grows with engineSpeed), NaN when unavailable.
+     */
+    @JvmField
+    var engineSpeed: Float = Float.NaN
     @JvmField
     var powered: Boolean = false
     @JvmField

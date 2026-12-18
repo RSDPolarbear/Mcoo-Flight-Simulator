@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.15.2+mc26.2** | 默认 `main` 分支 |
+| 客户端 | **26.15.3+mc26.2** | 默认 `main` 分支（26.15.3 尚未发布） |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 **最新发行版**：[`client-26.15.2`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.15.2)
@@ -12,7 +12,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 **新手先读**：[`client/docs/用户手册.md`](client/source/docs/用户手册.md)
 ——安装、按键、两个面板、HUD、飞行计划、自动驾驶、盲降、与飞机模组联动，以及按现象查的排查手册。
-也可以直接看配图 PDF：[`用户手册-26.15.2.pdf`](client/source/docs/用户手册-26.15.2.pdf)（30 页）。
+也可以直接看配图 PDF：[`用户手册-26.15.3.pdf`](client/source/docs/用户手册-26.15.3.pdf)（30 页）。
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
 收进同一个 jar。FlightAssistant 自 26.9.0 起以 **fork 形式扁平并入**，不再是嵌套 jar；
@@ -43,6 +43,8 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 不再在最后一行下面留大片空白。
 26.15.2 修复从其他 HiOre 模组切换器进入本面板后按 ESC 先出现空白界面、再按一次才退出的问题：
 关闭面板直接回到游戏（不再返回已卸载的上一个模组界面）；硬核面板汉堡入口仍回到硬核面板。
+26.15.3 修复进近速度保持时推力在 0 和 100% 之间反复横跳：进近速度环改为推力空间平滑闭环
+（按飞机模组公开的 `engineSpeed` 归一化、限制引擎目标变化速度），HUD 推力改为平滑变化。
 服务端是可选伴生模组，向安装客户端的玩家下发导航数据与可选地形。
 
 ## 必要前置
@@ -78,7 +80,7 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.14.2+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.15.3+mc26.2.jar` 和 `hiore-26.52.60+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
 4. 可选：安装 Fly Me to the Mcoo ≥ `26.37.69+26.2`（客户端 + 服务端），骑乘其载具即可

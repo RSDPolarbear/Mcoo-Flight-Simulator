@@ -1,5 +1,19 @@
 # Changelog
 
+## 26.15.3
+
+### Client
+
+- **Smooth thrust during the approach speed hold.** Holding a fixed approach speed used to push
+  the engine target between idle and full power: the speed loop integrated the speed error
+  directly into the engine target, and the engine-target tracking deadband (0.02) was too coarse
+  for the low thrust a jet needs on approach. The approach speed loop now runs in thrust space
+  (`T = engine target²`) with an I+D law (`dT/dt = k_i × error − k_d × speed rate`), normalised
+  by the platform's public `engineSpeed`, seeded with a drag-based initial thrust, and its command
+  is slew-limited to 0.3 per second; the engine-target tracking deadband is 0.002. The HUD
+  throttle now slides instead of jumping between 0 % and 100 %.
+- No FMTM source change and no protocol change. Server remains **26.2.13+mc26.2**.
+
 ## 26.15.2
 
 ### Client

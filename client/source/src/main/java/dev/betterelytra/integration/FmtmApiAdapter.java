@@ -278,6 +278,7 @@ public final class FmtmApiAdapter {
             state.maxRoll = Float.NaN;
             state.collisionSafeSpeed = Float.NaN;
             state.groundTaxiSpeed = Float.NaN;
+            state.engineSpeed = Float.NaN;
         }
     }
 
@@ -290,6 +291,7 @@ public final class FmtmApiAdapter {
             state.maxRoll = params.maxRoll();
             state.collisionSafeSpeed = params.collisionSafeSpeed();
             state.groundTaxiSpeed = params.groundTaxiSpeed();
+            state.engineSpeed = params.engineSpeed();
         }
 
         void applyStatus(FAMcooVehicleState state) {

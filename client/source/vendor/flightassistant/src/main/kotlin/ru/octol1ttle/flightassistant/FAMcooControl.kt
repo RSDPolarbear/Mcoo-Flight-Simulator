@@ -57,8 +57,12 @@ object FAMcooControl {
      * high proportional gain used to saturate the axis for any error above 0.25 and made the
      * engine target swing between idle and full power. Keep the loop gentle, with a small deadband,
      * a slow trim integral and a limited axis command.
+     *
+     * Mcoo fork: the deadband is 0.002. At approach speed a fast jet needs an engine target around
+     * 0.2, where a 0.02 deadband would let the engine target wander by ±0.02 — enough to move the
+     * equilibrium speed by several m/s and make the outer speed loop hunt.
      */
-    private const val THROTTLE_DEADBAND: Double = 0.02
+    private const val THROTTLE_DEADBAND: Double = 0.002
     private const val THROTTLE_PROPORTIONAL_GAIN: Double = 0.8
     private const val THROTTLE_INTEGRAL_GAIN: Double = 0.3
     private const val THROTTLE_INTEGRAL_STEP: Double = 0.01
