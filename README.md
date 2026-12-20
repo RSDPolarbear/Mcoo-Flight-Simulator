@@ -7,10 +7,8 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 | 客户端 | **26.16.0+mc26.2** | 默认 `main` 分支 |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
-**最新发行版**：[`client-26.15.4`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.15.4)
-（资产 `mcoo-flight-simulator-26.15.4+mc26.2.jar`，源码随 tag 公开；包含 26.15.3 与 26.15.4；
-上一版 `client-26.15.2`）。
-当前 `main` 分支源码为 **26.16.0**（多跑道 / 斜向跑道，已构建并在 fmtm 实例实测），尚未发布 Release。
+**最新发行版**：[`client-26.16.0`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.16.0)
+（资产 `mcoo-flight-simulator-26.16.0+mc26.2.jar`，源码随 tag 公开；上一版 `client-26.15.4`）。
 
 **新手先读**：[`client/docs/用户手册.md`](client/source/docs/用户手册.md)
 ——安装、按键、两个面板、HUD、飞行计划、自动驾驶、盲降、与飞机模组联动，以及按现象查的排查手册。
