@@ -76,4 +76,32 @@ public final class PanelDraw {
         ctx.submitTextArgb(text, centerX - metrics.width() * 0.5f,
                 centerY(metrics, top, height), TypeRole.BODY, argb);
     }
+
+    /**
+     * Same as {@link #textCenteredIn(IRenderContext, ITextMeasurer, IText, float, float, float, int)}
+     * but renders the glyphs at {@code scale}. Vanilla Minecraft fonts have one fixed size, so a
+     * fractional size has to go through a pose transform; keep it text-only so the button face
+     * stays crisp.
+     */
+    public static void textCenteredIn(IRenderContext ctx, ITextMeasurer measurer, IText text,
+                                      float centerX, float top, float height, int argb, float scale) {
+        if (scale <= 0f) {
+            return;
+        }
+        if (Math.abs(scale - 1f) < 0.001f) {
+            textCenteredIn(ctx, measurer, text, centerX, top, height, argb);
+            return;
+        }
+        TextMetrics metrics = measurer.measure(text, TypeRole.BODY, 0f);
+        float scaledInkHeight = metrics.inkHeight() * scale;
+        float inkCenter = top + height * 0.5f;
+        float lineTop = inkCenter - metrics.inkTop() * scale - scaledInkHeight * 0.5f;
+        float left = centerX - metrics.width() * scale * 0.5f;
+        ctx.pushTransform(left, lineTop, scale);
+        try {
+            ctx.submitTextArgb(text, 0f, 0f, TypeRole.BODY, argb);
+        } finally {
+            ctx.popTransform();
+        }
+    }
 }

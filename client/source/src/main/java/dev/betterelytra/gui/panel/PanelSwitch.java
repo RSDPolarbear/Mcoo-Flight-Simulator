@@ -21,14 +21,21 @@ public final class PanelSwitch extends OreInteractive {
     private final BooleanSupplier getter;
     private final Consumer<Boolean> setter;
     private final IText label;
+    private final float labelScale;
     private final Rect2f scratch = new Rect2f();
 
     public PanelSwitch(ComponentContext context, int x, int y, int width, int height, IText label,
                        BooleanSupplier getter, Consumer<Boolean> setter) {
+        this(context, x, y, width, height, label, getter, setter, 1f);
+    }
+
+    public PanelSwitch(ComponentContext context, int x, int y, int width, int height, IText label,
+                       BooleanSupplier getter, Consumer<Boolean> setter, float labelScale) {
         super(context);
         this.getter = getter;
         this.setter = setter;
         this.label = label;
+        this.labelScale = labelScale;
         style().position(LayoutStyle.Position.ABSOLUTE).left(x).top(y).width(width).height(height);
     }
 
@@ -99,7 +106,7 @@ public final class PanelSwitch extends OreInteractive {
         ctx.pushClip(bounds());
         try {
             PanelDraw.textCenteredIn(ctx, context.textMeasurer(), label, x + width() * 0.5f,
-                    y, height, textColor);
+                    y, height, textColor, labelScale);
         } finally {
             ctx.popClip();
         }

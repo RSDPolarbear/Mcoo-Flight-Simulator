@@ -1,5 +1,15 @@
 # Changelog
 
+## 26.18.2
+
+### Client
+
+- **Breathing room for module legends.** The dense `DISPLAYS` / `COMPUTERS` switch labels
+  are now rendered at 90% scale (`PanelSwitch` label scale through a text-only pose
+  transform), so the now-complete five-character names no longer sit against the switch
+  bezels. Other card labels, titles and button sizes keep their original typography.
+- No FMTM, protocol, navdata or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.18.1
 
 ### Client

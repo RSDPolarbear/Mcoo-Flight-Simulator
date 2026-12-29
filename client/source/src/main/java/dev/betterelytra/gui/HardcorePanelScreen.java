@@ -92,6 +92,9 @@ public final class HardcorePanelScreen extends HiOreScreen {
     private static final int MID_HEIGHT = 132;
     private static final int DISPLAY_HEIGHT = 86;
     private static final int COMPUTER_HEIGHT = 86;
+    // Dense module grids use slightly smaller legends so 4-5 character labels breathe inside
+    // their six-column cells (vanilla fonts have a single fixed size, so this is a text transform).
+    private static final float MODULE_LABEL_SCALE = 0.9f;
     private static final int KEYBIND_HEADER = 14;
     private static final int KEYBIND_ROW = 18;
     private static final int KEYBIND_FOOTER = 6;
@@ -325,10 +328,10 @@ public final class HardcorePanelScreen extends HiOreScreen {
             int column = i % columns;
             int row = i / columns;
             String label = fitLabel(ctx, module.label().getString(), cellWidth - 4);
-            addSwitch(content, ctx, x0 + column * cellWidth, y0 + row * cellHeight,
-                    cellWidth, cellHeight, label,
+            content.addChild(new PanelSwitch(ctx, x0 + column * cellWidth, y0 + row * cellHeight,
+                    cellWidth, cellHeight, new LiteralText(label),
                     () -> FlightAssistantControlBridge.isEnabled(module),
-                    value -> FlightAssistantControlBridge.setEnabled(module, value));
+                    value -> FlightAssistantControlBridge.setEnabled(module, value), MODULE_LABEL_SCALE));
         }
     }
 
