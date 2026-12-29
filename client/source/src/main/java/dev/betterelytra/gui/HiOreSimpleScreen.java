@@ -11,6 +11,7 @@ import dev.hiore.adapter262.OreFonts;
 import dev.hiore.adapter262.OreGuiScale;
 import dev.hiore.components.ComponentContext;
 import dev.hiore.components.IWidgetFactory;
+import dev.hiore.components.KeyCodes;
 import dev.hiore.components.KeyConflictPolicy;
 import dev.hiore.components.LabelOverflow;
 import dev.hiore.components.LiteralText;
@@ -38,7 +39,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Main settings panel, rebuilt on HiOre 2.0 with a Vue 3 AOT page (Modern theme).
+ * Main settings panel, rebuilt on HiOre 2.0 with a Vue 3 AOT page and the
+ * navy / HUD-green sidebar-and-card theme.
  */
 public final class HiOreSimpleScreen extends HiOreScreen {
     private static final int CONTENT_WIDTH =
@@ -52,6 +54,8 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     private final SimplePanelAotScene page;
     private boolean modMenuPending;
     private OreFonts.Snapshot fontSnapshot;
+    private boolean initialized;
+    private int rememberedTab;
 
     public HiOreSimpleScreen(Screen parent) {
         this(parent, false, 0, 0);
@@ -67,6 +71,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     private HiOreSimpleScreen(Screen parent, boolean openModMenuOnMount, int initialTab, int initialFaTab) {
         this(parent, createPage(parent, initialTab, initialFaTab), openModMenuOnMount);
+        this.rememberedTab = effectiveMainTab(initialTab);
     }
 
     private HiOreSimpleScreen(Screen parent, SimplePanelAotScene page, boolean openModMenuOnMount) {
@@ -81,8 +86,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     private static SimplePanelAotScene createPage(Screen parent, int initialTab, int initialFaTab) {
         BetterElytraConfig config = BetterElytraFlightClient.config();
         boolean faReady = FlightAssistantBridge.isReady();
-        int tab = Math.max(0, Math.min(3,
-                Integer.getInteger("betterelytra.debugSimpleTab", initialTab)));
+        int tab = effectiveMainTab(initialTab);
         int faTab = Math.max(0, Math.min(6,
                 Integer.getInteger("betterelytra.debugFaTab", initialFaTab)));
         SimplePanelAotScene page = new SimplePanelAotScene(
@@ -157,6 +161,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     @Override
     protected void init() {
+        boolean reentering = this.initialized;
         enterSimpleFont();
         super.init();
         if (Boolean.getBoolean("betterelytra.debugLog")) {
@@ -181,6 +186,10 @@ public final class HiOreSimpleScreen extends HiOreScreen {
             }
         }
         syncPage();
+        if (reentering) {
+            resyncConditionalContent();
+        }
+        this.initialized = true;
     }
 
     @Override
@@ -205,6 +214,48 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         if (host() != null && host().isMounted()) {
             this.page.sync(host().scene().tree());
         }
+    }
+
+    /**
+     * A HiOre Vue AOT page does not repopulate its conditional groups when the same
+     * SceneModel is instantiated again after a screen was unmounted and reopened. Every
+     * conditional element would stay empty (the brand and static sidebar buttons remain).
+     * Switching through two main tabs forces the generated visibility cache to rebuild
+     * all groups, then returns to the tab the player was on.
+     */
+    private void resyncConditionalContent() {
+        int target = clampMainTab(this.rememberedTab);
+        pressMainTab((target + 1) % 4);
+        pressMainTab(target);
+        this.rememberedTab = target;
+        syncPage();
+    }
+
+    private void pressMainTab(int index) {
+        String id = switch (index) {
+            case 0 -> "main-tab-fa";
+            case 1 -> "main-tab-callouts";
+            case 2 -> "main-tab-keybinds";
+            default -> "main-tab-about";
+        };
+        OreWidget button = this.page.control(id);
+        if (button != null) {
+            button.keyPressed(KeyCodes.ENTER, 0);
+        }
+    }
+
+    private void openSwitcherPanel() {
+        if (this.host() != null && this.host().isMounted()) {
+            this.host().openModSwitcher(HiOreSupport.SCREEN_ID);
+        }
+    }
+
+    private static int effectiveMainTab(int initialTab) {
+        return clampMainTab(Integer.getInteger("betterelytra.debugSimpleTab", initialTab));
+    }
+
+    private static int clampMainTab(int tab) {
+        return Math.max(0, Math.min(3, tab));
     }
 
     @Override
@@ -435,6 +486,14 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         }
 
         @Override
+        public void setTab(int tab) {
+            Screen current = currentScreen();
+            if (current instanceof HiOreSimpleScreen simple) {
+                simple.rememberedTab = clampMainTab(tab);
+            }
+        }
+
+        @Override
         public void openModHub() {
             HiOreModHubScreen.open(currentScreen());
         }
@@ -445,6 +504,14 @@ public final class HiOreSimpleScreen extends HiOreScreen {
             config.uiMode = "hardcore";
             config.save();
             Minecraft.getInstance().setScreenAndShow(new HardcorePanelScreen(null));
+        }
+
+        @Override
+        public void openSwitcher() {
+            Screen current = currentScreen();
+            if (current instanceof HiOreSimpleScreen simple) {
+                simple.openSwitcherPanel();
+            }
         }
 
         @Override

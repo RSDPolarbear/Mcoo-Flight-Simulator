@@ -1,5 +1,34 @@
 # Changelog
 
+## 26.19.1
+
+### Client
+
+- **HUD-green accent.** The simple panel now uses the same green as the flight HUD
+  (`#5DFC7A`) for toggle/switch rails, sliders, the selected FA-tab underline,
+  active navigation text, focus rings, selections and carets. Secondary buttons
+  and the active navigation background use a matching dark green. Text on accent
+  surfaces is dark for contrast. Layout metrics, the navy card palette and the
+  hardcore panel remain unchanged.
+- **Switches inside their cards.** Rows now reserve right-side padding and use a
+  smaller label/control gap, so the toggle thumb and rail no longer protrude past
+  the card edge while the six-character durability label remains fully visible.
+- **Mod-hub return fix.** HiOre's Vue AOT runtime does not repopulate conditional
+  groups when the same generated page is mounted again after a child screen
+  closes. The simple screen now tracks the active main tab and, on re-entry,
+  switches through two tabs before restoring the remembered tab. This rebuilds
+  every conditional group (main content, sidebar entries, FA sub-tabs) and keeps
+  the player's tab and FA sub-tab. The screen uses only public widget APIs and
+  does not change HiOre.
+- **Module switcher entry.** The old hardcore-panel three-bar switcher action is
+  now available in the simple panel as a `≡ 切换模组` button above `模组中心`.
+  It opens the standard HiOre cross-mod switcher drawer.
+- **Hardcore entry move / no done button.** The `硬核面板` button moved from the
+  sidebar footer to the top-right of the page header, where the compact `完成`
+  button used to be. The `完成` control is removed; the panel closes with `Esc`
+  (or the parent screen's normal close path).
+- No FMTM, protocol, navdata, config or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.19.0
 
 ### Client

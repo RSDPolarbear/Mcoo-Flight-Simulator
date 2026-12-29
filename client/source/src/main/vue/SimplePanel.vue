@@ -16,8 +16,10 @@ interface Host {
   setCalloutVolume(value: Float): void
   setCallout(threshold: number, value: boolean): void
   setAirbus(value: boolean): void
+  setTab(tab: number): void
   openModHub(): void
   openHardcore(): void
+  openSwitcher(): void
   close(): void
 }
 
@@ -129,10 +131,10 @@ const alertModeLabels = ['警告 + 注意', '警告', '注意', '关闭']
 const alertMethodLabels = ['屏幕 + 声音', '仅声音', '仅屏幕']
 const faTabLabels = ['通用', '失速', '虚空', '下沉', '障碍', '下滑', '烟花']
 
-function selectMain0() { tab.value = 0 }
-function selectMain1() { tab.value = 1 }
-function selectMain2() { tab.value = 2 }
-function selectMain3() { tab.value = 3 }
+function selectMain0() { tab.value = 0; props.host.setTab(0) }
+function selectMain1() { tab.value = 1; props.host.setTab(1) }
+function selectMain2() { tab.value = 2; props.host.setTab(2) }
+function selectMain3() { tab.value = 3; props.host.setTab(3) }
 
 function onFaEnabled(value: boolean) {
   faEnabled.value = value
@@ -357,6 +359,10 @@ function openHardcore() {
   props.host.openHardcore()
 }
 
+function openSwitcher() {
+  props.host.openSwitcher()
+}
+
 function onClose() {
   props.host.close()
 }
@@ -383,7 +389,7 @@ function onClose() {
           <button v-if="tab !== 3" id="main-tab-about" variant="ghost" class="nav-item" @click="selectMain3">关于</button>
         </div>
         <div direction="column" class="rail-block" gap="xs">
-          <button id="hardcore" variant="ghost" class="nav-item" @click="openHardcore">硬核面板</button>
+          <button id="mod-switcher" variant="ghost" class="nav-item" @click="openSwitcher">≡ 切换模组</button>
           <button id="mod-hub" variant="ghost" class="nav-item" @click="openModHub">模组中心</button>
         </div>
       </surface>
@@ -410,7 +416,7 @@ function onClose() {
             <label role="title">关于</label>
             <label>版本、许可与致谢。</label>
           </div>
-          <button id="done" variant="primary" class="done" @click="onClose">完成</button>
+          <button id="hardcore" variant="secondary" class="hardcore" @click="openHardcore">硬核面板</button>
         </div>
 
         <tabs v-if="tab === 0" id="fa-tabs" class="fa-tabs" :items="faTabLabels" :selected="faTab" @select="faTab = $event" />
@@ -773,8 +779,8 @@ function onClose() {
   min-width: 0;
   gap: var(--space-xxs);
 }
-.done {
-  width: var(--size-tab-lg);
+.hardcore {
+  width: var(--size-sm);
   height: var(--size-control-lg);
   flex-shrink: 0;
 }
@@ -819,7 +825,8 @@ function onClose() {
   align-items: center;
   justify-content: space-between;
   height: var(--size-control-lg);
-  gap: var(--space-sm);
+  gap: var(--space-xxs);
+  padding-right: var(--space-sm);
 }
 .slider {
   width: var(--size-sm);

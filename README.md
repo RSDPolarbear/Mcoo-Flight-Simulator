@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.19.0+mc26.2** | 默认 `main` 分支（已构建，未发布） |
+| 客户端 | **26.19.1+mc26.2** | 默认 `main` 分支（已构建，未发布） |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 **最新发行版**：[`client-26.16.0`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.16.0)
@@ -12,7 +12,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 **新手先读**：[`client/docs/用户手册.md`](client/source/docs/用户手册.md)
 ——安装、按键、两个面板、HUD、飞行计划、自动驾驶、盲降、与飞机模组联动，以及按现象查的排查手册。
-也可以直接看配图 PDF：[`用户手册-26.19.0.pdf`](client/source/docs/用户手册-26.19.0.pdf)（33 页）。
+也可以直接看配图 PDF：[`用户手册-26.19.1.pdf`](client/source/docs/用户手册-26.19.1.pdf)（33 页）。
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
 收进同一个 jar。FlightAssistant 自 26.9.0 起以 **fork 形式扁平并入**，不再是嵌套 jar；
@@ -66,6 +66,10 @@ Modern 主题（历史），接入 HiOre 模组中心（中文两行简介 + 点
 （标题、完成按钮、下划线 FA 子标签、圆角卡片）、深海军蓝 + 玫瑰粉自定义 SOFT 主题、HD 字体与不透明背景；
 设计画布仍 512×288 但改用 `FitPolicy.CONTAIN` 随窗口整体缩放；硬核面板保持 640×360 电门风格，
 服务端 26.2.13 不变。
+26.19.1 按实测反馈修正简单面板：强调色改为飞行 HUD 同款绿色并统一按钮 / 选区和焦点状态；
+行内控件加右侧留白、开关收回卡片；修复从模组中心返回后条件内容空白的 AOT 重入问题；
+「≡ 切换模组」入口位于「模组中心」上方，硬核面板移到右上角并取消「完成」按钮（Esc 关闭）；
+硬核面板与配置格式不变。
 服务端是可选伴生模组，向安装客户端的玩家下发导航数据与可选地形。
 
 ## 必要前置
@@ -101,7 +105,7 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.19.0+mc26.2.jar` 和 `hiore2.0-26.74.100+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.19.1+mc26.2.jar` 和 `hiore2.0-26.74.100+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
 4. 可选：安装 Fly Me to the Mcoo ≥ `26.37.69+26.2`（客户端 + 服务端），骑乘其载具即可
