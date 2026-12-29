@@ -7,8 +7,8 @@ import dev.betterelytra.gui.vue.SimplePanelAotScene;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.hiore.adapter262.HiOreModHubScreen;
 import dev.hiore.adapter262.HiOreScreen;
+import dev.hiore.adapter262.OreFonts;
 import dev.hiore.adapter262.OreGuiScale;
-import dev.hiore.api.FitPolicy;
 import dev.hiore.components.ComponentContext;
 import dev.hiore.components.IWidgetFactory;
 import dev.hiore.components.KeyConflictPolicy;
@@ -18,7 +18,6 @@ import dev.hiore.components.OreKeybind;
 import dev.hiore.components.OreLabel;
 import dev.hiore.components.OreWidget;
 import dev.hiore.components.layout.OreLayoutGroup;
-import dev.hiore.components.scene.SceneModel;
 import dev.hiore.layout.LayoutStyle;
 import dev.hiore.theme.SizeToken;
 import dev.hiore.theme.Space;
@@ -27,6 +26,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -43,12 +43,15 @@ import java.util.List;
 public final class HiOreSimpleScreen extends HiOreScreen {
     private static final int CONTENT_WIDTH =
             SizeToken.HUB_WIDTH.value() - Space.LG.value() * 2;
-    private static final int KEYBIND_WIDTH = CONTENT_WIDTH - Space.SM.value() * 2;
+    private static final int SIDEBAR_WIDTH = SizeToken.TAB_WIDTH_MD.value();
+    private static final int MAIN_WIDTH = CONTENT_WIDTH - SIDEBAR_WIDTH - Space.SM.value();
+    private static final int KEYBIND_WIDTH = MAIN_WIDTH - Space.SM.value() * 2;
 
     private final Screen parent;
     private final BetterElytraConfig config;
     private final SimplePanelAotScene page;
     private boolean modMenuPending;
+    private OreFonts.Snapshot fontSnapshot;
 
     public HiOreSimpleScreen(Screen parent) {
         this(parent, false, 0, 0);
@@ -68,7 +71,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     private HiOreSimpleScreen(Screen parent, SimplePanelAotScene page, boolean openModMenuOnMount) {
         super(Component.translatable("screen.better_elytra_flight.title"), parent,
-                page.scene().withFit(FitPolicy.NONE, Space.NONE));
+                page.scene(), SimplePanelTheme.THEME);
         this.parent = parent;
         this.config = BetterElytraFlightClient.config();
         this.page = page;
@@ -154,6 +157,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     @Override
     protected void init() {
+        enterSimpleFont();
         super.init();
         if (Boolean.getBoolean("betterelytra.debugLog")) {
             BetterElytraFlight.LOGGER.info("simple panel init: screen={}x{} ore={}x{}",
@@ -180,6 +184,17 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     }
 
     @Override
+    public void removed() {
+        leaveSimpleFont();
+        super.removed();
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
+        extractor.fill(0, 0, this.width, this.height, SimplePanelTheme.BACKGROUND);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         syncPage();
@@ -201,8 +216,25 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         if (this.host() != null) {
             this.host().unmount();
         }
+        leaveSimpleFont();
         if (this.minecraft != null) {
             this.minecraft.setScreenAndShow(this.parent);
+        }
+    }
+
+    private void enterSimpleFont() {
+        if (this.fontSnapshot == null) {
+            this.fontSnapshot = OreFonts.snapshot();
+        }
+        if (!OreFonts.isHdFontActive()) {
+            OreFonts.setBodyFamily(OreFonts.Family.HARMONY);
+        }
+    }
+
+    private void leaveSimpleFont() {
+        if (this.fontSnapshot != null) {
+            OreFonts.restore(this.fontSnapshot);
+            this.fontSnapshot = null;
         }
     }
 

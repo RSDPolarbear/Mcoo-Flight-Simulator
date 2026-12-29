@@ -1,5 +1,30 @@
 # Changelog
 
+## 26.19.0
+
+### Client
+
+- **Simple panel visual redesign.** The simple panel now follows a modern
+  "Mcoo Like Jagger"-style settings layout: a 128-design-pixel left rail with the
+  Mcoo brand, version, a section heading, the four main sections and the bottom
+  hardcore-panel / mod-hub entries, plus a right-hand content area with page titles,
+  a compact 完成 button and content-height rounded cards. FlightAssistant settings
+  keep all seven sub-tabs, now rendered as HiOre `<tabs>` with the rose underline
+  selection style.
+- **Navy and rose theme.** `SimplePanelTheme` derives from `OreTokens.SOFT` and
+  overrides the palette to deep navy backgrounds / sidebar / cards
+  (`#11151D` / `#171C26` / `#1C222E`), a rose accent (`#FF557F`) and light text.
+  Card surfaces use the raised role while sidebar, tab strip and form fields use
+  the card role, so dropdowns have a visible field. The simple panel uses
+  HarmonyOS Sans (HD) and an opaque background fill; both are restored when leaving
+  the screen. The hardcore panel and HiOre mod hub keep their original look.
+- **Scaling canvas.** The design canvas remains 512×288, but the generated scene
+  now keeps its default `FitPolicy.CONTAIN` fit instead of being pinned with
+  `FitPolicy.NONE`, so the panel scales up with the window. Long labels, page-header
+  wrapping, the about page and the keybind host slot were adjusted for the narrower
+  two-column content width.
+- No FMTM, protocol, navdata or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.18.2
 
 ### Client

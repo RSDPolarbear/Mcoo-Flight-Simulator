@@ -1,0 +1,109 @@
+package dev.betterelytra.gui;
+
+import dev.hiore.theme.ButtonVariant;
+import dev.hiore.theme.ColorRole;
+import dev.hiore.theme.ControlState;
+import dev.hiore.theme.FormAppearance;
+import dev.hiore.theme.OreTheme;
+import dev.hiore.theme.OreTokens;
+import dev.hiore.theme.StateStyle;
+
+/**
+ * Dark navy / rose theme for the reworked simple settings panel, modelled on the
+ * Mcoo Like Jagger settings screen. Built on the public SOFT token table so spacing, sizes,
+ * radii, borders and type metrics stay identical to the stock HiOre Soft theme.
+ */
+final class SimplePanelTheme {
+    static final OreTheme THEME = build();
+    static final int BACKGROUND = THEME.color(ColorRole.SURFACE_BASE);
+
+    private SimplePanelTheme() {
+    }
+
+    private static OreTheme build() {
+        OreTheme.Builder builder = OreTokens.SOFT.derive()
+                .formAppearance(FormAppearance.ROUNDED)
+                .override(ColorRole.SURFACE_BASE, 0xFF11151D)
+                .override(ColorRole.SURFACE_CARD, 0xFF171C26)
+                .override(ColorRole.SURFACE_SUNKEN, 0xFF0B1017)
+                .override(ColorRole.SURFACE_RAISED_DEFAULT, 0xFF1C222E)
+                .override(ColorRole.SURFACE_RAISED_HOVER, 0xFF263141)
+                .override(ColorRole.SURFACE_RAISED_PRESSED, 0xFF1E2834)
+                .override(ColorRole.SURFACE_RAISED_DISABLED, 0xFF1C222E)
+                .override(ColorRole.BORDER_OUTER, 0xFF0A0D12)
+                .override(ColorRole.BEVEL_LIGHT, 0xFF2A3444)
+                .override(ColorRole.BEVEL_DARK, 0xFF0A0E14)
+                .override(ColorRole.WELL_SHADOW, 0xFF090C11)
+                .override(ColorRole.WELL_RIM, 0xFF2E3848)
+                .override(ColorRole.ACCENT_DEFAULT, 0xFFFF557F)
+                .override(ColorRole.ACCENT_HOVER, 0xFFFF7296)
+                .override(ColorRole.ACCENT_PRESSED, 0xFFD63E67)
+                .override(ColorRole.ACCENT_DISABLED, 0xFF703447)
+                .override(ColorRole.ACCENT_LIP, 0xFF8E2D47)
+                .override(ColorRole.ACCENT_HIGHLIGHT, 0xFFFF8FAB)
+                .override(ColorRole.ACCENT_HIGHLIGHT_PRESSED, 0xFFC65370)
+                .override(ColorRole.SECONDARY_DEFAULT, 0xFF392332)
+                .override(ColorRole.SECONDARY_HOVER, 0xFF4A2D40)
+                .override(ColorRole.SECONDARY_PRESSED, 0xFF2C1B28)
+                .override(ColorRole.SECONDARY_DISABLED, 0xFF2A1A22)
+                .override(ColorRole.SECONDARY_LIP, 0xFF25151D)
+                .override(ColorRole.SECONDARY_HIGHLIGHT, 0xFF5A3448)
+                .override(ColorRole.SECONDARY_HIGHLIGHT_PRESSED, 0xFF4A2A3B)
+                .override(ColorRole.TEXT_PRIMARY, 0xFFF5F7FB)
+                .override(ColorRole.TEXT_SECONDARY, 0xFFB5C0D1)
+                .override(ColorRole.TEXT_MUTED, 0xFF7F8C9F)
+                .override(ColorRole.TEXT_DISABLED, 0xFF566171)
+                .override(ColorRole.TEXT_ON_LIGHT, 0xFFFFD4DF)
+                .override(ColorRole.TEXT_ON_ACCENT, 0xFFFFFFFF)
+                .override(ColorRole.TEXT_SHADOW, 0x59000000)
+                .override(ColorRole.FOCUS_RING, 0xFFFFAAC0)
+                .override(ColorRole.TOOLTIP_BG, 0xFF1A2130)
+                .override(ColorRole.TOOLTIP_BORDER, 0xFF344057)
+                .override(ColorRole.SCROLL_TRACK, 0x40000000)
+                .override(ColorRole.SCROLL_THUMB, 0xFF394658)
+                .override(ColorRole.SCROLL_THUMB_HOVER, 0xFF4B5A70)
+                .override(ColorRole.SLIDER_FILL, 0xFFFF557F)
+                .override(ColorRole.SLIDER_KNOB, 0xFFF5F7FB)
+                .override(ColorRole.SLIDER_KNOB_HOVER, 0xFFFFFFFF)
+                .override(ColorRole.SLIDER_TRACK, 0xFF2F394A)
+                .override(ColorRole.SLIDER_TRACK_HIGHLIGHT, 0xFF3A4659)
+                .override(ColorRole.SLIDER_THUMB_HIGHLIGHT, 0xFFFFFFFF)
+                .override(ColorRole.SLIDER_THUMB_SHADOW, 0xFF0A0D13)
+                .override(ColorRole.SWITCH_TRACK, 0xFF2F394A)
+                .override(ColorRole.SWITCH_TRACK_HIGHLIGHT, 0xFF394557)
+                .override(ColorRole.SWITCH_THUMB, 0xFFF5F7FB)
+                .override(ColorRole.SWITCH_THUMB_HIGHLIGHT, 0xFFFFFFFF)
+                .override(ColorRole.SWITCH_THUMB_SHADOW, 0xFF0A0D13)
+                .override(ColorRole.CHECKBOX_TRACK, 0xFF2F394A)
+                .override(ColorRole.CHECKBOX_TRACK_HIGHLIGHT, 0xFF3A4659)
+                .override(ColorRole.SELECTION, 0x66FF557F)
+                .override(ColorRole.CARET, 0xFFFF557F)
+                .override(ColorRole.DIVIDER_DARK, 0xFF11151D)
+                .override(ColorRole.DIVIDER_LIGHT, 0xFF2D3848)
+                .override(ColorRole.ICON_PRIMARY, 0xFFF5F7FB)
+                .override(ColorRole.ICON_MUTED, 0xFF7F8C9F);
+
+        buttonStates(builder, ButtonVariant.GHOST, ColorRole.SURFACE_CARD,
+                ColorRole.SURFACE_CARD, ColorRole.SURFACE_RAISED_HOVER,
+                ColorRole.SURFACE_RAISED_PRESSED, ColorRole.TEXT_SECONDARY, ColorRole.TEXT_PRIMARY);
+        buttonStates(builder, ButtonVariant.SECONDARY, ColorRole.SECONDARY_DEFAULT,
+                ColorRole.SECONDARY_DEFAULT, ColorRole.SECONDARY_HOVER, ColorRole.SECONDARY_PRESSED,
+                ColorRole.ACCENT_HIGHLIGHT, ColorRole.TEXT_PRIMARY);
+        return builder.build();
+    }
+
+    private static void buttonStates(OreTheme.Builder builder, ButtonVariant variant,
+                                     ColorRole normalBg, ColorRole focusedBg, ColorRole hoverBg,
+                                     ColorRole pressedBg, ColorRole normalText, ColorRole hoverText) {
+        builder.overrideState(variant, ControlState.DEFAULT, buttonState(normalBg, normalText))
+                .overrideState(variant, ControlState.FOCUSED, buttonState(focusedBg, normalText))
+                .overrideState(variant, ControlState.HOVER, buttonState(hoverBg, hoverText))
+                .overrideState(variant, ControlState.PRESSED, buttonState(pressedBg, normalText))
+                .overrideState(variant, ControlState.DISABLED, buttonState(normalBg, ColorRole.TEXT_DISABLED));
+    }
+
+    private static StateStyle buttonState(ColorRole background, ColorRole text) {
+        return new StateStyle(background, background, background, background, text,
+                ColorRole.FOCUS_RING, 0, 0);
+    }
+}

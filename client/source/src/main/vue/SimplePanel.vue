@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+// The hidden v-if="tab === 99" labels in the template are a workaround for the HiOre 26.74.100+26.2
+// AOT compiler: a conditional <div> nested in a conditional group needs a conditional control
+// child so its lastVis field is generated. The condition is unreachable and never renders.
+
 interface Host {
   setFaEnabled(value: boolean): void
   setFaHud(value: boolean): void
@@ -123,19 +127,12 @@ const fireworkLockObstacles = ref<boolean>(props.initialFa.fireworkLockObstacles
 
 const alertModeLabels = ['警告 + 注意', '警告', '注意', '关闭']
 const alertMethodLabels = ['屏幕 + 声音', '仅声音', '仅屏幕']
+const faTabLabels = ['通用', '失速', '虚空', '下沉', '障碍', '下滑', '烟花']
 
 function selectMain0() { tab.value = 0 }
 function selectMain1() { tab.value = 1 }
 function selectMain2() { tab.value = 2 }
 function selectMain3() { tab.value = 3 }
-
-function selectFa0() { faTab.value = 0 }
-function selectFa1() { faTab.value = 1 }
-function selectFa2() { faTab.value = 2 }
-function selectFa3() { faTab.value = 3 }
-function selectFa4() { faTab.value = 4 }
-function selectFa5() { faTab.value = 5 }
-function selectFa6() { faTab.value = 6 }
 
 function onFaEnabled(value: boolean) {
   faEnabled.value = value
@@ -366,47 +363,62 @@ function onClose() {
 </script>
 
 <template>
-  <hub theme="modern">
-    <div direction="row" class="header">
-      <label role="heading" class="grow">Mcoo Flight Simulator</label>
-      <div direction="row" class="actions">
-        <button id="mod-hub" variant="ghost" @click="openModHub">模组中心</button>
-        <button id="hardcore" variant="secondary" @click="openHardcore">硬核面板</button>
-        <button id="done" variant="primary" @click="onClose">完成</button>
-      </div>
-    </div>
+  <hub theme="soft">
+    <div direction="row" class="shell">
+      <surface id="nav-rail" variant="card" direction="column" class="sidebar" gap="sm" padding="sm">
+        <div direction="column" class="rail-block" gap="xxs">
+          <label role="heading">Mcoo</label>
+          <label>FLIGHT SIMULATOR</label>
+          <label>v{{ version }}</label>
+        </div>
+        <label class="rail-block">设置</label>
+        <div direction="column" class="nav rail-block" gap="xs">
+          <button v-if="tab === 0" id="main-tab-fa-active" variant="secondary" class="nav-item" @click="selectMain0">飞行辅助</button>
+          <button v-if="tab !== 0" id="main-tab-fa" variant="ghost" class="nav-item" @click="selectMain0">飞行辅助</button>
+          <button v-if="tab === 1" id="main-tab-callouts-active" variant="secondary" class="nav-item" @click="selectMain1">高度呼号</button>
+          <button v-if="tab !== 1" id="main-tab-callouts" variant="ghost" class="nav-item" @click="selectMain1">高度呼号</button>
+          <button v-if="tab === 2" id="main-tab-keybinds-active" variant="secondary" class="nav-item" @click="selectMain2">按键</button>
+          <button v-if="tab !== 2" id="main-tab-keybinds" variant="ghost" class="nav-item" @click="selectMain2">按键</button>
+          <button v-if="tab === 3" id="main-tab-about-active" variant="secondary" class="nav-item" @click="selectMain3">关于</button>
+          <button v-if="tab !== 3" id="main-tab-about" variant="ghost" class="nav-item" @click="selectMain3">关于</button>
+        </div>
+        <div direction="column" class="rail-block" gap="xs">
+          <button id="hardcore" variant="ghost" class="nav-item" @click="openHardcore">硬核面板</button>
+          <button id="mod-hub" variant="ghost" class="nav-item" @click="openModHub">模组中心</button>
+        </div>
+      </surface>
 
-    <div direction="row" class="tabbar">
-      <button v-if="tab === 0" id="main-tab-fa-active" variant="primary" class="tab" @click="selectMain0">飞行辅助</button>
-      <button v-if="tab !== 0" id="main-tab-fa" variant="ghost" class="tab" @click="selectMain0">飞行辅助</button>
-      <button v-if="tab === 1" id="main-tab-callouts-active" variant="primary" class="tab" @click="selectMain1">高度呼号</button>
-      <button v-if="tab !== 1" id="main-tab-callouts" variant="ghost" class="tab" @click="selectMain1">高度呼号</button>
-      <button v-if="tab === 2" id="main-tab-keybinds-active" variant="primary" class="tab" @click="selectMain2">按键</button>
-      <button v-if="tab !== 2" id="main-tab-keybinds" variant="ghost" class="tab" @click="selectMain2">按键</button>
-      <button v-if="tab === 3" id="main-tab-about-active" variant="primary" class="tab" @click="selectMain3">关于</button>
-      <button v-if="tab !== 3" id="main-tab-about" variant="ghost" class="tab" @click="selectMain3">关于</button>
-    </div>
+      <div direction="column" class="main">
+        <div direction="row" class="page-head">
+          <div v-if="tab === 0" direction="column" class="page-titles">
+            <label v-if="tab === 99"> </label>
+            <label role="title">飞行辅助</label>
+            <label>管理 HUD、告警与飞行保护策略。</label>
+          </div>
+          <div v-if="tab === 1" direction="column" class="page-titles">
+            <label v-if="tab === 99"> </label>
+            <label role="title">高度呼号</label>
+            <label>设置 Airbus 高度呼号、音量与音效。</label>
+          </div>
+          <div v-if="tab === 2" direction="column" class="page-titles">
+            <label v-if="tab === 99"> </label>
+            <label role="title">按键</label>
+            <label>管理本模组与飞行辅助的快捷键。</label>
+          </div>
+          <div v-if="tab === 3" direction="column" class="page-titles">
+            <label v-if="tab === 99"> </label>
+            <label role="title">关于</label>
+            <label>版本、许可与致谢。</label>
+          </div>
+          <button id="done" variant="primary" class="done" @click="onClose">完成</button>
+        </div>
 
-    <div v-if="tab === 0" direction="row" class="subtabbar">
-        <button v-if="faTab === 0" id="fa-tab-general-active" variant="secondary" class="subtab" @click="selectFa0">通用</button>
-        <button v-if="faTab !== 0" id="fa-tab-general" variant="ghost" class="subtab" @click="selectFa0">通用</button>
-        <button v-if="faTab === 1" id="fa-tab-stall-active" variant="secondary" class="subtab" @click="selectFa1">失速</button>
-        <button v-if="faTab !== 1" id="fa-tab-stall" variant="ghost" class="subtab" @click="selectFa1">失速</button>
-        <button v-if="faTab === 2" id="fa-tab-void-active" variant="secondary" class="subtab" @click="selectFa2">虚空</button>
-        <button v-if="faTab !== 2" id="fa-tab-void" variant="ghost" class="subtab" @click="selectFa2">虚空</button>
-        <button v-if="faTab === 3" id="fa-tab-sink-active" variant="secondary" class="subtab" @click="selectFa3">下沉</button>
-        <button v-if="faTab !== 3" id="fa-tab-sink" variant="ghost" class="subtab" @click="selectFa3">下沉</button>
-        <button v-if="faTab === 4" id="fa-tab-obstacle-active" variant="secondary" class="subtab" @click="selectFa4">障碍</button>
-        <button v-if="faTab !== 4" id="fa-tab-obstacle" variant="ghost" class="subtab" @click="selectFa4">障碍</button>
-        <button v-if="faTab === 5" id="fa-tab-glide-active" variant="secondary" class="subtab" @click="selectFa5">下滑</button>
-        <button v-if="faTab !== 5" id="fa-tab-glide" variant="ghost" class="subtab" @click="selectFa5">下滑</button>
-        <button v-if="faTab === 6" id="fa-tab-firework-active" variant="secondary" class="subtab" @click="selectFa6">烟花</button>
-        <button v-if="faTab !== 6" id="fa-tab-firework" variant="ghost" class="subtab" @click="selectFa6">烟花</button>
-    </div>
+        <tabs v-if="tab === 0" id="fa-tabs" class="fa-tabs" :items="faTabLabels" :selected="faTab" @select="faTab = $event" />
 
     <div v-if="tab === 0 && faTab === 0" direction="row" class="cards" gap="sm">
-        <surface id="fa-main-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
-          <label role="heading">飞行辅助</label>
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-main-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
+          <label role="heading">总控与显示</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
               <label class="grow">FA 总开关</label>
@@ -426,7 +438,7 @@ function onClose() {
             </div>
           </div>
         </surface>
-        <surface id="fa-general-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-general-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">鞘翅与兼容</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -450,7 +462,8 @@ function onClose() {
       </div>
 
     <div v-if="tab === 0 && faTab === 1" direction="row" class="cards" gap="sm">
-        <surface id="fa-stall-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-stall-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">警报设置</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -463,7 +476,7 @@ function onClose() {
             </div>
           </div>
         </surface>
-        <surface id="fa-stall-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-stall-protection-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">飞行保护</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -479,7 +492,8 @@ function onClose() {
       </div>
 
     <div v-if="tab === 0 && faTab === 2" direction="row" class="cards" gap="sm">
-        <surface id="fa-void-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-void-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">警报设置</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -492,7 +506,7 @@ function onClose() {
             </div>
           </div>
         </surface>
-        <surface id="fa-void-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-void-protection-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">飞行保护</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -508,7 +522,8 @@ function onClose() {
       </div>
 
     <div v-if="tab === 0 && faTab === 3" direction="row" class="cards" gap="sm">
-        <surface id="fa-sink-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-sink-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">警报设置</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -521,7 +536,7 @@ function onClose() {
             </div>
           </div>
         </surface>
-        <surface id="fa-sink-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-sink-protection-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">飞行保护</label>
           <div direction="column" class="rows" gap="xs">
             <div direction="row" class="row">
@@ -541,7 +556,8 @@ function onClose() {
       </div>
 
     <div v-if="tab === 0 && faTab === 4" direction="row" class="cards" gap="sm">
-        <surface id="fa-obstacle-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-obstacle-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">警报设置</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -554,7 +570,7 @@ function onClose() {
             </div>
           </div>
         </surface>
-        <surface id="fa-obstacle-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-obstacle-protection-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">飞行保护</label>
           <div direction="column" class="rows" gap="xs">
             <div direction="row" class="row">
@@ -574,7 +590,8 @@ function onClose() {
       </div>
 
     <div v-if="tab === 0 && faTab === 5" direction="row" class="cards" gap="sm">
-        <surface id="fa-altitude-loss-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-altitude-loss-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">高度损失</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -582,12 +599,12 @@ function onClose() {
               <toggle id="altitude-loss-alert" :value="altitudeLossAlert" :disabled="!faReady" @change="onAltitudeLossAlert" />
             </div>
             <div direction="row" class="row">
-              <label class="grow">高度损失警报方式</label>
+              <label class="grow">警报方式</label>
               <dropdown id="altitude-loss-method" class="control" :items="alertMethodLabels" :selected="altitudeLossAlertMethod" :disabled="!faReady" @select="onAltitudeLossAlertMethod" />
             </div>
           </div>
         </surface>
-        <surface id="fa-glide-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-glide-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">下滑道</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -595,7 +612,7 @@ function onClose() {
               <dropdown id="glide-mode" class="control" :items="alertModeLabels" :selected="belowGlideSlopeAlertMode" :disabled="!faReady" @select="onBelowGlideSlopeAlertMode" />
             </div>
             <div direction="row" class="row">
-              <label class="grow">下滑道警报方式</label>
+              <label class="grow">警报方式</label>
               <dropdown id="glide-method" class="control" :items="alertMethodLabels" :selected="belowGlideSlopeAlertMethod" :disabled="!faReady" @select="onBelowGlideSlopeAlertMethod" />
             </div>
           </div>
@@ -603,7 +620,8 @@ function onClose() {
       </div>
 
     <div v-if="tab === 0 && faTab === 6" direction="row" class="cards" gap="sm">
-        <surface id="fa-firework-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+        <surface id="fa-firework-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">烟花警报</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -616,7 +634,7 @@ function onClose() {
             </div>
           </div>
         </surface>
-        <surface id="fa-firework-lock-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <surface id="fa-firework-lock-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
           <label role="heading">障碍物锁定</label>
           <div direction="column" class="rows" gap="sm">
             <div direction="row" class="row">
@@ -628,8 +646,9 @@ function onClose() {
       </div>
 
     <div v-if="tab === 1" direction="row" class="cards" gap="sm">
-      <surface id="callout-main-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
-        <label role="heading">高度呼号</label>
+      <label v-if="tab === 99"> </label>
+      <surface id="callout-main-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
+        <label role="heading">呼号与音量</label>
         <div direction="column" class="rows" gap="xs">
           <div direction="row" class="row">
             <label class="grow">高度呼号总开关</label>
@@ -657,7 +676,7 @@ function onClose() {
           </div>
         </div>
       </surface>
-      <surface id="callout-thresholds-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+      <surface id="callout-thresholds-card" variant="toolbar" direction="column" class="card" gap="xs" padding="xs">
         <label role="heading">阈值与音效</label>
         <div direction="column" class="rows" gap="sm">
           <div direction="row" class="row">
@@ -681,7 +700,8 @@ function onClose() {
     </div>
 
     <div v-if="tab === 2" direction="column" class="page fill" gap="sm">
-      <surface id="keybind-card" variant="card" direction="column" class="page-card" gap="xs" padding="sm">
+      <label v-if="tab === 99"> </label>
+      <surface id="keybind-card" variant="toolbar" direction="column" class="page-card" gap="xs" padding="sm">
         <label role="heading">快捷键</label>
         <div direction="column" class="keybind-body" gap="xs">
           <slot name="keybinds">
@@ -692,78 +712,102 @@ function onClose() {
     </div>
 
     <div v-if="tab === 3" direction="column" class="page" gap="sm">
-      <surface id="about-card" variant="card" direction="column" class="page-card" gap="xs" padding="sm">
-        <label role="heading">关于</label>
+      <label v-if="tab === 99"> </label>
+      <surface id="about-card" variant="toolbar" direction="column" class="page-card" gap="xs" padding="sm">
+        <label role="heading">MCOO FLIGHT SIMULATOR</label>
         <div direction="column" class="about" gap="xs">
-          <label role="heading">MCOO FLIGHT SIMULATOR</label>
           <label>v{{ version }}</label>
           <label>面向 Minecraft 26.2 / Fabric 的客户端飞行模拟整合模组。</label>
-          <label>集成 Airbus 高度呼号与 FlightAssistant 飞行辅助，支持自动油门、自动驾驶、盲降、航图与导航数据。</label>
-          <label>界面由 HiOre 2.0 的 Vue 3 AOT 与 Modern 主题驱动。</label>
-          <label>本项目以 GPL-3.0-only 许可发布，不提供任何担保；内嵌 FlightAssistant 为 LGPL-3.0-only。</label>
+          <label>集成 Airbus 高度呼号与 FlightAssistant 飞行辅助。</label>
+          <label>支持自动油门、自动驾驶、盲降、航图与导航数据。</label>
+          <label>界面由 HiOre 2.0 的 Vue 3 AOT 与 Soft 圆角外观驱动。</label>
+          <label>本项目以 GPL-3.0-only 许可发布，不提供任何担保。</label>
+          <label>内嵌 FlightAssistant 为 LGPL-3.0-only。</label>
           <label>感谢 FlightAssistant、HiOre 与 Mcoo 社区的测试与反馈。</label>
-          <label>作者：RSDPolarbear &amp; McooServers · Copyright © McooServers</label>
+          <label>作者：RSDPolarbear &amp; McooServers</label>
+          <label>Copyright © McooServers</label>
         </div>
       </surface>
+    </div>
+      </div>
     </div>
   </hub>
 </template>
 
 <style scoped>
-.header {
-  flex-direction: row;
+.shell {
+  flex-grow: 1;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+.sidebar {
+  width: var(--size-md);
+  flex-shrink: 0;
+  align-items: center;
+}
+.rail-block {
+  width: var(--size-sm);
+  flex-shrink: 0;
+  align-items: flex-start;
+}
+.nav {
+  flex-grow: 1;
+}
+.nav-item {
+  width: var(--size-sm);
+  height: var(--size-control-lg);
+  flex-shrink: 0;
+}
+.main {
+  flex-grow: 1;
+  min-width: 0;
+  gap: var(--space-sm);
+}
+.page-head {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
 }
-.actions {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-xs);
+.page-titles {
+  flex-grow: 1;
+  min-width: 0;
+  gap: var(--space-xxs);
+}
+.done {
+  width: var(--size-tab-lg);
+  height: var(--size-control-lg);
+  flex-shrink: 0;
+}
+.fa-tabs {
+  width: var(--size-panel-min);
+  flex-shrink: 0;
 }
 .grow {
   flex-grow: 1;
 }
 .page {
   flex-grow: 1;
+  min-height: 0;
 }
 .fill {
   flex-grow: 1;
   min-height: 0;
 }
-.tabbar {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-xs);
-  height: var(--size-tab);
-}
-.subtabbar {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-xs);
-  height: var(--size-control-md);
-}
-.tab {
-  flex-grow: 1;
-  height: var(--size-tab);
-}
-.subtab {
-  flex-grow: 1;
-  height: var(--size-control-md);
-}
 .cards {
   flex-direction: row;
-  align-items: stretch;
+  align-items: flex-start;
   flex-grow: 1;
+  min-height: 0;
   gap: var(--space-sm);
 }
 .card {
   flex-grow: 1;
   flex-shrink: 0;
-  width: var(--size-tool);
+  width: var(--size-md);
+  min-width: 0;
 }
 .page-card {
-  flex-grow: 1;
+  flex-grow: 0;
 }
 .rows {
   flex-grow: 1;
@@ -774,15 +818,15 @@ function onClose() {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  height: var(--size-control-md);
+  height: var(--size-control-lg);
   gap: var(--space-sm);
 }
 .slider {
-  width: var(--size-md);
+  width: var(--size-sm);
   flex-shrink: 0;
 }
 .control {
-  width: var(--size-md);
+  width: var(--size-sm);
   flex-shrink: 0;
 }
 .keybind-body {
@@ -791,7 +835,7 @@ function onClose() {
 }
 .about {
   flex-grow: 1;
-  justify-content: center;
+  justify-content: flex-start;
   padding: var(--space-xs);
   gap: var(--space-xs);
 }
