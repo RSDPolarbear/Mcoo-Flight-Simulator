@@ -1,5 +1,21 @@
 # Changelog
 
+## 26.18.1
+
+### Client
+
+- **Hardcore panel fixes.** The 110×110 mini route map in `FLIGHT PLAN` now re-syncs its
+  drawing bounds from the laid-out widget every frame. Previously it used the content-local
+  constructor coordinates, which omitted the scroll pane's top offset and placed the whole
+  map 26 design pixels too high (overlapping the card above) while not following the panel
+  when scrolling. It is now centered in the card body below the title strip and scrolls
+  with the card.
+- **Complete module labels.** The `DISPLAYS` card was widened from 300 to 310 design pixels
+  (aligning its split with `CALL OUTS` / `FLIGHT DIRECTOR`), giving each of the six columns
+  enough room for five-character labels such as 飞行指引器, 自动化模式, 地速与垂速 and
+  鞘翅耐久度. The names are unchanged and no longer truncated with an ellipsis.
+- No FMTM, protocol, navdata or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.18.0
 
 ### Client

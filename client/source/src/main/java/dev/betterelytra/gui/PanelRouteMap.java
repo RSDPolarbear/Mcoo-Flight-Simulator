@@ -60,6 +60,11 @@ final class PanelRouteMap extends OreInteractive {
     @Override
     public void renderBackground(IRenderContext ctx) {
         super.renderBackground(ctx);
+        // MiniRouteMap paints itself in absolute design coordinates. Its constructor bounds are
+        // content-local, so re-sync them to the laid-out widget every frame; this includes the
+        // scroll pane's top offset and keeps the map glued to its card while scrolling.
+        this.map.setBounds(Math.round(bounds().x()), Math.round(bounds().y()),
+                Math.round(bounds().width()));
         RoutePlan plan = PlanManager.current();
         NavData data = NavDataStore.data();
         boolean pilot = PilotView.available();

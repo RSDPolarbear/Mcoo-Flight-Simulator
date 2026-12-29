@@ -218,7 +218,9 @@ public final class HardcorePanelScreen extends HiOreScreen {
         root.addChild(scroll);
 
         int y = 0;
-        int displayWidth = Math.min(300, (int) (totalWidth * 0.48));
+        // Align the DISPLAYS break with the CALL OUTS column and leave five-character module
+        // labels (e.g. 飞行指引器 / 自动化模式) inside their 6-column switch cells.
+        int displayWidth = 310;
         int computerWidth = totalWidth - displayWidth - GAP;
 
         addCard(content, ctx, MARGIN, y, displayWidth, DISPLAY_HEIGHT, "DISPLAYS");
@@ -554,7 +556,10 @@ public final class HardcorePanelScreen extends HiOreScreen {
         int mapSize = Math.min(MID_HEIGHT - 14, MiniRouteMap.MAX_SIZE);
         int buttonWidth = Math.max(80, inner - mapSize - GAP);
         int mapX = x0 + buttonWidth + GAP;
-        int mapY = y0 + Math.max(0, (MID_HEIGHT - 14 - mapSize) / 2);
+        // The card title strip occupies the top 12px. Center the map in the remaining body so
+        // it aligns vertically with the five-button column.
+        int contentTop = 12;
+        int mapY = cardY + contentTop + Math.max(0, (MID_HEIGHT - contentTop - mapSize) / 2);
         this.routeMap = new PanelRouteMap(ctx, mapX, mapY, mapSize);
         content.addChild(this.routeMap);
 
