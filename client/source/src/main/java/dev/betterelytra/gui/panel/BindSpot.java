@@ -1,67 +1,92 @@
 package dev.betterelytra.gui.panel;
 
+import dev.betterelytra.keybind.KeyCombos;
+import dev.hiore.components.ComponentContext;
+import dev.hiore.components.LiteralText;
+import dev.hiore.components.OreInteractive;
+import dev.hiore.components.platform.IRenderContext;
+import dev.hiore.components.platform.IText;
+import dev.hiore.core.geom.Rect2f;
+import dev.hiore.layout.LayoutStyle;
+import dev.hiore.theme.ControlState;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import dev.betterelytra.keybind.KeyCombos;
+import org.lwjgl.glfw.GLFW;
 
-import java.util.function.BooleanSupplier;
+import java.util.List;
 
 /**
  * A keybinding socket on the panel: click, then press the new key.
  */
-public class BindSpot extends AbstractWidget {
+public final class BindSpot extends OreInteractive {
     private final KeyMapping mapping;
-    private final BooleanSupplier listening;
-    private final Runnable onClick;
+    private final IText label;
+    private final Rect2f scratch = new Rect2f();
+    private final Rect2f clipScratch = new Rect2f();
+    private boolean listening;
+    private String keyDisplay;
 
-    public BindSpot(int x, int y, int width, int height, KeyMapping mapping, BooleanSupplier listening, Runnable onClick) {
-        this(x, y, width, height, mapping, Component.translatable(mapping.getName()), listening, onClick);
-    }
-
-    public BindSpot(int x, int y, int width, int height, KeyMapping mapping, Component label,
-                    BooleanSupplier listening, Runnable onClick) {
-        super(x, y, width, height, label);
+    public BindSpot(ComponentContext context, int x, int y, int width, int height, KeyMapping mapping,
+                    IText label) {
+        super(context);
         this.mapping = mapping;
-        this.listening = listening;
-        this.onClick = onClick;
+        this.label = label;
+        this.keyDisplay = KeyCombos.display(mapping).getString();
+        style().position(LayoutStyle.Position.ABSOLUTE).left(x).top(y).width(width).height(height);
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
-        boolean hovered = this.isMouseOver(mouseX, mouseY);
-        int background = hovered ? PanelStyle.PLATE_HOVER : PanelStyle.PLATE_DARK;
-        graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(), background);
-        graphics.fill(this.getX(), this.getY(), this.getRight(), this.getY() + 1, PanelStyle.EDGE_LIGHT);
-        graphics.fill(this.getX(), this.getBottom() - 1, this.getRight(), this.getBottom(), PanelStyle.EDGE_DARK);
+    protected void activate() {
+        listening = true;
+        keyDisplay = "PRESS";
+    }
 
-        String label = minecraft.font.plainSubstrByWidth(this.getMessage().getString(), this.getWidth() - 70);
-        graphics.text(minecraft.font, label, this.getX() + 4, this.getY() + 4, PanelStyle.TEXT, true);
-
-        Component key = this.listening.getAsBoolean()
-                ? Component.literal("PRESS")
-                : KeyCombos.display(this.mapping);
-        int color = this.listening.getAsBoolean() ? PanelStyle.ACCENT : PanelStyle.TEXT_DIM;
-        graphics.text(minecraft.font, key, this.getRight() - 4 - minecraft.font.width(key), this.getY() + 4, color, true);
+    public boolean isListening() {
+        return listening;
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (!this.active || !this.visible || event.button() != 0 || !this.isMouseOver(event.x(), event.y())) {
-            return false;
+    public boolean keyPressed(int key, int modifiers) {
+        if (!listening) {
+            return super.keyPressed(key, modifiers);
         }
-        this.playDownSound(Minecraft.getInstance().getSoundManager());
-        this.onClick.run();
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            listening = false;
+            keyDisplay = KeyCombos.display(mapping).getString();
+            return true;
+        }
+        listening = false;
+        KeyCombos.bind(mapping, List.of(key), Minecraft.getInstance());
+        keyDisplay = KeyCombos.display(mapping).getString();
         return true;
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput output) {
-        this.defaultButtonNarrationText(output);
+    public void renderBackground(IRenderContext ctx) {
+        super.renderBackground(ctx);
+        boolean hovered = state() == ControlState.HOVER || state() == ControlState.PRESSED;
+        int x = (int) bounds().x();
+        int y = (int) bounds().y();
+        int right = (int) bounds().right();
+        int bottom = (int) bounds().bottom();
+        int width = (int) bounds().width();
+        PanelDraw.rect(ctx, scratch, x, y, right, bottom,
+                hovered ? PanelStyle.PLATE_HOVER : PanelStyle.PLATE_DARK);
+        PanelDraw.rect(ctx, scratch, x, y, right, y + 1, PanelStyle.EDGE_LIGHT);
+        PanelDraw.rect(ctx, scratch, x, bottom - 1, right, bottom, PanelStyle.EDGE_DARK);
+
+        int textY = y + (int) ((bounds().height() - 12) * 0.5f);
+        int keyWidth = PanelDraw.textWidth(context.textMeasurer(), new LiteralText(keyDisplay),
+                dev.hiore.theme.TypeRole.BODY, 0f);
+        int keyX = right - 4 - keyWidth;
+        ctx.pushClip(clipScratch.set(x + 2, y + 1, Math.max(1, keyX - x - 4),
+                Math.max(1, (int) bounds().height() - 2)));
+        try {
+            PanelDraw.text(ctx, label, x + 4, textY, PanelStyle.TEXT);
+        } finally {
+            ctx.popClip();
+        }
+        PanelDraw.text(ctx, new LiteralText(keyDisplay), keyX, textY,
+                listening ? PanelStyle.ACCENT : PanelStyle.TEXT_DIM);
     }
 }

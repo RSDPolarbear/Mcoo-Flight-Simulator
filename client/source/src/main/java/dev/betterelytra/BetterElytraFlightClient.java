@@ -191,6 +191,9 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
                 }
             }
             openDebugScreen(minecraft);
+            if ("hub".equals(System.getProperty("betterelytra.debugOpen"))) {
+                dev.betterelytra.gui.DebugShot.maybeTake("hub");
+            }
         });
 
         HiOreSupport.registerSwitcherEntry();
@@ -250,6 +253,10 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
                 case "fa" -> FlightAssistantBridge.createConfigScreen(null);
                 case "fapanel" -> FlightAssistantBridge.createSetupScreen();
                 case "hardcore" -> new HardcorePanelScreen(null);
+                case "hub" -> {
+                    dev.hiore.adapter262.HiOreModHubScreen.open(null);
+                    yield null;
+                }
                 case "plan" -> new dev.betterelytra.gui.FlightPlanMapScreen(null);
                 case "profile" -> new dev.betterelytra.gui.FlightPlanProfileScreen(null, PlanManager.current());
                 case "efb" -> new dev.betterelytra.gui.EfbScreen(null,

@@ -2,7 +2,7 @@
 
 > **第一次用 / 遇到问题**：先看 [`docs/用户手册.md`](docs/用户手册.md)（安装、按键、两个面板、HUD、飞行计划、
 > 自动驾驶、盲降、与飞机模组联动、按现象排查）；也可以直接看配图 PDF
-> [`docs/用户手册-26.16.0.pdf`](docs/用户手册-26.16.0.pdf)（32 页，含面板 / 航图 / HUD 截图）。
+> [`docs/用户手册-26.17.0.pdf`](docs/用户手册-26.17.0.pdf)（含面板 / 航图 / HUD 截图）。
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
 一个面向 Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组：把 Airbus 高度呼号与
@@ -61,9 +61,9 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
   替换成 Airbus 的采样，检测逻辑、HUD 显示、保护功能仍然由 FlightAssistant 负责，
   因此不会出现两套告警同时响。
 - **FlightAssistant 开关与快捷键**：总开关 / HUD / 安全功能、告警音量，
-  一键打开 FlightAssistant 设置；FA 的所有键位都可以在本页直接重绑。FA 设置页已改为
-  HiOre 单页滚动（通用 / 警报与飞行保护），不再使用 YACL 标签页；与主面板重复的
-  开关和告警音量不在 FA 设置里重复，修改后立即保存。
+  一键打开 FlightAssistant 设置；FA 的所有键位都可以在本页直接重绑。FA 设置页使用
+  HiOre 2.0 Vue AOT，按「通用 / 失速 / 虚空 / 下沉 / 障碍 / 下滑 / 烟花」分页；
+  与主面板重复的开关和告警音量不在 FA 设置里重复，修改后立即保存。
 
 ### EFB 电子飞行包
 - 默认按键：`O`（可在快捷键页重绑）
@@ -84,8 +84,9 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.16.0+mc26.2.jar` 放进 `mods/`。
-2. 安装 HiOre **26.52.60+** 到 `mods/`；简单面板与跨模组切换需要它，缺失时模组不会加载。
+1. 把 `mcoo-flight-simulator-26.17.0+mc26.2.jar` 放进 `mods/`。
+2. 安装 HiOre **26.74.100+（HiOre 2.0）** 到 `mods/`；简单面板、FA 设置、硬核面板与
+   模组中心都需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
    留着会两套一起响）。
 4. **不要**再单独安装 FlightAssistant —— 它已经以 fork 形式合并进 jar，
@@ -103,17 +104,16 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
 
 - 打开设置：ModMenu 里点击本模组，或按默认键 `I`（可在面板里重绑）。同时安装
   Do a Barrel Roll 时注意：它默认的「切换启用状态」也是 `I`，两者会互相触发，把其中一个改键即可。
-- **两套界面**，左上角随时切换：
-  - **设置 / 关于** 两个页签：设置页是原来的全部选项，关于页显示版本、简介、许可与致谢
-  - 标题栏的菜单按钮可打开 HiOre 跨模组切换抽屉，直接跳到其他同样使用 HiOre 的模组界面
-  - **简洁**：HiOre 单页滚动面板（飞行辅助 / 高度呼号 / 按键）
+- **两套界面**，标题栏随时切换：
+  - 标题栏按钮：**模组中心**（打开 HiOre 内置模组中心）、**硬核面板**、**完成**
+  - **简洁**：HiOre 2.0 Vue AOT / Modern 面板，四页（飞行辅助 / 高度呼号 / 按键 / 关于）
+  - HiOre 模组中心卡片显示中文两行简介，点击本模组卡片打开简单面板
   - **硬核**：飞机电门面板，所有模块平铺在同一块面板上，没有标签页/子层级
 - 硬核面板的操作：
   - 开关：点击拨动
   - 旋钮（音量）：按住上下拖动
   - 迷你航图：在 `FLIGHT PLAN` 卡右侧的方形航图上按住拖动可平移视野；滚轮仍滚面板（不缩放地图）
-  - 左上角的汉堡图标：与简单面板标题栏的菜单按钮相同，打开 HiOre 跨模组切换抽屉
-    （会先切到简单面板并把抽屉展开，关掉后回到硬核面板）
+  - 左上角的汉堡图标：直接打开 HiOre 跨模组切换抽屉
 - FA 起飞阶段判定范围：起飞机场水平 **50 格**以内（物理起飞本身不限位置）
   - 面板放不下时：滚轮上下滚，或在空白处按住上下拖动
   - 快捷键绑定位在面板最下方，向下拖动即可看到；点击后按新键，Esc 取消
@@ -328,33 +328,32 @@ FlightAssistant 的设置仍写入它自己的配置文件（本模组通过反�
 
 ---
 
-## 当前开发分支：HiOre 简单面板
+## 当前开发分支：HiOre 2.0 UI
 
-简单面板已经迁移到 HiOre 的公开组件/布局 API，使用：
-
-- `OreLayoutGroup`
-- `SceneBuilder.group`
-- 固定宽度滚动内容
-- 直接 `OreLabel / OreToggle / OreSlider / OreKeybind`
+简单面板与 FlightAssistant 设置使用 HiOre 2.0 的 **Vue 3 SFC AOT**（`src/main/vue/*.vue`），
+构建期编译为纯 Java 场景类；硬核面板也由 `HiOreScreen` 托管（自定义 `OreInteractive`
+控件保留原飞机电门风格）。发布 jar 内没有 Vue/JS 运行时。
 
 构建依赖：
 
 ```text
-libs/hiore-26.52.60+26.2.jar
+libs/hiore2.0-26.74.100+26.2.jar
 libs/yet_another_config_lib_v3-3.9.6+26.2-fabric.jar
 libs/flymetothemcoo-api-26.37.69+26.2.jar   # compileOnly；FMTM Release 附件
 vendor/flightassistant/artifact/flightassistant-fabric-3.2.0+mc26.2.jar
 ```
 
-HiOre 请从官方 Release 下载并放到 `libs/`（不提交）。FlightAssistant fork 的源码与
+Vue AOT 插件从 `libs/hiore-maven/` 解析；首次构建需要 Node.js 24+，并运行一次
+`gradle hioreInstallVueTools`（或提供 `.gradle/hiore-vue/node_modules`）。HiOre 2.0
+运行时请从官方 Release 下载 26.74.100+26.2 放到 `libs/`。FlightAssistant fork 的源码与
 构建产物随项目提供；重建 fork 的步骤见 `vendor/flightassistant/FORK.md`。
 
-构建基线为 26.52.60；运行时最低要求同为 26.52.60。
+构建基线为 26.74.100（HiOre 2.0）；运行时最低要求同为 26.74.100。
 
 运行时：
 
-- HiOre 26.52.60+ 是简单面板与跨模组切换的必需前置
+- HiOre 26.74.100+ 是简单面板、FA 设置、硬核面板与模组中心的必需前置
 - 未安装 HiOre → 模组不会加载
-- 硬核面板代码保留，但整个模组仍依赖 HiOre
+- 模组中心可搜索/收藏，卡片简介来自 `fabric.mod.json` 的中文 `description`
 
 HiOre 是独立的 LGPL-3.0-only 前置，不并入本模组 jar。

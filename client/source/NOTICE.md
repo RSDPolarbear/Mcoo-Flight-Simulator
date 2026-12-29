@@ -47,7 +47,10 @@ Copyright (C) 2026 McooServers / RSDPolarbear
 ## 3. HiOre — 外部前置（不内嵌）
 
 - 许可：LGPL-3.0-only
-- 独立安装，最低 26.52.60，本项目只调用其公开 API。
+- 独立安装，最低 26.74.100（HiOre 2.0），本项目只调用其公开 API。
+- 构建期使用 HiOre 2.0 的 `dev.hiore.vue` 26.74.100+26.2 Gradle 插件（LGPL-3.0-only，
+  位于 `client/libs/hiore-maven/`）；插件只在构建机运行，**不进入发布 jar**。
+- Vue AOT 只生成调用 HiOre 公开 API 的 Java 场景代码；发布物不含 Vue/JS 运行时。
 - 本项目不打包、不反编译 HiOre。
 
 ## 4. Fly Me to the Mcoo — 外部软依赖（不内嵌）

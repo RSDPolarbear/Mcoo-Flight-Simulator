@@ -3,7 +3,7 @@
   "id": "elytra_flight_simulator",
   "version": "${version}",
   "name": "Mcoo Flight Simulator",
-  "description": "Mcoo Flight Simulator: Airbus-style altitude callouts, a unified settings screen, and a flattened FlightAssistant fork.",
+  "description": "面向 Minecraft 26.2 / Fabric：Airbus 高度呼号、FlightAssistant 辅助、自动驾驶、盲降与航图。",
   "authors": [
     "RSDPolarbear"
   ],
@@ -34,7 +34,7 @@
     "minecraft": "~26.2",
     "java": ">=25",
     "fabric-api": "*",
-    "hiore": ">=26.52.60",
+    "hiore": ">=26.74.100",
     "architectury": "*",
     "fabric-language-kotlin": "*",
     "yet_another_config_lib_v3": "*"

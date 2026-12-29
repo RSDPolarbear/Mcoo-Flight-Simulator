@@ -1,5 +1,25 @@
 # Changelog
 
+## 26.17.0
+
+### Client
+
+- **HiOre 2.0 UI.** Upgraded to HiOre 26.74.100+26.2. The simple panel and FlightAssistant
+  settings are now Vue 3 SFC pages compiled ahead-of-time to plain Java (no runtime JS),
+  using the Modern theme at a fixed 512×288. The simple panel has four tabs (flight assist,
+  altitude callouts, keybinds, about) and the FA settings page has seven compact tabs; all
+  changes are saved immediately.
+- **HiOre Mod Hub.** The built-in mod catalog now discovers the mod through
+  `fabric.mod.json` (`depends.hiore`, Chinese two-line description) and opens the simple
+  panel from the card via `HiOreModCatalog.registerLauncher`.
+- **Hardcore panel on HiOre.** The aircraft-style 640×360 panel now runs on `HiOreScreen`
+  with the original fixed canvas, scrolling, switches, knobs, text fields and mini route
+  map preserved through public `OreInteractive`/`OreWidget` APIs. The hamburger opens the
+  HiOre cross-mod switcher directly.
+- Build-time Vue AOT tooling needs Node.js 24+; the HiOre Vue Gradle plugin is resolved from
+  `client/libs/hiore-maven/` and is not included in the release jar. No FMTM, protocol,
+  navdata or server change; server remains 26.2.13+mc26.2.
+
 ## 26.16.0
 
 ### Client

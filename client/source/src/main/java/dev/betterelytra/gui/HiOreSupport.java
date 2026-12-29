@@ -1,6 +1,7 @@
 package dev.betterelytra.gui;
 
 import dev.betterelytra.BetterElytraFlight;
+import dev.hiore.adapter262.HiOreModCatalog;
 import dev.hiore.adapter262.HiOreScreenRegistry;
 import dev.hiore.components.LiteralText;
 import dev.hiore.components.OreIcons;
@@ -71,7 +72,9 @@ public final class HiOreSupport {
                     100,
                     null,
                     HiOreSupport::openFromSwitcher));
+            HiOreModCatalog.registerLauncher("elytra_flight_simulator", HiOreSupport::openFromSwitcher);
             BetterElytraFlight.LOGGER.info("HiOre screen registry entry: {}", SCREEN_ID);
+            BetterElytraFlight.LOGGER.info("HiOre mod hub launcher registered: elytra_flight_simulator");
         } catch (Throwable throwable) {
             BetterElytraFlight.LOGGER.warn("HiOre screen registry entry unavailable", throwable);
         }

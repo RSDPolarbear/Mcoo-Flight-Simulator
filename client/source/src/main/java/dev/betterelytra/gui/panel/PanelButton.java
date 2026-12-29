@@ -1,52 +1,68 @@
 package dev.betterelytra.gui.panel;
 
+import dev.hiore.components.ComponentContext;
+import dev.hiore.components.OreInteractive;
+import dev.hiore.components.platform.IRenderContext;
+import dev.hiore.components.platform.IText;
+import dev.hiore.core.geom.Rect2f;
+import dev.hiore.layout.LayoutStyle;
+import dev.hiore.theme.ControlState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
 
 /**
- * A metal push-button on the panel (used for actions such as opening FlightAssistant's own screens).
+ * A metal push-button on the panel (used for actions and the red SIMPLE switch back).
  */
-public class PanelButton extends AbstractWidget {
+public final class PanelButton extends OreInteractive {
+    private final IText label;
     private final Runnable onClick;
+    private final boolean danger;
+    private final Rect2f scratch = new Rect2f();
 
-    public PanelButton(int x, int y, int width, int height, Component label, Runnable onClick) {
-        super(x, y, width, height, label);
+    public PanelButton(ComponentContext context, int x, int y, int width, int height, IText label,
+                       Runnable onClick) {
+        this(context, x, y, width, height, label, onClick, false);
+    }
+
+    public PanelButton(ComponentContext context, int x, int y, int width, int height, IText label,
+                       Runnable onClick, boolean danger) {
+        super(context);
+        this.label = label;
         this.onClick = onClick;
+        this.danger = danger;
+        style().position(LayoutStyle.Position.ABSOLUTE).left(x).top(y).width(width).height(height);
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
-        boolean hovered = this.isMouseOver(mouseX, mouseY);
-        graphics.fill(this.getX(), this.getY(), this.getRight(), this.getBottom(),
-                hovered ? PanelStyle.PLATE_HOVER : PanelStyle.PLATE_DARK);
-        graphics.fill(this.getX(), this.getY(), this.getRight(), this.getY() + 1,
-                hovered ? PanelStyle.ACCENT : PanelStyle.EDGE_LIGHT);
-        graphics.fill(this.getX(), this.getY(), this.getX() + 1, this.getBottom(), PanelStyle.EDGE_LIGHT);
-        graphics.fill(this.getX(), this.getBottom() - 1, this.getRight(), this.getBottom(), PanelStyle.EDGE_DARK);
-        graphics.fill(this.getRight() - 1, this.getY(), this.getRight(), this.getBottom(), PanelStyle.EDGE_DARK);
-
-        PanelStyle.textCentered(graphics, minecraft.font, this.getMessage(),
-                this.getX() + this.getWidth() / 2, this.getY() + (this.getHeight() - 8) / 2,
-                hovered ? PanelStyle.ACCENT : PanelStyle.TEXT);
+    protected void activate() {
+        Minecraft.getInstance().getSoundManager().play(
+                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(PanelSounds.SWITCH, 0.7f));
+        onClick.run();
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (!this.active || !this.visible || event.button() != 0 || !this.isMouseOver(event.x(), event.y())) {
-            return false;
+    public void renderBackground(IRenderContext ctx) {
+        super.renderBackground(ctx);
+        boolean hovered = state() == ControlState.HOVER || state() == ControlState.PRESSED;
+        int x = (int) bounds().x();
+        int y = (int) bounds().y();
+        int right = (int) bounds().right();
+        int bottom = (int) bounds().bottom();
+        if (danger) {
+            PanelDraw.rect(ctx, scratch, x, y, right, bottom, hovered ? 0xFFD84343 : 0xFFB3261E);
+            PanelDraw.rect(ctx, scratch, x, y, right, y + 1, 0xFFE57373);
+            PanelDraw.rect(ctx, scratch, x, y, x + 1, bottom, 0xFFE57373);
+            PanelDraw.rect(ctx, scratch, x, bottom - 1, right, bottom, 0xFF6B1510);
+            PanelDraw.rect(ctx, scratch, right - 1, y, right, bottom, 0xFF6B1510);
+            PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + bounds().width() * 0.5f,
+                    y + (bounds().height() - 12) / 2, 0xFFFFFFFF);
+            return;
         }
-        this.playDownSound(Minecraft.getInstance().getSoundManager());
-        this.onClick.run();
-        return true;
-    }
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput output) {
-        this.defaultButtonNarrationText(output);
+        PanelDraw.rect(ctx, scratch, x, y, right, bottom, hovered ? PanelStyle.PLATE_HOVER : PanelStyle.PLATE_DARK);
+        PanelDraw.rect(ctx, scratch, x, y, right, y + 1, hovered ? PanelStyle.ACCENT : PanelStyle.EDGE_LIGHT);
+        PanelDraw.rect(ctx, scratch, x, y, x + 1, bottom, PanelStyle.EDGE_LIGHT);
+        PanelDraw.rect(ctx, scratch, x, bottom - 1, right, bottom, PanelStyle.EDGE_DARK);
+        PanelDraw.rect(ctx, scratch, right - 1, y, right, bottom, PanelStyle.EDGE_DARK);
+        PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + bounds().width() * 0.5f,
+                y + (bounds().height() - 12) / 2, hovered ? PanelStyle.ACCENT : PanelStyle.TEXT);
     }
 }

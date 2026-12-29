@@ -3,9 +3,6 @@ package dev.betterelytra.gui;
 import dev.betterelytra.flightplan.RoutePlan;
 import dev.betterelytra.gui.panel.PanelStyle;
 import dev.betterelytra.nav.NavData;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 /**
@@ -18,6 +15,17 @@ import net.minecraft.util.Mth;
  * scissor band stays the only clip region.</p>
  */
 final class MiniRouteMap {
+    /** Rendering bridge so the map can be painted by HiOre or any other host. */
+    interface Painter {
+        void fill(int x1, int y1, int x2, int y2, int argb);
+
+        int textWidth(String text);
+
+        void text(String text, int x, int y, int argb);
+
+        void centeredText(String text, int centerX, int y, int argb);
+    }
+
     /** Largest square that fits the MID_HEIGHT card with a small bottom margin. */
     static final int MAX_SIZE = 110;
 
@@ -279,36 +287,36 @@ final class MiniRouteMap {
         return rounded + "格";
     }
 
-    void render(GuiGraphicsExtractor graphics, Font font, RoutePlan plan, NavData data,
+    void render(Painter painter, RoutePlan plan, NavData data,
                 boolean pilot, double pilotX, double pilotZ, int heading) {
         NavData safe = data == null ? EMPTY : data;
         this.ensureFit(plan, safe, pilot, pilotX, pilotZ);
 
         int right = this.x + this.size;
         int bottom = this.y + this.size;
-        graphics.fill(this.x, this.y, right, bottom, BACKGROUND);
-        this.drawGrid(graphics);
-        this.drawRoute(graphics, plan, safe);
-        this.drawMarkers(graphics, plan, safe);
-        this.drawPilot(graphics, pilot, pilotX, pilotZ, heading);
+        painter.fill(this.x, this.y, right, bottom, BACKGROUND);
+        this.drawGrid(painter);
+        this.drawRoute(painter, plan, safe);
+        this.drawMarkers(painter, plan, safe);
+        this.drawPilot(painter, pilot, pilotX, pilotZ, heading);
 
         boolean empty = safe.airports.isEmpty() && safe.navaids.isEmpty() && !this.planResolvable(plan, safe);
         if (empty) {
-            graphics.centeredText(font, Component.literal("无航图数据"), this.x + this.size / 2,
+            painter.centeredText("无航图数据", this.x + this.size / 2,
                     this.y + this.size / 2 - 4, PanelStyle.TEXT_DIM);
         } else if (this.scale > 0.0) {
             String hint = rangeLabel(this.scale, this.size);
-            int hintX = right - font.width(hint) - 3;
+            int hintX = right - painter.textWidth(hint) - 3;
             int hintY = bottom - 10;
-            graphics.fill(hintX - 2, hintY - 1, right - 1, hintY + 9, HINT_BACKDROP);
-            graphics.text(font, hint, hintX, hintY, HINT, true);
+            painter.fill(hintX - 2, hintY - 1, right - 1, hintY + 9, HINT_BACKDROP);
+            painter.text(hint, hintX, hintY, HINT);
         }
 
         // Border last so markers or the grid never paint over it.
-        graphics.fill(this.x, this.y, right, this.y + 1, PanelStyle.EDGE_LIGHT);
-        graphics.fill(this.x, this.y, this.x + 1, bottom, PanelStyle.EDGE_LIGHT);
-        graphics.fill(this.x, bottom - 1, right, bottom, PanelStyle.EDGE_DARK);
-        graphics.fill(right - 1, this.y, right, bottom, PanelStyle.EDGE_DARK);
+        painter.fill(this.x, this.y, right, this.y + 1, PanelStyle.EDGE_LIGHT);
+        painter.fill(this.x, this.y, this.x + 1, bottom, PanelStyle.EDGE_LIGHT);
+        painter.fill(this.x, bottom - 1, right, bottom, PanelStyle.EDGE_DARK);
+        painter.fill(right - 1, this.y, right, bottom, PanelStyle.EDGE_DARK);
     }
 
     private boolean planResolvable(RoutePlan plan, NavData data) {
@@ -328,7 +336,7 @@ final class MiniRouteMap {
         return false;
     }
 
-    private void drawGrid(GuiGraphicsExtractor graphics) {
+    private void drawGrid(Painter painter) {
         if (this.scale <= 0.0) {
             return;
         }
@@ -346,7 +354,7 @@ final class MiniRouteMap {
             if (sx <= this.x || sx >= right - 1) {
                 continue;
             }
-            graphics.fill(sx, this.y + 1, sx + 1, bottom - 1, worldX == 0 ? GRID_AXIS : GRID);
+            painter.fill(sx, this.y + 1, sx + 1, bottom - 1, worldX == 0 ? GRID_AXIS : GRID);
         }
         long firstZ = (long) Math.floor(top / step) * (long) step;
         for (long worldZ = firstZ; worldZ <= bottomWorld; worldZ += (long) step) {
@@ -354,11 +362,11 @@ final class MiniRouteMap {
             if (sy <= this.y || sy >= bottom - 1) {
                 continue;
             }
-            graphics.fill(this.x + 1, sy, right - 1, sy + 1, worldZ == 0 ? GRID_AXIS : GRID);
+            painter.fill(this.x + 1, sy, right - 1, sy + 1, worldZ == 0 ? GRID_AXIS : GRID);
         }
     }
 
-    private void drawRoute(GuiGraphicsExtractor graphics, RoutePlan plan, NavData data) {
+    private void drawRoute(Painter painter, RoutePlan plan, NavData data) {
         if (plan == null || !plan.isComplete()) {
             return;
         }
@@ -374,7 +382,7 @@ final class MiniRouteMap {
                 int currentX = (int) Math.round(this.screenX(navaid.x));
                 int currentY = (int) Math.round(this.screenY(navaid.z));
                 if (previousX != Integer.MIN_VALUE) {
-                    this.line(graphics, previousX, previousY, currentX, currentY, ROUTE);
+                    this.line(painter, previousX, previousY, currentX, currentY, ROUTE);
                 }
                 previousX = currentX;
                 previousY = currentY;
@@ -385,12 +393,12 @@ final class MiniRouteMap {
             int currentX = (int) Math.round(this.screenX(arrival.x));
             int currentY = (int) Math.round(this.screenY(arrival.z));
             if (previousX != Integer.MIN_VALUE) {
-                this.line(graphics, previousX, previousY, currentX, currentY, ROUTE);
+                this.line(painter, previousX, previousY, currentX, currentY, ROUTE);
             }
         }
     }
 
-    private void drawMarkers(GuiGraphicsExtractor graphics, RoutePlan plan, NavData data) {
+    private void drawMarkers(Painter painter, RoutePlan plan, NavData data) {
         int drawn = 0;
         for (NavData.Airport airport : data.airports) {
             if (airport == null) {
@@ -405,7 +413,7 @@ final class MiniRouteMap {
                     && (airport.id != null && (airport.id.equals(plan.departure) || airport.id.equals(plan.arrival)));
             int color = onRoute ? ROUTE : AIRPORT;
             int half = onRoute ? 2 : 1;
-            graphics.fill(sx - half, sy - half, sx + half + 1, sy + half + 1, color);
+            painter.fill(sx - half, sy - half, sx + half + 1, sy + half + 1, color);
             if (++drawn >= MAX_MARKERS) {
                 return;
             }
@@ -419,14 +427,14 @@ final class MiniRouteMap {
             if (!this.inside(sx, sy, 3)) {
                 continue;
             }
-            graphics.fill(sx - 1, sy - 1, sx + 2, sy + 2, NAVAID);
+            painter.fill(sx - 1, sy - 1, sx + 2, sy + 2, NAVAID);
             if (++drawn >= MAX_MARKERS) {
                 return;
             }
         }
     }
 
-    private void drawPilot(GuiGraphicsExtractor graphics, boolean pilot, double pilotX, double pilotZ, int heading) {
+    private void drawPilot(Painter painter, boolean pilot, double pilotX, double pilotZ, int heading) {
         if (!pilot || !Double.isFinite(pilotX) || !Double.isFinite(pilotZ)) {
             return;
         }
@@ -446,9 +454,9 @@ final class MiniRouteMap {
         int leftY = (int) Math.round(sy - forwardZ * 3.0 + rightZ * 3.0);
         int rightCornerX = (int) Math.round(sx - forwardX * 3.0 - rightX * 3.0);
         int rightCornerY = (int) Math.round(sy - forwardZ * 3.0 - rightZ * 3.0);
-        this.line(graphics, tipX, tipY, leftX, leftY, SHIP);
-        this.line(graphics, tipX, tipY, rightCornerX, rightCornerY, SHIP);
-        this.line(graphics, leftX, leftY, rightCornerX, rightCornerY, SHIP);
+        this.line(painter, tipX, tipY, leftX, leftY, SHIP);
+        this.line(painter, tipX, tipY, rightCornerX, rightCornerY, SHIP);
+        this.line(painter, leftX, leftY, rightCornerX, rightCornerY, SHIP);
     }
 
     private boolean inside(double screenX, double screenY, int margin) {
@@ -459,7 +467,7 @@ final class MiniRouteMap {
     }
 
     /** Bresenham line that silently skips pixels outside the map interior. */
-    private void line(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, int color) {
+    private void line(Painter painter, int x0, int y0, int x1, int y1, int color) {
         int dx = Math.abs(x1 - x0);
         int dy = -Math.abs(y1 - y0);
         int sx = x0 < x1 ? 1 : -1;
@@ -470,7 +478,7 @@ final class MiniRouteMap {
         int guard = 0;
         while (true) {
             if (x0 > this.x && x0 < right - 1 && y0 > this.y && y0 < bottom - 1) {
-                graphics.fill(x0, y0, x0 + 1, y0 + 1, color);
+                painter.fill(x0, y0, x0 + 1, y0 + 1, color);
             }
             if (x0 == x1 && y0 == y1) {
                 break;

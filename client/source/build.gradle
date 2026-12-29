@@ -1,6 +1,13 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version '1.19.4'
+    id 'dev.hiore.vue' version '26.74.100+26.2'
     id 'maven-publish'
+}
+
+hioreVue {
+    sourceDir = file('src/main/vue')
+    basePackage = 'dev.betterelytra.gui.vue'
+    sourceSet = 'main'
 }
 
 version = "${project.mod_version}+mc${project.minecraft_version}"
@@ -30,7 +37,7 @@ dependencies {
 
     // Prototype only: HiOre is an optional, separately installed LGPL-3.0 mod.
     // The jar is deliberately compileOnly and is not embedded in this mod.
-    compileOnly files('libs/hiore-26.52.60+26.2.jar')
+    compileOnly files('libs/hiore2.0-26.74.100+26.2.jar')
     // The flattened FlightAssistant fork; compileOnly because its classes are merged into this jar.
     compileOnly files('vendor/flightassistant/artifact/flightassistant-fabric-3.2.0+mc26.2.jar')
     // Fly Me to the Mcoo public API (GPL-3.0-only, pure Java, API 1.2). Soft dependency: the mod

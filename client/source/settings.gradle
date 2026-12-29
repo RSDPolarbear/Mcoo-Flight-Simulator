@@ -1,5 +1,7 @@
 pluginManagement {
     repositories {
+        maven { url = uri('libs/hiore-maven') }
+        mavenLocal()
         maven {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
