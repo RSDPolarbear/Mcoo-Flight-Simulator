@@ -249,16 +249,19 @@ public final class FlightAssistantBridge {
         }
     }
 
+    /**
+     * Compatibility entry point for FlightAssistant's former standalone settings page. Since
+     * 26.18.0 its settings live inside the simple panel ("飞行辅助 > 通用"), so this deep-links
+     * there when HiOre is available and only falls back to FlightAssistant's own screen without
+     * HiOre.
+     */
     public static Screen createConfigScreen(Screen parent) {
         if (!PRESENT) {
             return null;
         }
-        if (dev.betterelytra.gui.HiOreSupport.isAvailable()) {
-            try {
-                return new dev.betterelytra.gui.FaSettingsScreen(parent);
-            } catch (Throwable throwable) {
-                BetterElytraFlight.LOGGER.warn("Could not open HiOre FlightAssistant settings", throwable);
-            }
+        Screen simple = dev.betterelytra.gui.HiOreSupport.createSimpleScreen(parent, 0, 0);
+        if (simple != null) {
+            return simple;
         }
         try {
             Class<?> screenClass = Class.forName("ru.octol1ttle.flightassistant.config.FAConfigScreen");

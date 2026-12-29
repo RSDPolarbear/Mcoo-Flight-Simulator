@@ -27,11 +27,20 @@ public final class HiOreSupport {
     }
 
     public static Screen createSimpleScreen(Screen parent) {
+        return createSimpleScreen(parent, 0, 0);
+    }
+
+    /**
+     * Opens the simple panel on a specific top-level tab and FlightAssistant sub-tab. Used by
+     * FlightAssistant's former standalone settings entry points, which now deep-link to
+     * "飞行辅助 > 通用".
+     */
+    public static Screen createSimpleScreen(Screen parent, int initialTab, int initialFaTab) {
         if (!PRESENT || Boolean.getBoolean("betterelytra.disableHiOre")) {
             return null;
         }
         try {
-            return new HiOreSimpleScreen(parent);
+            return new HiOreSimpleScreen(parent, initialTab, initialFaTab);
         } catch (Throwable throwable) {
             BetterElytraFlight.LOGGER.warn("HiOre simple panel unavailable", throwable);
             return null;

@@ -44,7 +44,8 @@ public final class PanelCard extends OreWidget {
         screw(ctx, right - 5, y + 2);
         screw(ctx, x + 2, bottom - 5);
         screw(ctx, right - 5, bottom - 5);
-        PanelDraw.text(ctx, title, x + 7, y + 2, PanelStyle.TEXT_TITLE);
+        PanelDraw.textIn(ctx, context.textMeasurer(), title, x + 7, y + 1, 10,
+                PanelStyle.TEXT_TITLE);
     }
 
     private void screw(IRenderContext ctx, int x, int y) {

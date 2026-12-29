@@ -95,11 +95,11 @@ public final class PanelSwitch extends OreInteractive {
             }
         }
 
-        int textY = y + (height - 12) / 2 + (height >= 30 ? 2 : 0);
         int textColor = on ? 0xFFFFF1D6 : 0xFFAEB8C0;
         ctx.pushClip(bounds());
         try {
-            PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + width() * 0.5f, textY, textColor);
+            PanelDraw.textCenteredIn(ctx, context.textMeasurer(), label, x + width() * 0.5f,
+                    y, height, textColor);
         } finally {
             ctx.popClip();
         }

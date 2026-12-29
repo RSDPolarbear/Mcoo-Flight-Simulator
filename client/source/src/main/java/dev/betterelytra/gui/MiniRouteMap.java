@@ -24,6 +24,8 @@ final class MiniRouteMap {
         void text(String text, int x, int y, int argb);
 
         void centeredText(String text, int centerX, int y, int argb);
+
+        void centeredTextIn(String text, int centerX, int top, int height, int argb);
     }
 
     /** Largest square that fits the MID_HEIGHT card with a small bottom margin. */
@@ -302,8 +304,8 @@ final class MiniRouteMap {
 
         boolean empty = safe.airports.isEmpty() && safe.navaids.isEmpty() && !this.planResolvable(plan, safe);
         if (empty) {
-            painter.centeredText("无航图数据", this.x + this.size / 2,
-                    this.y + this.size / 2 - 4, PanelStyle.TEXT_DIM);
+            painter.centeredTextIn("无航图数据", this.x + this.size / 2,
+                    this.y, this.size, PanelStyle.TEXT_DIM);
         } else if (this.scale > 0.0) {
             String hint = rangeLabel(this.scale, this.size);
             int hintX = right - painter.textWidth(hint) - 3;

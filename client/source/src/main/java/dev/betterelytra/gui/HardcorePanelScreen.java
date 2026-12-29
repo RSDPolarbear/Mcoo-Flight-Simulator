@@ -554,7 +554,8 @@ public final class HardcorePanelScreen extends HiOreScreen {
         int mapSize = Math.min(MID_HEIGHT - 14, MiniRouteMap.MAX_SIZE);
         int buttonWidth = Math.max(80, inner - mapSize - GAP);
         int mapX = x0 + buttonWidth + GAP;
-        this.routeMap = new PanelRouteMap(ctx, mapX, y0, mapSize);
+        int mapY = y0 + Math.max(0, (MID_HEIGHT - 14 - mapSize) / 2);
+        this.routeMap = new PanelRouteMap(ctx, mapX, mapY, mapSize);
         content.addChild(this.routeMap);
 
         addButton(content, ctx, x0, y0, buttonWidth, 20, "创建计划",

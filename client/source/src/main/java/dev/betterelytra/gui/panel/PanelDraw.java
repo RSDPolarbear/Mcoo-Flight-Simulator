@@ -43,4 +43,37 @@ public final class PanelDraw {
         int width = textWidth(measurer, text, TypeRole.BODY, 0f);
         ctx.submitTextArgb(text, centerX - width * 0.5f, y, TypeRole.BODY, argb);
     }
+
+    /**
+     * Renderer y (line top) that places the measured ink box at the vertical center of
+     * {@code [top, top + height]}. Mirrors HiOre's own textCenterY so the custom aircraft-panel
+     * controls line up with the stock HiOre widgets.
+     */
+    public static float centerY(TextMetrics metrics, float top, float height) {
+        int inkHeight = metrics.inkHeight();
+        if (inkHeight <= 0) {
+            return Math.round(top + (height - metrics.glyphHeight()) * 0.5f);
+        }
+        float inkTop = top + (height - inkHeight) * 0.5f;
+        return Math.round(inkTop) - metrics.inkTop();
+    }
+
+    public static float centerY(ITextMeasurer measurer, IText text, float top, float height) {
+        return centerY(measurer.measure(text, TypeRole.BODY, 0f), top, height);
+    }
+
+    /** Left-aligned text whose measured ink box is vertically centered in the given band. */
+    public static void textIn(IRenderContext ctx, ITextMeasurer measurer, IText text, float x,
+                              float top, float height, int argb) {
+        TextMetrics metrics = measurer.measure(text, TypeRole.BODY, 0f);
+        ctx.submitTextArgb(text, x, centerY(metrics, top, height), TypeRole.BODY, argb);
+    }
+
+    /** Horizontally centered text whose measured ink box is vertically centered in the band. */
+    public static void textCenteredIn(IRenderContext ctx, ITextMeasurer measurer, IText text,
+                                      float centerX, float top, float height, int argb) {
+        TextMetrics metrics = measurer.measure(text, TypeRole.BODY, 0f);
+        ctx.submitTextArgb(text, centerX - metrics.width() * 0.5f,
+                centerY(metrics, top, height), TypeRole.BODY, argb);
+    }
 }

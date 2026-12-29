@@ -75,18 +75,19 @@ public final class BindSpot extends OreInteractive {
         PanelDraw.rect(ctx, scratch, x, y, right, y + 1, PanelStyle.EDGE_LIGHT);
         PanelDraw.rect(ctx, scratch, x, bottom - 1, right, bottom, PanelStyle.EDGE_DARK);
 
-        int textY = y + (int) ((bounds().height() - 12) * 0.5f);
         int keyWidth = PanelDraw.textWidth(context.textMeasurer(), new LiteralText(keyDisplay),
                 dev.hiore.theme.TypeRole.BODY, 0f);
         int keyX = right - 4 - keyWidth;
         ctx.pushClip(clipScratch.set(x + 2, y + 1, Math.max(1, keyX - x - 4),
                 Math.max(1, (int) bounds().height() - 2)));
         try {
-            PanelDraw.text(ctx, label, x + 4, textY, PanelStyle.TEXT);
+            PanelDraw.textIn(ctx, context.textMeasurer(), label, x + 4, y, bounds().height(),
+                    PanelStyle.TEXT);
         } finally {
             ctx.popClip();
         }
-        PanelDraw.text(ctx, new LiteralText(keyDisplay), keyX, textY,
+        PanelDraw.textIn(ctx, context.textMeasurer(), new LiteralText(keyDisplay), keyX,
+                y, bounds().height(),
                 listening ? PanelStyle.ACCENT : PanelStyle.TEXT_DIM);
     }
 }

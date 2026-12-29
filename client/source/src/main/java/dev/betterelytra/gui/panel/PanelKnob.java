@@ -91,7 +91,8 @@ public final class PanelKnob extends OreInteractive {
         if (hovered) {
             PanelDraw.rect(ctx, scratch, x, y, x + width, y + height, 0x14FFFFFF);
         }
-        PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + width * 0.5f, y + 2, PanelStyle.TEXT);
+        PanelDraw.textCenteredIn(ctx, context.textMeasurer(), label, x + width * 0.5f,
+                y, 10, PanelStyle.TEXT);
 
         int centerX = x + width / 2;
         boolean large = height >= 42;
@@ -126,7 +127,7 @@ public final class PanelKnob extends OreInteractive {
         }
 
         String text = format.apply(getter.getAsDouble());
-        PanelDraw.textCentered(ctx, context.textMeasurer(), new LiteralText(text), centerX,
-                y + height - 11, PanelStyle.TEXT_DIM);
+        PanelDraw.textCenteredIn(ctx, context.textMeasurer(), new LiteralText(text), centerX,
+                y + height - 12, 12, PanelStyle.TEXT_DIM);
     }
 }

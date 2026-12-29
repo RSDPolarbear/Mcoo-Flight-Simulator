@@ -51,7 +51,8 @@ public final class ThreeWaySwitch extends OreInteractive {
         if (hovered) {
             PanelDraw.rect(ctx, scratch, x, y, right, (int) bounds().bottom(), 0x14FFFFFF);
         }
-        PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + width * 0.5f, y + 1, PanelStyle.TEXT);
+        PanelDraw.textCenteredIn(ctx, context.textMeasurer(), label, x + width * 0.5f,
+                y, 10, PanelStyle.TEXT);
 
         int left = x + 3;
         int segmentRight = right - 3;
@@ -76,8 +77,8 @@ public final class ThreeWaySwitch extends OreInteractive {
         for (int i = 0; i < 3; i++) {
             int labelCenter = left + i * segment + segment / 2;
             int color = i == selected ? PanelStyle.ACCENT : PanelStyle.TEXT_DIM;
-            PanelDraw.textCentered(ctx, context.textMeasurer(), new LiteralText(options[i]), labelCenter,
-                    bottom + 1, color);
+            PanelDraw.textCenteredIn(ctx, context.textMeasurer(), new LiteralText(options[i]),
+                    labelCenter, bottom + 1, (int) bounds().bottom() - (bottom + 1), color);
         }
     }
 }

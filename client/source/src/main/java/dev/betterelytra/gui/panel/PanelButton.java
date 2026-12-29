@@ -53,8 +53,8 @@ public final class PanelButton extends OreInteractive {
             PanelDraw.rect(ctx, scratch, x, y, x + 1, bottom, 0xFFE57373);
             PanelDraw.rect(ctx, scratch, x, bottom - 1, right, bottom, 0xFF6B1510);
             PanelDraw.rect(ctx, scratch, right - 1, y, right, bottom, 0xFF6B1510);
-            PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + bounds().width() * 0.5f,
-                    y + (bounds().height() - 12) / 2, 0xFFFFFFFF);
+            PanelDraw.textCenteredIn(ctx, context.textMeasurer(), label,
+                    x + bounds().width() * 0.5f, y, bounds().height(), 0xFFFFFFFF);
             return;
         }
         PanelDraw.rect(ctx, scratch, x, y, right, bottom, hovered ? PanelStyle.PLATE_HOVER : PanelStyle.PLATE_DARK);
@@ -62,7 +62,8 @@ public final class PanelButton extends OreInteractive {
         PanelDraw.rect(ctx, scratch, x, y, x + 1, bottom, PanelStyle.EDGE_LIGHT);
         PanelDraw.rect(ctx, scratch, x, bottom - 1, right, bottom, PanelStyle.EDGE_DARK);
         PanelDraw.rect(ctx, scratch, right - 1, y, right, bottom, PanelStyle.EDGE_DARK);
-        PanelDraw.textCentered(ctx, context.textMeasurer(), label, x + bounds().width() * 0.5f,
-                y + (bounds().height() - 12) / 2, hovered ? PanelStyle.ACCENT : PanelStyle.TEXT);
+        PanelDraw.textCenteredIn(ctx, context.textMeasurer(), label,
+                x + bounds().width() * 0.5f, y, bounds().height(),
+                hovered ? PanelStyle.ACCENT : PanelStyle.TEXT);
     }
 }

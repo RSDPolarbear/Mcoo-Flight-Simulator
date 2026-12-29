@@ -6,14 +6,47 @@ interface Host {
   setFaHud(value: boolean): void
   setFaSafety(value: boolean): void
   setFaVolume(value: Float): void
+  setBoolean(key: string, value: boolean): void
+  setInt(key: string, value: number): void
   setCalloutsEnabled(value: boolean): void
   setCalloutVolume(value: Float): void
   setCallout(threshold: number, value: boolean): void
   setAirbus(value: boolean): void
-  openFaSettings(): void
   openModHub(): void
   openHardcore(): void
   close(): void
+}
+
+interface Settings {
+  automationsAllowedInOverlays: boolean
+  considerInvulnerability: boolean
+  elytraDurabilityAlertMode: number
+  elytraAutoOpen: boolean
+  stallAlertMode: number
+  stallAlertMethod: number
+  stallLimitPitch: boolean
+  stallAutoThrust: boolean
+  voidAlertMode: number
+  voidLimitPitch: boolean
+  voidAutoThrust: boolean
+  voidAutoPitch: boolean
+  sinkRateAlertMode: number
+  sinkRateAlertMethod: number
+  sinkRateLimitPitch: boolean
+  sinkRateAutoThrust: boolean
+  sinkRateAutoPitch: boolean
+  obstacleAlertMode: number
+  obstacleAlertMethod: number
+  obstacleLimitPitch: boolean
+  obstacleAutoThrust: boolean
+  obstacleAutoPitch: boolean
+  altitudeLossAlert: boolean
+  altitudeLossAlertMethod: number
+  belowGlideSlopeAlertMode: number
+  belowGlideSlopeAlertMethod: number
+  fireworkExplosiveAlert: boolean
+  fireworkLockExplosive: boolean
+  fireworkLockObstacles: boolean
 }
 
 const props = defineProps<{
@@ -22,6 +55,8 @@ const props = defineProps<{
   initialFaHud: boolean
   initialFaSafety: boolean
   initialFaVolume: Float
+  initialFa: Settings
+  initialFaTab: number
   initialCalloutsEnabled: boolean
   initialCalloutVolume: Float
   initialCallout100: boolean
@@ -37,8 +72,8 @@ const props = defineProps<{
   host: Host
 }>()
 
-const tabLabels = ['飞行辅助', '高度呼号', '按键', '关于']
 const tab = ref<number>(props.initialTab)
+const faTab = ref<number>(props.initialFaTab)
 const faReady = ref<boolean>(props.initialFaReady)
 const version = ref<string>(props.modVersion)
 const faEnabled = ref<boolean>(props.initialFaEnabled)
@@ -55,6 +90,52 @@ const callout20 = ref<boolean>(props.initialCallout20)
 const callout10 = ref<boolean>(props.initialCallout10)
 const callout5 = ref<boolean>(props.initialCallout5)
 const airbus = ref<boolean>(props.initialAirbus)
+
+const automationsAllowed = ref<boolean>(props.initialFa.automationsAllowedInOverlays)
+const considerInvulnerability = ref<boolean>(props.initialFa.considerInvulnerability)
+const elytraDurabilityAlertMode = ref<number>(props.initialFa.elytraDurabilityAlertMode)
+const elytraAutoOpen = ref<boolean>(props.initialFa.elytraAutoOpen)
+const stallAlertMode = ref<number>(props.initialFa.stallAlertMode)
+const stallAlertMethod = ref<number>(props.initialFa.stallAlertMethod)
+const stallLimitPitch = ref<boolean>(props.initialFa.stallLimitPitch)
+const stallAutoThrust = ref<boolean>(props.initialFa.stallAutoThrust)
+const voidAlertMode = ref<number>(props.initialFa.voidAlertMode)
+const voidLimitPitch = ref<boolean>(props.initialFa.voidLimitPitch)
+const voidAutoThrust = ref<boolean>(props.initialFa.voidAutoThrust)
+const voidAutoPitch = ref<boolean>(props.initialFa.voidAutoPitch)
+const sinkRateAlertMode = ref<number>(props.initialFa.sinkRateAlertMode)
+const sinkRateAlertMethod = ref<number>(props.initialFa.sinkRateAlertMethod)
+const sinkRateLimitPitch = ref<boolean>(props.initialFa.sinkRateLimitPitch)
+const sinkRateAutoThrust = ref<boolean>(props.initialFa.sinkRateAutoThrust)
+const sinkRateAutoPitch = ref<boolean>(props.initialFa.sinkRateAutoPitch)
+const obstacleAlertMode = ref<number>(props.initialFa.obstacleAlertMode)
+const obstacleAlertMethod = ref<number>(props.initialFa.obstacleAlertMethod)
+const obstacleLimitPitch = ref<boolean>(props.initialFa.obstacleLimitPitch)
+const obstacleAutoThrust = ref<boolean>(props.initialFa.obstacleAutoThrust)
+const obstacleAutoPitch = ref<boolean>(props.initialFa.obstacleAutoPitch)
+const altitudeLossAlert = ref<boolean>(props.initialFa.altitudeLossAlert)
+const altitudeLossAlertMethod = ref<number>(props.initialFa.altitudeLossAlertMethod)
+const belowGlideSlopeAlertMode = ref<number>(props.initialFa.belowGlideSlopeAlertMode)
+const belowGlideSlopeAlertMethod = ref<number>(props.initialFa.belowGlideSlopeAlertMethod)
+const fireworkExplosiveAlert = ref<boolean>(props.initialFa.fireworkExplosiveAlert)
+const fireworkLockExplosive = ref<boolean>(props.initialFa.fireworkLockExplosive)
+const fireworkLockObstacles = ref<boolean>(props.initialFa.fireworkLockObstacles)
+
+const alertModeLabels = ['警告 + 注意', '警告', '注意', '关闭']
+const alertMethodLabels = ['屏幕 + 声音', '仅声音', '仅屏幕']
+
+function selectMain0() { tab.value = 0 }
+function selectMain1() { tab.value = 1 }
+function selectMain2() { tab.value = 2 }
+function selectMain3() { tab.value = 3 }
+
+function selectFa0() { faTab.value = 0 }
+function selectFa1() { faTab.value = 1 }
+function selectFa2() { faTab.value = 2 }
+function selectFa3() { faTab.value = 3 }
+function selectFa4() { faTab.value = 4 }
+function selectFa5() { faTab.value = 5 }
+function selectFa6() { faTab.value = 6 }
 
 function onFaEnabled(value: boolean) {
   faEnabled.value = value
@@ -74,6 +155,151 @@ function onFaSafety(value: boolean) {
 function onFaVolume(value: Float) {
   faVolume.value = value
   props.host.setFaVolume(value)
+}
+
+function onAutomationsAllowed(value: boolean) {
+  automationsAllowed.value = value
+  props.host.setBoolean('automationsAllowedInOverlays', value)
+}
+
+function onConsiderInvulnerability(value: boolean) {
+  considerInvulnerability.value = value
+  props.host.setBoolean('considerInvulnerability', value)
+}
+
+function onElytraMode(value: number) {
+  elytraDurabilityAlertMode.value = value
+  props.host.setInt('elytraDurabilityAlertMode', value)
+}
+
+function onElytraAutoOpen(value: boolean) {
+  elytraAutoOpen.value = value
+  props.host.setBoolean('elytraAutoOpen', value)
+}
+
+function onStallAlertMode(value: number) {
+  stallAlertMode.value = value
+  props.host.setInt('stallAlertMode', value)
+}
+
+function onStallAlertMethod(value: number) {
+  stallAlertMethod.value = value
+  props.host.setInt('stallAlertMethod', value)
+}
+
+function onStallLimitPitch(value: boolean) {
+  stallLimitPitch.value = value
+  props.host.setBoolean('stallLimitPitch', value)
+}
+
+function onStallAutoThrust(value: boolean) {
+  stallAutoThrust.value = value
+  props.host.setBoolean('stallAutoThrust', value)
+}
+
+function onVoidAlertMode(value: number) {
+  voidAlertMode.value = value
+  props.host.setInt('voidAlertMode', value)
+}
+
+function onVoidLimitPitch(value: boolean) {
+  voidLimitPitch.value = value
+  props.host.setBoolean('voidLimitPitch', value)
+}
+
+function onVoidAutoThrust(value: boolean) {
+  voidAutoThrust.value = value
+  props.host.setBoolean('voidAutoThrust', value)
+}
+
+function onVoidAutoPitch(value: boolean) {
+  voidAutoPitch.value = value
+  props.host.setBoolean('voidAutoPitch', value)
+}
+
+function onSinkRateAlertMode(value: number) {
+  sinkRateAlertMode.value = value
+  props.host.setInt('sinkRateAlertMode', value)
+}
+
+function onSinkRateAlertMethod(value: number) {
+  sinkRateAlertMethod.value = value
+  props.host.setInt('sinkRateAlertMethod', value)
+}
+
+function onSinkRateLimitPitch(value: boolean) {
+  sinkRateLimitPitch.value = value
+  props.host.setBoolean('sinkRateLimitPitch', value)
+}
+
+function onSinkRateAutoThrust(value: boolean) {
+  sinkRateAutoThrust.value = value
+  props.host.setBoolean('sinkRateAutoThrust', value)
+}
+
+function onSinkRateAutoPitch(value: boolean) {
+  sinkRateAutoPitch.value = value
+  props.host.setBoolean('sinkRateAutoPitch', value)
+}
+
+function onObstacleAlertMode(value: number) {
+  obstacleAlertMode.value = value
+  props.host.setInt('obstacleAlertMode', value)
+}
+
+function onObstacleAlertMethod(value: number) {
+  obstacleAlertMethod.value = value
+  props.host.setInt('obstacleAlertMethod', value)
+}
+
+function onObstacleLimitPitch(value: boolean) {
+  obstacleLimitPitch.value = value
+  props.host.setBoolean('obstacleLimitPitch', value)
+}
+
+function onObstacleAutoThrust(value: boolean) {
+  obstacleAutoThrust.value = value
+  props.host.setBoolean('obstacleAutoThrust', value)
+}
+
+function onObstacleAutoPitch(value: boolean) {
+  obstacleAutoPitch.value = value
+  props.host.setBoolean('obstacleAutoPitch', value)
+}
+
+function onAltitudeLossAlert(value: boolean) {
+  altitudeLossAlert.value = value
+  props.host.setBoolean('altitudeLossAlert', value)
+}
+
+function onAltitudeLossAlertMethod(value: number) {
+  altitudeLossAlertMethod.value = value
+  props.host.setInt('altitudeLossAlertMethod', value)
+}
+
+function onBelowGlideSlopeAlertMode(value: number) {
+  belowGlideSlopeAlertMode.value = value
+  props.host.setInt('belowGlideSlopeAlertMode', value)
+}
+
+function onBelowGlideSlopeAlertMethod(value: number) {
+  belowGlideSlopeAlertMethod.value = value
+  props.host.setInt('belowGlideSlopeAlertMethod', value)
+}
+
+function onFireworkExplosiveAlert(value: boolean) {
+  fireworkExplosiveAlert.value = value
+  props.host.setBoolean('fireworkExplosiveAlert', value)
+}
+
+function onFireworkLockExplosive(value: boolean) {
+  fireworkLockExplosive.value = value
+  props.host.setBoolean('fireworkLockExplosive', value)
+}
+
+function onFireworkLockObstacles(value: boolean) {
+  fireworkLockObstacles.value = value
+  props.host.setBoolean('fireworkLockObstacles', value)
 }
 
 function onCalloutsEnabled(value: boolean) {
@@ -126,10 +352,6 @@ function onAirbus(value: boolean) {
   props.host.setAirbus(value)
 }
 
-function openFaSettings() {
-  props.host.openFaSettings()
-}
-
 function openModHub() {
   props.host.openModHub()
 }
@@ -154,39 +376,269 @@ function onClose() {
       </div>
     </div>
 
-    <tabs id="main-tabs" :items="tabLabels" :selected="tab" @select="tab = $event" />
-
-    <div v-if="tab === 0" direction="column" class="page" gap="xs">
-      <div direction="row" class="row">
-        <label class="grow">FA 总开关</label>
-        <toggle id="fa-enabled" :value="faEnabled" :disabled="!faReady" @change="onFaEnabled" />
-      </div>
-      <div direction="row" class="row">
-        <label class="grow">HUD</label>
-        <toggle id="fa-hud" :value="faHud" :disabled="!faReady" @change="onFaHud" />
-      </div>
-      <div direction="row" class="row">
-        <label class="grow">安全功能</label>
-        <toggle id="fa-safety" :value="faSafety" :disabled="!faReady" @change="onFaSafety" />
-      </div>
-      <div direction="row" class="row">
-        <label class="grow">告警音量</label>
-        <slider id="fa-volume" :value="faVolume" :disabled="!faReady" @change="onFaVolume" />
-      </div>
-      <button id="fa-settings" class="wide" variant="secondary" :disabled="!faReady" @click="openFaSettings">打开 FlightAssistant 设置</button>
+    <div direction="row" class="tabbar">
+      <button v-if="tab === 0" id="main-tab-fa-active" variant="primary" class="tab" @click="selectMain0">飞行辅助</button>
+      <button v-if="tab !== 0" id="main-tab-fa" variant="ghost" class="tab" @click="selectMain0">飞行辅助</button>
+      <button v-if="tab === 1" id="main-tab-callouts-active" variant="primary" class="tab" @click="selectMain1">高度呼号</button>
+      <button v-if="tab !== 1" id="main-tab-callouts" variant="ghost" class="tab" @click="selectMain1">高度呼号</button>
+      <button v-if="tab === 2" id="main-tab-keybinds-active" variant="primary" class="tab" @click="selectMain2">按键</button>
+      <button v-if="tab !== 2" id="main-tab-keybinds" variant="ghost" class="tab" @click="selectMain2">按键</button>
+      <button v-if="tab === 3" id="main-tab-about-active" variant="primary" class="tab" @click="selectMain3">关于</button>
+      <button v-if="tab !== 3" id="main-tab-about" variant="ghost" class="tab" @click="selectMain3">关于</button>
     </div>
 
-    <div v-if="tab === 1" direction="column" class="page" gap="xs">
-      <div direction="row" class="row">
-        <label class="grow">高度呼号总开关</label>
-        <toggle id="callouts-enabled" :value="calloutsEnabled" @change="onCalloutsEnabled" />
+    <div v-if="tab === 0" direction="row" class="subtabbar">
+        <button v-if="faTab === 0" id="fa-tab-general-active" variant="secondary" class="subtab" @click="selectFa0">通用</button>
+        <button v-if="faTab !== 0" id="fa-tab-general" variant="ghost" class="subtab" @click="selectFa0">通用</button>
+        <button v-if="faTab === 1" id="fa-tab-stall-active" variant="secondary" class="subtab" @click="selectFa1">失速</button>
+        <button v-if="faTab !== 1" id="fa-tab-stall" variant="ghost" class="subtab" @click="selectFa1">失速</button>
+        <button v-if="faTab === 2" id="fa-tab-void-active" variant="secondary" class="subtab" @click="selectFa2">虚空</button>
+        <button v-if="faTab !== 2" id="fa-tab-void" variant="ghost" class="subtab" @click="selectFa2">虚空</button>
+        <button v-if="faTab === 3" id="fa-tab-sink-active" variant="secondary" class="subtab" @click="selectFa3">下沉</button>
+        <button v-if="faTab !== 3" id="fa-tab-sink" variant="ghost" class="subtab" @click="selectFa3">下沉</button>
+        <button v-if="faTab === 4" id="fa-tab-obstacle-active" variant="secondary" class="subtab" @click="selectFa4">障碍</button>
+        <button v-if="faTab !== 4" id="fa-tab-obstacle" variant="ghost" class="subtab" @click="selectFa4">障碍</button>
+        <button v-if="faTab === 5" id="fa-tab-glide-active" variant="secondary" class="subtab" @click="selectFa5">下滑</button>
+        <button v-if="faTab !== 5" id="fa-tab-glide" variant="ghost" class="subtab" @click="selectFa5">下滑</button>
+        <button v-if="faTab === 6" id="fa-tab-firework-active" variant="secondary" class="subtab" @click="selectFa6">烟花</button>
+        <button v-if="faTab !== 6" id="fa-tab-firework" variant="ghost" class="subtab" @click="selectFa6">烟花</button>
+    </div>
+
+    <div v-if="tab === 0 && faTab === 0" direction="row" class="cards" gap="sm">
+        <surface id="fa-main-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">飞行辅助</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">FA 总开关</label>
+              <toggle id="fa-enabled" :value="faEnabled" :disabled="!faReady" @change="onFaEnabled" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">HUD</label>
+              <toggle id="fa-hud" :value="faHud" :disabled="!faReady" @change="onFaHud" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">安全功能</label>
+              <toggle id="fa-safety" :value="faSafety" :disabled="!faReady" @change="onFaSafety" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">告警音量</label>
+              <slider id="fa-volume" class="slider" :value="faVolume" :disabled="!faReady" @change="onFaVolume" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-general-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">鞘翅与兼容</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">允许 GUI 自动化</label>
+              <toggle id="automations-allowed" :value="automationsAllowed" :disabled="!faReady" @change="onAutomationsAllowed" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">考虑无敌状态</label>
+              <toggle id="consider-invulnerability" :value="considerInvulnerability" :disabled="!faReady" @change="onConsiderInvulnerability" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">鞘翅耐久警报</label>
+              <dropdown id="elytra-mode" class="control" :items="alertModeLabels" :selected="elytraDurabilityAlertMode" :disabled="!faReady" @select="onElytraMode" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动打开鞘翅</label>
+              <toggle id="elytra-auto-open" :value="elytraAutoOpen" :disabled="!faReady" @change="onElytraAutoOpen" />
+            </div>
+          </div>
+        </surface>
       </div>
-      <div direction="row" class="row">
-        <label class="grow">呼号音量</label>
-        <slider id="callout-volume" :value="calloutVolume" @change="onCalloutVolume" />
+
+    <div v-if="tab === 0 && faTab === 1" direction="row" class="cards" gap="sm">
+        <surface id="fa-stall-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">警报设置</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">失速警报</label>
+              <dropdown id="stall-mode" class="control" :items="alertModeLabels" :selected="stallAlertMode" :disabled="!faReady" @select="onStallAlertMode" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">警报方式</label>
+              <dropdown id="stall-method" class="control" :items="alertMethodLabels" :selected="stallAlertMethod" :disabled="!faReady" @select="onStallAlertMethod" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-stall-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">飞行保护</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">限制俯仰</label>
+              <toggle id="stall-limit-pitch" :value="stallLimitPitch" :disabled="!faReady" @change="onStallLimitPitch" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动推力</label>
+              <toggle id="stall-auto-thrust" :value="stallAutoThrust" :disabled="!faReady" @change="onStallAutoThrust" />
+            </div>
+          </div>
+        </surface>
       </div>
-      <div direction="row" class="columns">
-        <div direction="column" class="column" gap="xs">
+
+    <div v-if="tab === 0 && faTab === 2" direction="row" class="cards" gap="sm">
+        <surface id="fa-void-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">警报设置</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">虚空警报</label>
+              <dropdown id="void-mode" class="control" :items="alertModeLabels" :selected="voidAlertMode" :disabled="!faReady" @select="onVoidAlertMode" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">限制俯仰</label>
+              <toggle id="void-limit-pitch" :value="voidLimitPitch" :disabled="!faReady" @change="onVoidLimitPitch" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-void-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">飞行保护</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">自动推力</label>
+              <toggle id="void-auto-thrust" :value="voidAutoThrust" :disabled="!faReady" @change="onVoidAutoThrust" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动俯仰</label>
+              <toggle id="void-auto-pitch" :value="voidAutoPitch" :disabled="!faReady" @change="onVoidAutoPitch" />
+            </div>
+          </div>
+        </surface>
+      </div>
+
+    <div v-if="tab === 0 && faTab === 3" direction="row" class="cards" gap="sm">
+        <surface id="fa-sink-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">警报设置</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">下沉率警报</label>
+              <dropdown id="sink-mode" class="control" :items="alertModeLabels" :selected="sinkRateAlertMode" :disabled="!faReady" @select="onSinkRateAlertMode" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">警报方式</label>
+              <dropdown id="sink-method" class="control" :items="alertMethodLabels" :selected="sinkRateAlertMethod" :disabled="!faReady" @select="onSinkRateAlertMethod" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-sink-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">飞行保护</label>
+          <div direction="column" class="rows" gap="xs">
+            <div direction="row" class="row">
+              <label class="grow">限制俯仰</label>
+              <toggle id="sink-limit-pitch" :value="sinkRateLimitPitch" :disabled="!faReady" @change="onSinkRateLimitPitch" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动推力</label>
+              <toggle id="sink-auto-thrust" :value="sinkRateAutoThrust" :disabled="!faReady" @change="onSinkRateAutoThrust" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动俯仰</label>
+              <toggle id="sink-auto-pitch" :value="sinkRateAutoPitch" :disabled="!faReady" @change="onSinkRateAutoPitch" />
+            </div>
+          </div>
+        </surface>
+      </div>
+
+    <div v-if="tab === 0 && faTab === 4" direction="row" class="cards" gap="sm">
+        <surface id="fa-obstacle-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">警报设置</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">障碍物警报</label>
+              <dropdown id="obstacle-mode" class="control" :items="alertModeLabels" :selected="obstacleAlertMode" :disabled="!faReady" @select="onObstacleAlertMode" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">警报方式</label>
+              <dropdown id="obstacle-method" class="control" :items="alertMethodLabels" :selected="obstacleAlertMethod" :disabled="!faReady" @select="onObstacleAlertMethod" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-obstacle-protection-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">飞行保护</label>
+          <div direction="column" class="rows" gap="xs">
+            <div direction="row" class="row">
+              <label class="grow">限制俯仰</label>
+              <toggle id="obstacle-limit-pitch" :value="obstacleLimitPitch" :disabled="!faReady" @change="onObstacleLimitPitch" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动推力</label>
+              <toggle id="obstacle-auto-thrust" :value="obstacleAutoThrust" :disabled="!faReady" @change="onObstacleAutoThrust" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">自动俯仰</label>
+              <toggle id="obstacle-auto-pitch" :value="obstacleAutoPitch" :disabled="!faReady" @change="onObstacleAutoPitch" />
+            </div>
+          </div>
+        </surface>
+      </div>
+
+    <div v-if="tab === 0 && faTab === 5" direction="row" class="cards" gap="sm">
+        <surface id="fa-altitude-loss-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">高度损失</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">高度损失警报</label>
+              <toggle id="altitude-loss-alert" :value="altitudeLossAlert" :disabled="!faReady" @change="onAltitudeLossAlert" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">高度损失警报方式</label>
+              <dropdown id="altitude-loss-method" class="control" :items="alertMethodLabels" :selected="altitudeLossAlertMethod" :disabled="!faReady" @select="onAltitudeLossAlertMethod" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-glide-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">下滑道</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">下滑道警报</label>
+              <dropdown id="glide-mode" class="control" :items="alertModeLabels" :selected="belowGlideSlopeAlertMode" :disabled="!faReady" @select="onBelowGlideSlopeAlertMode" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">下滑道警报方式</label>
+              <dropdown id="glide-method" class="control" :items="alertMethodLabels" :selected="belowGlideSlopeAlertMethod" :disabled="!faReady" @select="onBelowGlideSlopeAlertMethod" />
+            </div>
+          </div>
+        </surface>
+      </div>
+
+    <div v-if="tab === 0 && faTab === 6" direction="row" class="cards" gap="sm">
+        <surface id="fa-firework-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">烟花警报</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">爆炸警报</label>
+              <toggle id="firework-explosive" :value="fireworkExplosiveAlert" :disabled="!faReady" @change="onFireworkExplosiveAlert" />
+            </div>
+            <div direction="row" class="row">
+              <label class="grow">锁定爆炸</label>
+              <toggle id="firework-lock-explosive" :value="fireworkLockExplosive" :disabled="!faReady" @change="onFireworkLockExplosive" />
+            </div>
+          </div>
+        </surface>
+        <surface id="fa-firework-lock-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+          <label role="heading">障碍物锁定</label>
+          <div direction="column" class="rows" gap="sm">
+            <div direction="row" class="row">
+              <label class="grow">锁定障碍物</label>
+              <toggle id="firework-lock-obstacles" :value="fireworkLockObstacles" :disabled="!faReady" @change="onFireworkLockObstacles" />
+            </div>
+          </div>
+        </surface>
+      </div>
+
+    <div v-if="tab === 1" direction="row" class="cards" gap="sm">
+      <surface id="callout-main-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <label role="heading">高度呼号</label>
+        <div direction="column" class="rows" gap="xs">
+          <div direction="row" class="row">
+            <label class="grow">高度呼号总开关</label>
+            <toggle id="callouts-enabled" :value="calloutsEnabled" @change="onCalloutsEnabled" />
+          </div>
+          <div direction="row" class="row">
+            <label class="grow">呼号音量</label>
+            <slider id="callout-volume" class="slider" :value="calloutVolume" @change="onCalloutVolume" />
+          </div>
           <div direction="row" class="row">
             <label class="grow">100</label>
             <toggle id="callout-100" :value="callout100" @change="onCallout100" />
@@ -204,7 +656,10 @@ function onClose() {
             <toggle id="callout-30" :value="callout30" @change="onCallout30" />
           </div>
         </div>
-        <div direction="column" class="column" gap="xs">
+      </surface>
+      <surface id="callout-thresholds-card" variant="card" direction="column" class="card" gap="xs" padding="sm">
+        <label role="heading">阈值与音效</label>
+        <div direction="column" class="rows" gap="sm">
           <div direction="row" class="row">
             <label class="grow">20</label>
             <toggle id="callout-20" :value="callout20" @change="onCallout20" />
@@ -222,26 +677,34 @@ function onClose() {
             <toggle id="airbus" :value="airbus" :disabled="!faReady" @change="onAirbus" />
           </div>
         </div>
-      </div>
+      </surface>
     </div>
 
-    <div v-if="tab === 2" direction="column" class="page fill" gap="xs">
-      <slot name="keybinds">
-        <label>按键列表由宿主编排</label>
-      </slot>
+    <div v-if="tab === 2" direction="column" class="page fill" gap="sm">
+      <surface id="keybind-card" variant="card" direction="column" class="page-card" gap="xs" padding="sm">
+        <label role="heading">快捷键</label>
+        <div direction="column" class="keybind-body" gap="xs">
+          <slot name="keybinds">
+            <label>按键列表由宿主编排</label>
+          </slot>
+        </div>
+      </surface>
     </div>
 
-    <div v-if="tab === 3" direction="column" class="page about" gap="xs">
-      <div direction="row" class="headline">
-        <label role="heading">MCOO FLIGHT SIMULATOR</label>
-      </div>
-      <label>v{{ version }}</label>
-      <label>面向 Minecraft 26.2 / Fabric 的客户端飞行模拟整合模组。</label>
-      <label>集成 Airbus 高度呼号与 FlightAssistant 飞行辅助，支持自动油门、自动驾驶、盲降、航图与导航数据。</label>
-      <label>界面由 HiOre 2.0 的 Vue 3 AOT 与 Modern 主题驱动。</label>
-      <label>本项目以 GPL-3.0-only 许可发布，不提供任何担保；内嵌 FlightAssistant 为 LGPL-3.0-only。</label>
-      <label>感谢 FlightAssistant、HiOre 与 Mcoo 社区的测试与反馈。</label>
-      <label>作者：RSDPolarbear &amp; McooServers · Copyright © McooServers</label>
+    <div v-if="tab === 3" direction="column" class="page" gap="sm">
+      <surface id="about-card" variant="card" direction="column" class="page-card" gap="xs" padding="sm">
+        <label role="heading">关于</label>
+        <div direction="column" class="about" gap="xs">
+          <label role="heading">MCOO FLIGHT SIMULATOR</label>
+          <label>v{{ version }}</label>
+          <label>面向 Minecraft 26.2 / Fabric 的客户端飞行模拟整合模组。</label>
+          <label>集成 Airbus 高度呼号与 FlightAssistant 飞行辅助，支持自动油门、自动驾驶、盲降、航图与导航数据。</label>
+          <label>界面由 HiOre 2.0 的 Vue 3 AOT 与 Modern 主题驱动。</label>
+          <label>本项目以 GPL-3.0-only 许可发布，不提供任何担保；内嵌 FlightAssistant 为 LGPL-3.0-only。</label>
+          <label>感谢 FlightAssistant、HiOre 与 Mcoo 社区的测试与反馈。</label>
+          <label>作者：RSDPolarbear &amp; McooServers · Copyright © McooServers</label>
+        </div>
+      </surface>
     </div>
   </hub>
 </template>
@@ -268,31 +731,68 @@ function onClose() {
   flex-grow: 1;
   min-height: 0;
 }
+.tabbar {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--size-tab);
+}
+.subtabbar {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--size-control-md);
+}
+.tab {
+  flex-grow: 1;
+  height: var(--size-tab);
+}
+.subtab {
+  flex-grow: 1;
+  height: var(--size-control-md);
+}
+.cards {
+  flex-direction: row;
+  align-items: stretch;
+  flex-grow: 1;
+  gap: var(--space-sm);
+}
+.card {
+  flex-grow: 1;
+  flex-shrink: 0;
+  width: var(--size-tool);
+}
+.page-card {
+  flex-grow: 1;
+}
+.rows {
+  flex-grow: 1;
+  justify-content: center;
+  gap: var(--space-sm);
+}
 .row {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  height: var(--size-control-md);
   gap: var(--space-sm);
 }
-.columns {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--space-md);
+.slider {
+  width: var(--size-md);
+  flex-shrink: 0;
 }
-.column {
+.control {
+  width: var(--size-md);
+  flex-shrink: 0;
+}
+.keybind-body {
   flex-grow: 1;
-  flex-direction: column;
-  gap: var(--space-xs);
+  min-height: 0;
 }
 .about {
-  padding: var(--space-sm);
+  flex-grow: 1;
+  justify-content: center;
+  padding: var(--space-xs);
   gap: var(--space-xs);
-}
-.wide {
-  width: var(--size-scene-extra-wide);
-}
-.headline {
-  flex-direction: row;
-  align-items: center;
 }
 </style>

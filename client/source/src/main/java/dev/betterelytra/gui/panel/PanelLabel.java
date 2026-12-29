@@ -25,7 +25,8 @@ public final class PanelLabel extends OreWidget {
         super.renderBackground(ctx);
         ctx.pushClip(bounds());
         try {
-            PanelDraw.text(ctx, text, bounds().x(), bounds().y(), color);
+            PanelDraw.textIn(ctx, context.textMeasurer(), text, bounds().x(), bounds().y(),
+                    bounds().height(), color);
         } finally {
             ctx.popClip();
         }

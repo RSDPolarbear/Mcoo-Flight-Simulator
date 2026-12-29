@@ -98,5 +98,11 @@ final class PanelRouteMap extends OreInteractive {
             ITextMeasurer measurer = context.textMeasurer();
             PanelDraw.textCentered(this.ctx, measurer, new LiteralText(text), centerX, y, argb);
         }
+
+        @Override
+        public void centeredTextIn(String text, int centerX, int top, int height, int argb) {
+            PanelDraw.textCenteredIn(this.ctx, context.textMeasurer(), new LiteralText(text),
+                    centerX, top, height, argb);
+        }
     }
 }

@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.17.0+mc26.2** | 默认 `main` 分支（已构建，未发布） |
+| 客户端 | **26.18.0+mc26.2** | 默认 `main` 分支（已构建，未发布） |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 **最新发行版**：[`client-26.16.0`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.16.0)
@@ -12,7 +12,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 **新手先读**：[`client/docs/用户手册.md`](client/source/docs/用户手册.md)
 ——安装、按键、两个面板、HUD、飞行计划、自动驾驶、盲降、与飞机模组联动，以及按现象查的排查手册。
-也可以直接看配图 PDF：[`用户手册-26.17.0.pdf`](client/source/docs/用户手册-26.17.0.pdf)（32 页）。
+也可以直接看配图 PDF：[`用户手册-26.18.0.pdf`](client/source/docs/用户手册-26.18.0.pdf)（33 页）。
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
 收进同一个 jar。FlightAssistant 自 26.9.0 起以 **fork 形式扁平并入**，不再是嵌套 jar；
@@ -55,6 +55,10 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 26.17.0 升级到 HiOre 2.0（26.74.100+26.2）：简单面板与 FlightAssistant 设置改用 Vue 3 AOT +
 Modern 主题，接入 HiOre 模组中心（中文两行简介 + 点击入口）；硬核面板迁移到 HiOre 2.0 并保留
 640×360 原飞机电门风格；纯客户端，服务端仍 26.2.13。
+26.18.0 UI 精修：标签栏改 Vue 按钮（悬停 / 选中同高）、现代卡片布局；删除独立 FlightAssistant
+设置页，7 个 FA 子标签并入简单面板「飞行辅助」，主开关放「通用」；硬核面板「FlightAssistant 设置」
+与旧设置入口统一深链到「飞行辅助 > 通用」；硬核面板自定义文字按度量垂直居中、小航图按内容区下移。
+画布仍为 512×288 / 640×360，纯客户端，服务端仍 26.2.13。
 服务端是可选伴生模组，向安装客户端的玩家下发导航数据与可选地形。
 
 ## 必要前置
@@ -90,7 +94,7 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.17.0+mc26.2.jar` 和 `hiore2.0-26.74.100+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.18.0+mc26.2.jar` 和 `hiore2.0-26.74.100+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
 4. 可选：安装 Fly Me to the Mcoo ≥ `26.37.69+26.2`（客户端 + 服务端），骑乘其载具即可

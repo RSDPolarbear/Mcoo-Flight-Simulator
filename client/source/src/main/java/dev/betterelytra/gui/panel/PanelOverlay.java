@@ -39,14 +39,14 @@ public final class PanelOverlay extends OreWidget {
             int x = width / 2 - textWidth / 2;
             int y = (int) bounds().height() - 18;
             PanelDraw.rect(ctx, scratch, x, y - 2, x + textWidth, y + 12, 0xDD11161C);
-            PanelDraw.textCentered(ctx, context.textMeasurer(), new LiteralText(text), width * 0.5f, y,
-                    PanelStyle.ACCENT);
+            PanelDraw.textCenteredIn(ctx, context.textMeasurer(), new LiteralText(text),
+                    width * 0.5f, y - 2, 14, PanelStyle.ACCENT);
         }
         String hintText = this.hint.get();
         if (hintText != null && !hintText.isEmpty()) {
             int width = (int) bounds().width();
-            PanelDraw.textCentered(ctx, context.textMeasurer(), new LiteralText(hintText), width * 0.5f,
-                    (int) bounds().height() - 16, PanelStyle.ACCENT);
+            PanelDraw.textCenteredIn(ctx, context.textMeasurer(), new LiteralText(hintText),
+                    width * 0.5f, (int) bounds().height() - 18, 14, PanelStyle.ACCENT);
         }
     }
 }

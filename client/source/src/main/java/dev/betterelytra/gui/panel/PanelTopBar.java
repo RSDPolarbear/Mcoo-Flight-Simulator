@@ -28,7 +28,9 @@ public final class PanelTopBar extends OreWidget {
         int height = (int) bounds().height();
         PanelDraw.rect(ctx, scratch, 0, 0, width, height, 0xFF0B0E11);
         PanelDraw.rect(ctx, scratch, 0, height - 1, width, height, PanelStyle.EDGE_LIGHT);
-        PanelDraw.textCentered(ctx, context.textMeasurer(), TITLE, width * 0.5f, 3, PanelStyle.TEXT_TITLE);
-        PanelDraw.textCentered(ctx, context.textMeasurer(), SUBTITLE, width * 0.5f, 13, PanelStyle.TEXT_DIM);
+        PanelDraw.textCenteredIn(ctx, context.textMeasurer(), TITLE, width * 0.5f, 1, 11,
+                PanelStyle.TEXT_TITLE);
+        PanelDraw.textCenteredIn(ctx, context.textMeasurer(), SUBTITLE, width * 0.5f, 13, 11,
+                PanelStyle.TEXT_DIM);
     }
 }

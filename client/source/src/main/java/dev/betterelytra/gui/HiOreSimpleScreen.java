@@ -30,6 +30,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+import ru.octol1ttle.flightassistant.FAMcooConfigApi;
+import ru.octol1ttle.flightassistant.config.options.GlobalOptions;
+import ru.octol1ttle.flightassistant.config.options.SafetyOptions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +43,7 @@ import java.util.List;
 public final class HiOreSimpleScreen extends HiOreScreen {
     private static final int CONTENT_WIDTH =
             SizeToken.HUB_WIDTH.value() - Space.LG.value() * 2;
+    private static final int KEYBIND_WIDTH = CONTENT_WIDTH - Space.SM.value() * 2;
 
     private final Screen parent;
     private final BetterElytraConfig config;
@@ -47,11 +51,19 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     private boolean modMenuPending;
 
     public HiOreSimpleScreen(Screen parent) {
-        this(parent, false);
+        this(parent, false, 0, 0);
     }
 
     public HiOreSimpleScreen(Screen parent, boolean openModMenuOnMount) {
-        this(parent, createPage(parent), openModMenuOnMount);
+        this(parent, openModMenuOnMount, 0, 0);
+    }
+
+    public HiOreSimpleScreen(Screen parent, int initialTab, int initialFaTab) {
+        this(parent, false, initialTab, initialFaTab);
+    }
+
+    private HiOreSimpleScreen(Screen parent, boolean openModMenuOnMount, int initialTab, int initialFaTab) {
+        this(parent, createPage(parent, initialTab, initialFaTab), openModMenuOnMount);
     }
 
     private HiOreSimpleScreen(Screen parent, SimplePanelAotScene page, boolean openModMenuOnMount) {
@@ -63,15 +75,21 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         this.modMenuPending = openModMenuOnMount;
     }
 
-    private static SimplePanelAotScene createPage(Screen parent) {
+    private static SimplePanelAotScene createPage(Screen parent, int initialTab, int initialFaTab) {
         BetterElytraConfig config = BetterElytraFlightClient.config();
         boolean faReady = FlightAssistantBridge.isReady();
+        int tab = Math.max(0, Math.min(3,
+                Integer.getInteger("betterelytra.debugSimpleTab", initialTab)));
+        int faTab = Math.max(0, Math.min(6,
+                Integer.getInteger("betterelytra.debugFaTab", initialFaTab)));
         SimplePanelAotScene page = new SimplePanelAotScene(
                 faReady,
                 faReady && FlightAssistantBridge.getGlobalBoolean("modEnabled"),
                 faReady && FlightAssistantBridge.getGlobalBoolean("hudEnabled"),
                 faReady && FlightAssistantBridge.getGlobalBoolean("safetyEnabled"),
                 faReady ? FlightAssistantBridge.getAlertVolume() : 1.0f,
+                currentFaSettings(),
+                faTab,
                 config.enabled,
                 (float) config.volume,
                 config.isCalloutEnabled(100),
@@ -83,10 +101,55 @@ public final class HiOreSimpleScreen extends HiOreScreen {
                 config.isCalloutEnabled(5),
                 config.airbusAlertSounds && faReady,
                 modVersion(),
-                Integer.getInteger("betterelytra.debugSimpleTab", 0),
+                tab,
                 new PanelHost(parent));
         page.slot("keybinds", HiOreSimpleScreen::buildKeybindPane);
         return page;
+    }
+
+    private static SimplePanelAotScene.Settings currentFaSettings() {
+        if (!FlightAssistantBridge.isReady()) {
+            return new SimplePanelAotScene.Settings(
+                    false, false, 0, false,
+                    0, 0, false, false,
+                    0, false, false, false,
+                    0, 0, false, false, false,
+                    0, 0, false, false, false,
+                    false, 0, 0, 0,
+                    false, false, false);
+        }
+        GlobalOptions global = FAMcooConfigApi.global();
+        SafetyOptions safety = FAMcooConfigApi.safety();
+        return new SimplePanelAotScene.Settings(
+                global.getAutomationsAllowedInOverlays(),
+                safety.getConsiderInvulnerability(),
+                safety.getElytraDurabilityAlertMode().ordinal(),
+                safety.getElytraAutoOpen(),
+                safety.getStallAlertMode().ordinal(),
+                safety.getStallAlertMethod().ordinal(),
+                safety.getStallLimitPitch(),
+                safety.getStallAutoThrust(),
+                safety.getVoidAlertMode().ordinal(),
+                safety.getVoidLimitPitch(),
+                safety.getVoidAutoThrust(),
+                safety.getVoidAutoPitch(),
+                safety.getSinkRateAlertMode().ordinal(),
+                safety.getSinkRateAlertMethod().ordinal(),
+                safety.getSinkRateLimitPitch(),
+                safety.getSinkRateAutoThrust(),
+                safety.getSinkRateAutoPitch(),
+                safety.getObstacleAlertMode().ordinal(),
+                safety.getObstacleAlertMethod().ordinal(),
+                safety.getObstacleLimitPitch(),
+                safety.getObstacleAutoThrust(),
+                safety.getObstacleAutoPitch(),
+                safety.getAltitudeLossAlert(),
+                safety.getAltitudeLossAlertMethod().ordinal(),
+                safety.getBelowGlideSlopeAlertMode().ordinal(),
+                safety.getBelowGlideSlopeAlertMethod().ordinal(),
+                safety.getFireworkExplosiveAlert(),
+                safety.getFireworkLockExplosive(),
+                safety.getFireworkLockObstacles());
     }
 
     @Override
@@ -132,6 +195,9 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     @Override
     public void onClose() {
         this.config.save();
+        if (FlightAssistantBridge.isReady()) {
+            FAMcooConfigApi.save();
+        }
         if (this.host() != null) {
             this.host().unmount();
         }
@@ -148,7 +214,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     private static OreWidget buildKeybindPane(ComponentContext context) {
         OreLayoutGroup columns = new OreLayoutGroup(context, LayoutStyle.Direction.ROW);
-        columns.style().width(CONTENT_WIDTH).gap(Space.SM.value()).alignItems(LayoutStyle.Align.START);
+        columns.style().width(KEYBIND_WIDTH).gap(Space.SM.value()).alignItems(LayoutStyle.Align.START);
         OreLayoutGroup left = new OreLayoutGroup(context, LayoutStyle.Direction.COLUMN);
         left.style().gap(Space.SM.value()).flexGrow(1f);
         OreLayoutGroup right = new OreLayoutGroup(context, LayoutStyle.Direction.COLUMN);
@@ -169,7 +235,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     private static void addKeybind(ComponentContext context, OreLayoutGroup column, KeyMapping mapping) {
         int code = KeyMappingHelper.getBoundKeyOf(mapping).getValue();
-        int width = (CONTENT_WIDTH - Space.SM.value()) / 2;
+        int width = (KEYBIND_WIDTH - Space.SM.value()) / 2;
         OreLabel label = new OreLabel(context,
                 new LiteralText(Component.translatable(mapping.getName()).getString()),
                 TypeRole.CAPTION, LabelOverflow.ELLIPSIS, width);
@@ -250,6 +316,64 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         }
 
         @Override
+        public void setBoolean(String key, boolean value) {
+            if (!FlightAssistantBridge.isReady()) {
+                return;
+            }
+            GlobalOptions global = FAMcooConfigApi.global();
+            SafetyOptions safety = FAMcooConfigApi.safety();
+            switch (key) {
+                case "automationsAllowedInOverlays" -> global.setAutomationsAllowedInOverlays(value);
+                case "considerInvulnerability" -> safety.setConsiderInvulnerability(value);
+                case "elytraAutoOpen" -> safety.setElytraAutoOpen(value);
+                case "stallLimitPitch" -> safety.setStallLimitPitch(value);
+                case "stallAutoThrust" -> safety.setStallAutoThrust(value);
+                case "voidLimitPitch" -> safety.setVoidLimitPitch(value);
+                case "voidAutoThrust" -> safety.setVoidAutoThrust(value);
+                case "voidAutoPitch" -> safety.setVoidAutoPitch(value);
+                case "sinkRateLimitPitch" -> safety.setSinkRateLimitPitch(value);
+                case "sinkRateAutoThrust" -> safety.setSinkRateAutoThrust(value);
+                case "sinkRateAutoPitch" -> safety.setSinkRateAutoPitch(value);
+                case "obstacleLimitPitch" -> safety.setObstacleLimitPitch(value);
+                case "obstacleAutoThrust" -> safety.setObstacleAutoThrust(value);
+                case "obstacleAutoPitch" -> safety.setObstacleAutoPitch(value);
+                case "altitudeLossAlert" -> safety.setAltitudeLossAlert(value);
+                case "fireworkExplosiveAlert" -> safety.setFireworkExplosiveAlert(value);
+                case "fireworkLockExplosive" -> safety.setFireworkLockExplosive(value);
+                case "fireworkLockObstacles" -> safety.setFireworkLockObstacles(value);
+                default -> {
+                }
+            }
+            FAMcooConfigApi.save();
+        }
+
+        @Override
+        public void setInt(String key, int value) {
+            if (!FlightAssistantBridge.isReady()) {
+                return;
+            }
+            SafetyOptions safety = FAMcooConfigApi.safety();
+            switch (key) {
+                case "elytraDurabilityAlertMode" ->
+                        safety.setElytraDurabilityAlertMode(alertMode(value));
+                case "stallAlertMode" -> safety.setStallAlertMode(alertMode(value));
+                case "stallAlertMethod" -> safety.setStallAlertMethod(alertMethod(value));
+                case "voidAlertMode" -> safety.setVoidAlertMode(alertMode(value));
+                case "sinkRateAlertMode" -> safety.setSinkRateAlertMode(alertMode(value));
+                case "sinkRateAlertMethod" -> safety.setSinkRateAlertMethod(alertMethod(value));
+                case "obstacleAlertMode" -> safety.setObstacleAlertMode(alertMode(value));
+                case "obstacleAlertMethod" -> safety.setObstacleAlertMethod(alertMethod(value));
+                case "altitudeLossAlertMethod" -> safety.setAltitudeLossAlertMethod(alertMethod(value));
+                case "belowGlideSlopeAlertMode" -> safety.setBelowGlideSlopeAlertMode(alertMode(value));
+                case "belowGlideSlopeAlertMethod" ->
+                        safety.setBelowGlideSlopeAlertMethod(alertMethod(value));
+                default -> {
+                }
+            }
+            FAMcooConfigApi.save();
+        }
+
+        @Override
         public void setCalloutsEnabled(boolean value) {
             BetterElytraConfig config = config();
             config.enabled = value;
@@ -279,14 +403,6 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         }
 
         @Override
-        public void openFaSettings() {
-            Screen screen = FlightAssistantBridge.createConfigScreen(currentScreen());
-            if (screen != null) {
-                Minecraft.getInstance().setScreenAndShow(screen);
-            }
-        }
-
-        @Override
         public void openModHub() {
             HiOreModHubScreen.open(currentScreen());
         }
@@ -306,6 +422,16 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
         private static Screen currentScreen() {
             return Minecraft.getInstance().gui.screen();
+        }
+
+        private static SafetyOptions.AlertMode alertMode(int index) {
+            SafetyOptions.AlertMode[] values = SafetyOptions.AlertMode.values();
+            return values[Math.max(0, Math.min(values.length - 1, index))];
+        }
+
+        private static SafetyOptions.AlertMethod alertMethod(int index) {
+            SafetyOptions.AlertMethod[] values = SafetyOptions.AlertMethod.values();
+            return values[Math.max(0, Math.min(values.length - 1, index))];
         }
     }
 }

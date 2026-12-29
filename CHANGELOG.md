@@ -1,5 +1,28 @@
 # Changelog
 
+## 26.18.0
+
+### Client
+
+- **UI refinement on HiOre 2.0.** The simple panel's main tabs and new FlightAssistant
+  sub-tabs are Vue button rows (`primary`/`secondary` when active, `ghost` otherwise),
+  so hover and selected backgrounds have the same height. The layout now uses Modern
+  cards with equal-width half cards, full-width cards for the keybind/about pages and
+  fixed-width half-card controls while remaining a 512×288 scene.
+- **FlightAssistant settings merged into the simple panel.** The standalone
+  `FaSettingsScreen` / `FaSettings.vue` and the "打开 FlightAssistant 设置" button are
+  removed. FlightAssistant's seven tabs (general, stall, void, sink rate, obstacle,
+  glideslope, fireworks) are now sub-tabs of 飞行辅助; the FA master switch, HUD, safety
+  and alert volume live in 通用. The hardcore panel's "FlightAssistant 设置" button and
+  `FlightAssistantBridge.createConfigScreen(...)` deep-link to 飞行辅助 > 通用 and return
+  to the caller on close.
+- **Hardcore panel text and route map.** Custom-drawn text in cards, the top bar,
+  switches, buttons, three-way switches, keybinds, field labels, knob percentages,
+  toasts and the route-map placeholder is vertically centered using HiOre's measured
+  ink box. The 110×110 mini route map in `FLIGHT PLAN` is centered in the card content
+  area (4 design pixels lower). The 640×360 canvas and aircraft-panel look are unchanged.
+- No FMTM, protocol, navdata or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.17.0
 
 ### Client
