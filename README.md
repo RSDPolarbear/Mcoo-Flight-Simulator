@@ -4,7 +4,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 | 组件 | 当前版本 | 说明 |
 |---|---|---|
-| 客户端 | **26.19.8+mc26.2** | 默认 `main` 分支（已构建，未发布） |
+| 客户端 | **26.19.9+mc26.2** | 默认 `main` 分支（已构建，未发布） |
 | 服务端 | **26.2.13+mc26.2** | 独立 `server` 分支 |
 
 **最新发行版**：[`client-26.19.6`](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator/releases/tag/client-26.19.6)
@@ -12,7 +12,7 @@ Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组，附独立服�
 
 **新手先读**：[`client/docs/用户手册.md`](client/source/docs/用户手册.md)
 ——安装、按键、两个面板、HUD、飞行计划、自动驾驶、盲降、与飞机模组联动，以及按现象查的排查手册。
-也可以直接看配图 PDF：[`用户手册-26.19.8.pdf`](client/source/docs/用户手册-26.19.8.pdf)（33 页）。
+也可以直接看配图 PDF：[`用户手册-26.19.9.pdf`](client/source/docs/用户手册-26.19.9.pdf)（33 页）。
 
 客户端把 Airbus 高度呼号、FlightAssistant 飞行辅助、HUD、ILS 提示与简单 / 硬核两套面板
 收进同一个 jar。FlightAssistant 自 26.9.0 起以 **fork 形式扁平并入**，不再是嵌套 jar；
@@ -88,6 +88,9 @@ Modern 主题（历史），接入 HiOre 模组中心（中文两行简介 + 点
 26.19.8 将 HiOre 跨模组切换抽屉中本模组条目的三横线图标换成当前模组 logo，使用公开的
 `HiOreScreenRegistry.Entry.textureIconId` 复用 `elytra_flight_simulator:icon.png`；简单面板与硬核
 面板的切换抽屉同步生效，无布局 / 依赖 / 协议变化。
+26.19.9 按反馈把模组图标换成同标志的白色透明底版本：由 `mcoo-flight-simulator-white.svg`
+栅格化 128×128 透明 PNG 替换 `assets/elytra_flight_simulator/icon.png`，Mod Menu / PCL 与 HiOre
+切换抽屉都显示白色 logo；无代码逻辑、布局、依赖或协议变化。
 服务端是可选伴生模组，向安装客户端的玩家下发导航数据与可选地形。
 
 ## 必要前置
@@ -123,7 +126,7 @@ Do a Barrel Roll **不再内嵌**：想要桶滚 / 滚筒视角的玩家可以�
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.19.8+mc26.2.jar` 和 `hiore2.0-26.74.100+26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.19.9+mc26.2.jar` 和 `hiore2.0-26.74.100+26.2.jar` 放进 `mods/`。
 2. 删除同 mod id 的旧版本（`mods/` 中不要留两个 `elytra_flight_simulator`）。
 3. 需要 Fabric API、YACL、Architectury、Fabric Language Kotlin；ModMenu 可选。
 4. 可选：安装 Fly Me to the Mcoo ≥ `26.37.69+26.2`（客户端 + 服务端），骑乘其载具即可

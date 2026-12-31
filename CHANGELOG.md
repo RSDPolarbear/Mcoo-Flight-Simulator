@@ -1,5 +1,22 @@
 # Changelog
 
+## 26.19.9
+
+### Client
+
+- **White transparent logo.** Replaced `assets/elytra_flight_simulator/icon.png`
+  with a 128×128 transparent PNG rendered from the supplied
+  `mcoo-flight-simulator-white.svg` (the white-fill, transparent-background
+  variant of the same Mcoo Flight Simulator mark). The image is 4,195 B,
+  RGBA with only white visible pixels and a transparent background, SHA256
+  `C9F6B0FE73ADCBFC06684F4FA0897D1461CC260E4BEC959F0DFF9EE5C78B6885`.
+  It is used by Fabric / PCL / ModMenu and, through the existing public
+  `textureIconId = "elytra_flight_simulator:icon.png"`, by the HiOre cross-mod
+  switcher rows.
+- No code, layout, dependency, FMTM, protocol, navdata or config change; the
+  HiOre mod hub keeps its own default card-icon rendering. No server change;
+  server remains **26.2.13+mc26.2**.
+
 ## 26.19.8
 
 ### Client
