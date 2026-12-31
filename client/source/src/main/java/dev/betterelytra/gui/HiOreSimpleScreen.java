@@ -7,8 +7,10 @@ import dev.betterelytra.gui.vue.SimplePanelAotScene;
 import dev.betterelytra.integration.FlightAssistantBridge;
 import dev.hiore.adapter262.HiOreModHubScreen;
 import dev.hiore.adapter262.HiOreScreen;
+import dev.hiore.adapter262.HiOreScreenRegistry;
 import dev.hiore.adapter262.OreFonts;
 import dev.hiore.adapter262.OreGuiScale;
+import dev.hiore.api.FitPolicy;
 import dev.hiore.components.ComponentContext;
 import dev.hiore.components.IWidgetFactory;
 import dev.hiore.components.KeyCodes;
@@ -17,17 +19,23 @@ import dev.hiore.components.LabelOverflow;
 import dev.hiore.components.LiteralText;
 import dev.hiore.components.OreKeybind;
 import dev.hiore.components.OreLabel;
+import dev.hiore.components.OreModSwitcherDrawer;
 import dev.hiore.components.OreWidget;
+import dev.hiore.components.OverlayManager;
 import dev.hiore.components.layout.OreLayoutGroup;
+import dev.hiore.components.platform.IInputEvent;
+import dev.hiore.components.platform.InputEvent;
 import dev.hiore.components.platform.IRenderContext;
 import dev.hiore.components.platform.IText;
 import dev.hiore.components.platform.TextMetrics;
+import dev.hiore.components.scene.SceneModel;
 import dev.hiore.layout.LayoutStyle;
 import dev.hiore.theme.ColorRole;
 import dev.hiore.theme.SizeToken;
 import dev.hiore.theme.Space;
 import dev.hiore.theme.TypeRole;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -56,6 +64,8 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     private final Screen parent;
     private final BetterElytraConfig config;
     private final SimplePanelAotScene page;
+    private final SceneModel innerScene;
+    private final ScaledPanelView.Holder scaledView;
     private boolean modMenuPending;
     private OreFonts.Snapshot fontSnapshot;
     private boolean initialized;
@@ -74,17 +84,41 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     }
 
     private HiOreSimpleScreen(Screen parent, boolean openModMenuOnMount, int initialTab, int initialFaTab) {
-        this(parent, createPage(parent, initialTab, initialFaTab), openModMenuOnMount);
+        this(prepare(parent, initialTab, initialFaTab), openModMenuOnMount, initialTab);
+    }
+
+    private HiOreSimpleScreen(Prepared prepared, boolean openModMenuOnMount, int initialTab) {
+        super(Component.translatable("screen.better_elytra_flight.title"), prepared.parent(),
+                prepared.scene(), SimplePanelTheme.THEME);
+        this.parent = prepared.parent();
+        this.config = BetterElytraFlightClient.config();
+        this.page = prepared.page();
+        this.innerScene = prepared.innerScene();
+        this.scaledView = prepared.view();
+        this.modMenuPending = openModMenuOnMount;
         this.rememberedTab = effectiveMainTab(initialTab);
     }
 
-    private HiOreSimpleScreen(Screen parent, SimplePanelAotScene page, boolean openModMenuOnMount) {
-        super(Component.translatable("screen.better_elytra_flight.title"), parent,
-                page.scene(), SimplePanelTheme.THEME);
-        this.parent = parent;
-        this.config = BetterElytraFlightClient.config();
-        this.page = page;
-        this.modMenuPending = openModMenuOnMount;
+    /**
+     * Wraps the AOT page in an outer scene with the original 512x288 canvas and CONTAIN fit, but
+     * renders and drives the actual page inside a half-scale {@link ScaledPanelView}. The design
+     * size, sidebar/card layout and all page code stay untouched; only the displayed size halves.
+     */
+    private static Prepared prepare(Screen parent, int initialTab, int initialFaTab) {
+        SimplePanelAotScene page = createPage(parent, initialTab, initialFaTab);
+        SceneModel innerScene = page.scene();
+        ScaledPanelView.Holder view = new ScaledPanelView.Holder();
+        List<IWidgetFactory<? extends OreWidget>> entries = new ArrayList<>(1);
+        entries.add(context -> new ScaledPanelView(context, innerScene, view));
+        SceneModel scene = new SceneModel(SizeToken.HUB_WIDTH, SizeToken.HUB_HEIGHT,
+                SimplePanelTheme.THEME, Space.NONE, Space.NONE, entries)
+                .withFit(FitPolicy.CONTAIN, Space.SM)
+                .withTransparentRoot();
+        return new Prepared(parent, page, innerScene, view, scene);
+    }
+
+    private record Prepared(Screen parent, SimplePanelAotScene page, SceneModel innerScene,
+                            ScaledPanelView.Holder view, SceneModel scene) {
     }
 
     private static SimplePanelAotScene createPage(Screen parent, int initialTab, int initialFaTab) {
@@ -166,6 +200,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     @Override
     protected void init() {
+        registerScaledKeyboardForwarding();
         boolean reentering = this.initialized;
         enterSimpleFont();
         super.init();
@@ -176,8 +211,9 @@ public final class HiOreSimpleScreen extends HiOreScreen {
                     Minecraft.getInstance().getWindow().getWidth(),
                     Minecraft.getInstance().getWindow().getHeight(),
                     Minecraft.getInstance().getWindow().getGuiScale());
-            BetterElytraFlight.LOGGER.info("simple panel scene: transparent={} fit={} root={}",
-                    this.page.scene().transparentRoot(), this.page.scene().fitPolicy(),
+            BetterElytraFlight.LOGGER.info("simple panel scene: innerTransparent={} innerFit={} scale={} root={}",
+                    this.innerScene.transparentRoot(), this.innerScene.fitPolicy(),
+                    ScaledPanelView.SCALE,
                     host() == null ? "no-host" : host().scene().root().getClass().getSimpleName());
         }
         if (this.modMenuPending) {
@@ -185,7 +221,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
             if (host() != null && host().isMounted()) {
                 Minecraft.getInstance().execute(() -> {
                     if (host() != null && host().isMounted()) {
-                        host().openModSwitcher(HiOreSupport.SCREEN_ID);
+                        openSwitcherPanel();
                     }
                 });
             }
@@ -215,9 +251,44 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         DebugShot.maybeTake("simple");
     }
 
+    /**
+     * The outer tree only contains the scale wrapper, and its keyboard dispatch consumes Tab and
+     * arrow keys for its own focus traversal. Forward key/char events to the embedded page first
+     * (the listener is registered before HiOre mounts the outer host) so the scaled page keeps
+     * the same focus navigation, text input and key-binding capture as before.
+     */
+    private void registerScaledKeyboardForwarding() {
+        ScreenKeyboardEvents.allowKeyPress(this).register((screen, event) ->
+                !forwardKey(IInputEvent.Kind.KEY_DOWN, event.key(), event.modifiers()));
+        ScreenKeyboardEvents.allowKeyRelease(this).register((screen, event) ->
+                !forwardKey(IInputEvent.Kind.KEY_UP, event.key(), event.modifiers()));
+        ScreenKeyboardEvents.allowCharType(this).register((screen, event) ->
+                !forwardChar(event.codepoint()));
+    }
+
+    private boolean forwardKey(IInputEvent.Kind kind, int key, int modifiers) {
+        ScaledPanelView view = activeScaledView();
+        return view != null && view.tree().dispatch(new InputEvent(kind,
+                0f, 0f, key, modifiers, 0));
+    }
+
+    private boolean forwardChar(int codepoint) {
+        ScaledPanelView view = activeScaledView();
+        return view != null && view.tree().dispatch(new InputEvent(IInputEvent.Kind.CHAR_TYPED,
+                0f, 0f, codepoint, 0, codepoint));
+    }
+
+    private ScaledPanelView activeScaledView() {
+        if (host() == null || !host().isMounted()) {
+            return null;
+        }
+        return this.scaledView.get();
+    }
+
     private void syncPage() {
-        if (host() != null && host().isMounted()) {
-            this.page.sync(host().scene().tree());
+        ScaledPanelView view = activeScaledView();
+        if (view != null) {
+            this.page.sync(view.tree());
         }
     }
 
@@ -250,9 +321,31 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     }
 
     private void openSwitcherPanel() {
-        if (this.host() != null && this.host().isMounted()) {
-            this.host().openModSwitcher(HiOreSupport.SCREEN_ID);
+        ScaledPanelView view = activeScaledView();
+        if (view == null) {
+            return;
         }
+        // HiOreHost.openModSwitcher pushes onto the outer host tree, which is deliberately not
+        // scaled. Push the drawer into the embedded page's own overlay manager instead so the
+        // cross-mod switcher renders and receives input at the same half size as the page.
+        OverlayManager overlays = view.tree().overlayManager();
+        for (OreWidget overlay : overlays.overlays()) {
+            if (overlay instanceof OreModSwitcherDrawer existing && existing.isOpen()) {
+                existing.setOpen(false);
+                overlays.remove(existing);
+                return;
+            }
+        }
+        List<OreModSwitcherDrawer.Item> items = new ArrayList<>();
+        for (HiOreScreenRegistry.Entry entry : HiOreScreenRegistry.availableEntries()) {
+            items.add(new OreModSwitcherDrawer.Item(entry.id(), entry.title(), entry.icon(),
+                    entry.textureIconId(), entry.id().equals(HiOreSupport.SCREEN_ID)));
+        }
+        OreModSwitcherDrawer drawer = new OreModSwitcherDrawer(view.context(), items,
+                id -> HiOreScreenRegistry.open(id), () -> {
+                });
+        overlays.push(drawer, OverlayManager.Layer.MODAL);
+        drawer.setOpen(true);
     }
 
     private static int effectiveMainTab(int initialTab) {

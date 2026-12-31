@@ -1,5 +1,24 @@
 # Changelog
 
+## 26.19.4
+
+### Client
+
+- **Half-size simple panel.** The complete settings UI now renders at 50% of its
+  previous linear size and is centred in the window. The outer 512×288 canvas and
+  `FitPolicy.CONTAIN` still fit the window as before; a `ScaledPanelView` renders the
+  original AOT component tree with a 0.5 transform, so typography, controls, cards,
+  dropdowns, tooltips and overlays shrink together. The navy background still fills
+  the window. No Vue layout or palette change.
+- **Input and overlay parity.** Pointer press/move/release and wheel coordinates are
+  translated into the inner tree; keyboard and character events are forwarded to it
+  through the screen's Fabric keyboard listeners so Tab/arrow focus navigation, text
+  entry and key-binding capture keep working. The cross-mod switcher drawer is pushed
+  into the inner overlay manager so it scales with the panel, and the AOT re-entry
+  recovery now targets the live inner tree. Hardcore panel (640×360), HiOre mod hub,
+  FMTM, protocol, navdata and config format remain unchanged.
+- No server change; server remains **26.2.13+mc26.2**.
+
 ## 26.19.3
 
 ### Client
