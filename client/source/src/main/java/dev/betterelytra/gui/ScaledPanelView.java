@@ -12,20 +12,20 @@ import dev.hiore.core.geom.Rect2f;
 import dev.hiore.theme.SizeToken;
 
 /**
- * Hosts the complete simple-panel component tree at exactly half of its previous displayed size.
+ * Hosts the complete simple-panel component tree at 75% of its original displayed size.
  *
- * <p>The outer scene keeps the original 512x288 canvas and CONTAIN fit, so the former UI would
+ * <p>The outer scene keeps the original 512x288 canvas and CONTAIN fit, so the unscaled UI would
  * still fill the window. This widget owns a second, independent HiOre tree and renders it with a
- * 0.5 transform centred in that canvas. Everything inside the tree - type, controls, cards,
- * tooltips, dropdowns and overlays - scales together, while the window still keeps the same dark
- * background. Pointer and keyboard input are translated into the inner tree's coordinate space so
- * the visible controls remain interactive.</p>
+ * 0.75 transform centred in that canvas. Everything inside the tree - type, controls, cards,
+ * tooltips, dropdowns and overlays - scales together, while the transparent root leaves the
+ * underlying game visible around the opaque sidebar and cards. Pointer and keyboard input are
+ * translated into the inner tree's coordinate space so the visible controls remain interactive.</p>
  *
  * <p>Only HiOre public API is used: {@link SceneModel#instantiate}, {@link ComponentTree},
  * {@link OreWidget}, {@link IRenderContext#pushTransform} and the public input types.</p>
  */
 final class ScaledPanelView extends OreWidget {
-    static final float SCALE = 0.5f;
+    static final float SCALE = 0.75f;
     static final int SCENE_WIDTH = SizeToken.HUB_WIDTH.value();
     static final int SCENE_HEIGHT = SizeToken.HUB_HEIGHT.value();
     private static final Rect2f INNER_VIEWPORT = new Rect2f(0f, 0f, SCENE_WIDTH, SCENE_HEIGHT);

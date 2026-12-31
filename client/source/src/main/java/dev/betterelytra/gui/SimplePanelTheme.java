@@ -20,7 +20,6 @@ import dev.hiore.theme.TypeStyle;
  */
 final class SimplePanelTheme {
     static final OreTheme THEME = build();
-    static final int BACKGROUND = THEME.color(ColorRole.SURFACE_BASE);
 
     private SimplePanelTheme() {
     }

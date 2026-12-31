@@ -1,5 +1,24 @@
 # Changelog
 
+## 26.19.5
+
+### Client
+
+- **Simple panel at 75%.** The complete settings UI now renders at 75% of its
+  original linear size and stays centred. `ScaledPanelView.SCALE` changes from
+  0.5 to 0.75, so the visible design area becomes 384×216 while the outer
+  512×288 canvas, `FitPolicy.CONTAIN`, pointer/keyboard forwarding and inner
+  overlay tree remain unchanged.
+- **Transparent background.** `HiOreSimpleScreen` no longer fills the window
+  with `SURFACE_BASE`, disables background blur, and instantiates the AOT page
+  with `withTransparentRoot()`. The title screen shows its panorama, while
+  in-world play shows the live game and HUD through the panel margins and gaps.
+  The sidebar and cards keep their opaque dark surfaces for readability; the
+  unused `SimplePanelTheme.BACKGROUND` constant is removed.
+- No Vue layout, typography, hardcore panel (640×360), HiOre mod hub, FMTM,
+  protocol, navdata or config change. No server change; server remains
+  **26.2.13+mc26.2**.
+
 ## 26.19.4
 
 ### Client

@@ -101,12 +101,13 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     /**
      * Wraps the AOT page in an outer scene with the original 512x288 canvas and CONTAIN fit, but
-     * renders and drives the actual page inside a half-scale {@link ScaledPanelView}. The design
-     * size, sidebar/card layout and all page code stay untouched; only the displayed size halves.
+     * renders and drives the actual page inside a 75%-scale {@link ScaledPanelView}. The design
+     * size, sidebar/card layout and all page code stay untouched; the inner root is transparent so
+     * the game remains visible around the opaque sidebar and cards.
      */
     private static Prepared prepare(Screen parent, int initialTab, int initialFaTab) {
         SimplePanelAotScene page = createPage(parent, initialTab, initialFaTab);
-        SceneModel innerScene = page.scene();
+        SceneModel innerScene = page.scene().withTransparentRoot();
         ScaledPanelView.Holder view = new ScaledPanelView.Holder();
         List<IWidgetFactory<? extends OreWidget>> entries = new ArrayList<>(1);
         entries.add(context -> new ScaledPanelView(context, innerScene, view));
@@ -240,8 +241,18 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     }
 
     @Override
+    protected boolean blurBackground() {
+        return false;
+    }
+
+    @Override
     public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-        extractor.fill(0, 0, this.width, this.height, SimplePanelTheme.BACKGROUND);
+        // Keep the live game visible behind the panel instead of painting a full-window backdrop.
+        // The title screen has no live world, so show the panorama there (the hardcore panel does
+        // the same); in-world this method intentionally draws nothing.
+        if (this.minecraft != null && this.minecraft.level == null) {
+            this.extractPanorama(extractor, partialTick);
+        }
     }
 
     @Override
@@ -327,7 +338,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         }
         // HiOreHost.openModSwitcher pushes onto the outer host tree, which is deliberately not
         // scaled. Push the drawer into the embedded page's own overlay manager instead so the
-        // cross-mod switcher renders and receives input at the same half size as the page.
+        // cross-mod switcher renders and receives input at the same scale as the page.
         OverlayManager overlays = view.tree().overlayManager();
         for (OreWidget overlay : overlays.overlays()) {
             if (overlay instanceof OreModSwitcherDrawer existing && existing.isOpen()) {
