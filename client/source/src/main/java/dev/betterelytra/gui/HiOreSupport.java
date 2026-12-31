@@ -4,7 +4,6 @@ import dev.betterelytra.BetterElytraFlight;
 import dev.hiore.adapter262.HiOreModCatalog;
 import dev.hiore.adapter262.HiOreScreenRegistry;
 import dev.hiore.components.LiteralText;
-import dev.hiore.components.OreIcons;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,6 +15,8 @@ import net.minecraft.client.gui.screens.Screen;
 public final class HiOreSupport {
     /** Stable id for the HiOre cross-mod screen switcher (E6). */
     public static final String SCREEN_ID = "elytra_flight_simulator:panel";
+    /** Fabric metadata icon, reused by HiOre's public texture-icon path in the switcher drawer. */
+    private static final String MOD_ICON_TEXTURE = "elytra_flight_simulator:icon.png";
 
     private static final boolean PRESENT = FabricLoader.getInstance().isModLoaded("hiore");
 
@@ -76,8 +77,8 @@ public final class HiOreSupport {
             HiOreScreenRegistry.register(new HiOreScreenRegistry.Entry(
                     SCREEN_ID,
                     new LiteralText("Mcoo Flight Simulator"),
-                    OreIcons.MENU,
                     null,
+                    MOD_ICON_TEXTURE,
                     100,
                     null,
                     HiOreSupport::openFromSwitcher));

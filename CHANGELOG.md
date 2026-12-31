@@ -1,5 +1,21 @@
 # Changelog
 
+## 26.19.8
+
+### Client
+
+- **Logo icon in the HiOre switcher.** The Mcoo Flight Simulator entry in
+  HiOre's cross-mod switcher drawer no longer uses the generic three-bar
+  `OreIcons.MENU` glyph. `HiOreSupport` now registers the entry with
+  `icon = null` and the public `textureIconId`
+  `elytra_flight_simulator:icon.png`, so the drawer draws the same 128×128
+  mod logo already used by Fabric/PCL/ModMenu. Both the simple panel's inner
+  overlay drawer and the hardcore panel's host drawer resolve the same registry
+  entry and show the logo.
+- No layout, dependency, FMTM, protocol, navdata or config change; HiOre remains
+  an external prerequisite and the HiOre mod hub keeps its own default card-icon
+  rendering. No server change; server remains **26.2.13+mc26.2**.
+
 ## 26.19.7
 
 ### Client
