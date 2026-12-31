@@ -389,7 +389,7 @@ function onClose() {
           <button v-if="tab !== 3" id="main-tab-about" variant="ghost" class="nav-item" @click="selectMain3">关于</button>
         </div>
         <div direction="column" class="rail-block" gap="xs">
-          <button id="mod-switcher" variant="ghost" class="nav-item" @click="openSwitcher">≡ 切换模组</button>
+          <button id="mod-switcher" variant="ghost" class="nav-item" @click="openSwitcher">切换模组</button>
           <button id="mod-hub" variant="ghost" class="nav-item" @click="openModHub">模组中心</button>
         </div>
       </surface>

@@ -7,11 +7,14 @@ import dev.hiore.theme.FormAppearance;
 import dev.hiore.theme.OreTheme;
 import dev.hiore.theme.OreTokens;
 import dev.hiore.theme.StateStyle;
+import dev.hiore.theme.TypeRole;
+import dev.hiore.theme.TypeStyle;
 
 /**
  * Dark navy / HUD-green theme for the reworked simple settings panel. The accent
  * colour matches the green used by the flight HUD. Built on the public SOFT token table so
- * spacing, sizes, radii, borders and type metrics stay identical to the stock HiOre Soft theme.
+ * spacing, sizes, radii and borders stay identical to the stock HiOre Soft theme; the type
+ * roles are one step smaller so the panel reads less heavy in game.
  */
 final class SimplePanelTheme {
     static final OreTheme THEME = build();
@@ -83,6 +86,13 @@ final class SimplePanelTheme {
                 .override(ColorRole.ICON_PRIMARY, 0xFFF5F7FB)
                 .override(ColorRole.ICON_MUTED, 0xFF7F8C9F);
 
+        builder.override(TypeRole.TITLE, typeStyle(TypeRole.TITLE, 14, 18))
+                .override(TypeRole.HEADING, typeStyle(TypeRole.HEADING, 11, 14))
+                .override(TypeRole.BODY, typeStyle(TypeRole.BODY, 8, 11))
+                .override(TypeRole.LABEL, typeStyle(TypeRole.LABEL, 7, 9))
+                .override(TypeRole.CAPTION, typeStyle(TypeRole.CAPTION, 6, 8))
+                .override(TypeRole.MONO, typeStyle(TypeRole.MONO, 7, 10));
+
         buttonStates(builder, ButtonVariant.GHOST, ColorRole.SURFACE_CARD,
                 ColorRole.SURFACE_CARD, ColorRole.SURFACE_RAISED_HOVER,
                 ColorRole.SURFACE_RAISED_PRESSED, ColorRole.TEXT_SECONDARY, ColorRole.TEXT_PRIMARY);
@@ -90,6 +100,10 @@ final class SimplePanelTheme {
                 ColorRole.SECONDARY_DEFAULT, ColorRole.SECONDARY_HOVER, ColorRole.SECONDARY_PRESSED,
                 ColorRole.ACCENT_HIGHLIGHT, ColorRole.TEXT_PRIMARY);
         return builder.build();
+    }
+
+    private static TypeStyle typeStyle(TypeRole role, int fontSize, int lineHeight) {
+        return new TypeStyle(fontSize, lineHeight, OreTokens.SOFT.type(role).color());
     }
 
     private static void buttonStates(OreTheme.Builder builder, ButtonVariant variant,

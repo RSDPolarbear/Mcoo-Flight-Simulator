@@ -1,5 +1,18 @@
 # Changelog
 
+## 26.19.2
+
+### Client
+
+- **Smaller simple-panel typography.** The panel theme now overrides every HiOre `TypeRole`
+  one step below the stock SOFT metrics: title 14/18, heading 11/14, body 8/11, label 7/9,
+  caption 6/8 and mono 7/10. Text measurement, label heights, button labels and dropdown
+  text follow the new scale; the navy palette, card metrics and hardcore panel are unchanged.
+- **Plain switcher label.** The sidebar entry above `模组中心` is now just `切换模组`;
+  the three-bar glyph prefix was removed. It still opens the standard HiOre cross-mod
+  switcher drawer.
+- No FMTM, protocol, navdata, config or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.19.1
 
 ### Client
