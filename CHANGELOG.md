@@ -1,5 +1,20 @@
 # Changelog
 
+## 26.19.7
+
+### Client
+
+- **New mod icon.** Replaced `assets/elytra_flight_simulator/icon.png` with the
+  new Mcoo Flight Simulator emblem from the supplied logo pack. The referenced
+  `mcoo-flight-simulator-ink.svg` is a dark single-colour transparent variant
+  that would be nearly invisible at 128px in the dark Mod Menu/PCL mod lists, so
+  the release uses the supplied 128×128 `icon-128.png` finished icon of the same
+  logo family (10,989 B, SHA256 `49FA8875…792F4E`). The `fabric.mod.json` icon
+  path is unchanged.
+- No code, layout, dependency, FMTM, protocol, navdata or config change; the
+  HiOre mod hub keeps its own default card-icon rendering. No server change;
+  server remains **26.2.13+mc26.2**.
+
 ## 26.19.6
 
 ### Client
