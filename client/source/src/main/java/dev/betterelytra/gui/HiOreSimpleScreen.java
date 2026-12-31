@@ -19,7 +19,11 @@ import dev.hiore.components.OreKeybind;
 import dev.hiore.components.OreLabel;
 import dev.hiore.components.OreWidget;
 import dev.hiore.components.layout.OreLayoutGroup;
+import dev.hiore.components.platform.IRenderContext;
+import dev.hiore.components.platform.IText;
+import dev.hiore.components.platform.TextMetrics;
 import dev.hiore.layout.LayoutStyle;
+import dev.hiore.theme.ColorRole;
 import dev.hiore.theme.SizeToken;
 import dev.hiore.theme.Space;
 import dev.hiore.theme.TypeRole;
@@ -111,6 +115,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
                 tab,
                 new PanelHost(parent));
         page.slot("keybinds", HiOreSimpleScreen::buildKeybindPane);
+        page.slot("brand", HiOreSimpleScreen::buildBrandMeta);
         return page;
     }
 
@@ -314,6 +319,46 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         columns.addChild(right);
 
         return columns;
+    }
+
+    private static OreWidget buildBrandMeta(ComponentContext context) {
+        return new BrandMetaLabel(context, "FLIGHT SIMULATOR v" + modVersion());
+    }
+
+    /**
+     * The brand line stays on one narrow sidebar row. HiOre's HD font uses fixed per-role
+     * logical sizes, so a smaller theme font cannot fit the full name and version; this widget
+     * scales the whole measured caption run down only as far as needed to fit the rail width.
+     */
+    private static final class BrandMetaLabel extends OreWidget {
+        private static final int WIDTH = SizeToken.TAB_WIDTH_SM.value();
+        private static final int TARGET_WIDTH = WIDTH - Space.XXS.value() * 2;
+
+        private final IText text;
+        private final TextMetrics metrics;
+        private final float scale;
+
+        private BrandMetaLabel(ComponentContext context, String value) {
+            super(context);
+            this.text = new LiteralText(value);
+            this.metrics = context.textMeasurer().measure(this.text, TypeRole.CAPTION, 0f);
+            this.scale = metrics.width() > TARGET_WIDTH && metrics.width() > 0
+                    ? TARGET_WIDTH / (float) metrics.width() : 1f;
+            style().width(WIDTH).height(context.theme().type(TypeRole.CAPTION).lineHeight());
+        }
+
+        @Override
+        public void renderForeground(IRenderContext ctx) {
+            float scaledInkHeight = metrics.inkHeight() * scale;
+            float inkCenter = bounds().y() + bounds().height() * 0.5f;
+            float lineTop = inkCenter - metrics.inkTop() * scale - scaledInkHeight * 0.5f;
+            ctx.pushTransform(bounds().x(), lineTop, scale);
+            try {
+                ctx.submitText(text, 0f, 0f, TypeRole.CAPTION, ColorRole.TEXT_SECONDARY);
+            } finally {
+                ctx.popTransform();
+            }
+        }
     }
 
     private static void addKeybind(ComponentContext context, OreLayoutGroup column, KeyMapping mapping) {

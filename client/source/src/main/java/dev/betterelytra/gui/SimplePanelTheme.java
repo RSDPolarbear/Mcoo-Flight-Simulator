@@ -13,8 +13,10 @@ import dev.hiore.theme.TypeStyle;
 /**
  * Dark navy / HUD-green theme for the reworked simple settings panel. The accent
  * colour matches the green used by the flight HUD. Built on the public SOFT token table so
- * spacing, sizes, radii and borders stay identical to the stock HiOre Soft theme; the type
- * roles are one step smaller so the panel reads less heavy in game.
+ * spacing, sizes, radii and borders stay identical to the stock HiOre Soft theme. The TypeStyle
+ * overrides tighten line heights and fallback type metrics; HiOre's HD font still uses its own
+ * fixed per-role logical sizes, so genuinely smaller glyphs need a smaller role or a scaled
+ * Java widget (for example the brand meta line).
  */
 final class SimplePanelTheme {
     static final OreTheme THEME = build();

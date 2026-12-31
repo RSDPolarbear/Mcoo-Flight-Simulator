@@ -1,13 +1,29 @@
 # Changelog
 
+## 26.19.3
+
+### Client
+
+- **One-line brand subtitle.** The sidebar brand block now renders `Mcoo` as a heading
+  and the full `FLIGHT SIMULATOR v26.19.3+mc26.2` as a single caption line through a
+  Java slot widget (`BrandMetaLabel`). It measures the complete string and scales it
+  down only as far as needed to fit the 96-design-pixel rail (target 92), preserving
+  the full `+mc26.2` suffix and avoiding both truncation and wrapping.
+- **Corrected typography note.** HiOre's HD font uses fixed per-role logical sizes for
+  TITLE / HEADING / BODY / LABEL / CAPTION / MONO; the 26.19.2 TypeStyle font-size
+  overrides only tighten line heights and fallback metrics and do not change HD glyph
+  geometry. The brand line is genuinely scaled by the Java widget above.
+- No FMTM, protocol, navdata, config or server change; server remains **26.2.13+mc26.2**.
+
 ## 26.19.2
 
 ### Client
 
-- **Smaller simple-panel typography.** The panel theme now overrides every HiOre `TypeRole`
-  one step below the stock SOFT metrics: title 14/18, heading 11/14, body 8/11, label 7/9,
-  caption 6/8 and mono 7/10. Text measurement, label heights, button labels and dropdown
-  text follow the new scale; the navy palette, card metrics and hardcore panel are unchanged.
+- **Tighter simple-panel type metrics.** The panel theme overrides every HiOre `TypeStyle`
+  with smaller line heights / fallback metrics: title 14/18, heading 11/14, body 8/11,
+  label 7/9, caption 6/8 and mono 7/10. HiOre's HD font still renders fixed per-role glyph
+  sizes, so this changes vertical metrics and fallback measurement rather than the width or
+  height of HD glyphs. The navy palette, card metrics and hardcore panel are unchanged.
 - **Plain switcher label.** The sidebar entry above `模组中心` is now just `切换模组`;
   the three-bar glyph prefix was removed. It still opens the standard HiOre cross-mod
   switcher drawer.

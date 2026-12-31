@@ -374,8 +374,9 @@ function onClose() {
       <surface id="nav-rail" variant="card" direction="column" class="sidebar" gap="sm" padding="sm">
         <div direction="column" class="rail-block" gap="xxs">
           <label role="heading">Mcoo</label>
-          <label>FLIGHT SIMULATOR</label>
-          <label>v{{ version }}</label>
+          <slot name="brand">
+            <label>FLIGHT SIMULATOR v{{ version }}</label>
+          </slot>
         </div>
         <label class="rail-block">设置</label>
         <div direction="column" class="nav rail-block" gap="xs">
