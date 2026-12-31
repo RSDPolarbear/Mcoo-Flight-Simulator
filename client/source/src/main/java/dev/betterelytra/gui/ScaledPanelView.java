@@ -17,9 +17,10 @@ import dev.hiore.theme.SizeToken;
  * <p>The outer scene keeps the original 512x288 canvas and CONTAIN fit, so the unscaled UI would
  * still fill the window. This widget owns a second, independent HiOre tree and renders it with a
  * 0.75 transform centred in that canvas. Everything inside the tree - type, controls, cards,
- * tooltips, dropdowns and overlays - scales together, while the transparent root leaves the
- * underlying game visible around the opaque sidebar and cards. Pointer and keyboard input are
- * translated into the inner tree's coordinate space so the visible controls remain interactive.</p>
+ * tooltips, dropdowns and overlays - scales together. The inner PANEL root paints its dark
+ * backdrop only inside the scaled menu bounds; the surrounding window stays transparent so the
+ * game is visible outside the panel. Pointer and keyboard input are translated into the inner
+ * tree's coordinate space so the visible controls remain interactive.</p>
  *
  * <p>Only HiOre public API is used: {@link SceneModel#instantiate}, {@link ComponentTree},
  * {@link OreWidget}, {@link IRenderContext#pushTransform} and the public input types.</p>

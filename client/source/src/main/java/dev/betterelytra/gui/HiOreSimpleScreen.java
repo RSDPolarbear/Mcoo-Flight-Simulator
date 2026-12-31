@@ -102,12 +102,13 @@ public final class HiOreSimpleScreen extends HiOreScreen {
     /**
      * Wraps the AOT page in an outer scene with the original 512x288 canvas and CONTAIN fit, but
      * renders and drives the actual page inside a 75%-scale {@link ScaledPanelView}. The design
-     * size, sidebar/card layout and all page code stay untouched; the inner root is transparent so
-     * the game remains visible around the opaque sidebar and cards.
+     * size, sidebar/card layout and all page code stay untouched. The inner PANEL root keeps its
+     * dark backdrop inside the scaled menu bounds, while the area around that panel stays
+     * transparent so the game remains visible outside it.
      */
     private static Prepared prepare(Screen parent, int initialTab, int initialFaTab) {
         SimplePanelAotScene page = createPage(parent, initialTab, initialFaTab);
-        SceneModel innerScene = page.scene().withTransparentRoot();
+        SceneModel innerScene = page.scene();
         ScaledPanelView.Holder view = new ScaledPanelView.Holder();
         List<IWidgetFactory<? extends OreWidget>> entries = new ArrayList<>(1);
         entries.add(context -> new ScaledPanelView(context, innerScene, view));
@@ -247,7 +248,8 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor extractor, int mouseX, int mouseY, float partialTick) {
-        // Keep the live game visible behind the panel instead of painting a full-window backdrop.
+        // Keep the live game visible outside the panel instead of painting a full-window backdrop;
+        // the scaled inner PANEL root supplies the dark menu background within its own bounds.
         // The title screen has no live world, so show the panorama there (the hardcore panel does
         // the same); in-world this method intentionally draws nothing.
         if (this.minecraft != null && this.minecraft.level == null) {

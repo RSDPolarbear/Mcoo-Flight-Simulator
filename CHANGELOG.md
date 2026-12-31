@@ -1,5 +1,23 @@
 # Changelog
 
+## 26.19.6
+
+### Client
+
+- **Panel-only backdrop.** Follow-up clarification to 26.19.5: the simple
+  panel still needs its dark menu background, but it must cover only the menu
+  content rather than the whole screen. `HiOreSimpleScreen.prepare` returns the
+  AOT page to its default opaque `PANEL` root (`page.scene()`, no
+  `withTransparentRoot()`), so the navy `SURFACE_BASE` backdrop is painted only
+  inside the scaled 384×216 design rectangle. The outer screen still paints no
+  full-window backdrop and disables blur; the title panorama and in-world game
+  with HUD remain visible outside the menu rectangle.
+- The 0.75 scale, pointer/keyboard forwarding, inner overlay tree, AOT
+  re-entry recovery, Vue layout, typography and sidebar/card surfaces are
+  unchanged. No hardcore panel (640×360), HiOre mod hub, FMTM, protocol,
+  navdata or config change. No server change; server remains
+  **26.2.13+mc26.2**.
+
 ## 26.19.5
 
 ### Client
