@@ -380,7 +380,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
         }
         leaveSimpleFont();
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(this.parent);
+            ScreenSwitch.show(this.minecraft, this.parent);
         }
     }
 
@@ -654,7 +654,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
             BetterElytraConfig config = config();
             config.uiMode = "hardcore";
             config.save();
-            Minecraft.getInstance().setScreenAndShow(new HardcorePanelScreen(null));
+            ScreenSwitch.show(Minecraft.getInstance(), new HardcorePanelScreen(null));
         }
 
         @Override
@@ -667,7 +667,7 @@ public final class HiOreSimpleScreen extends HiOreScreen {
 
         @Override
         public void close() {
-            Minecraft.getInstance().setScreenAndShow(this.parent);
+            ScreenSwitch.show(Minecraft.getInstance(), this.parent);
         }
 
         private static Screen currentScreen() {

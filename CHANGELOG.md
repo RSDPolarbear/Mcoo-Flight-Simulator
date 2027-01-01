@@ -1,5 +1,31 @@
 # Changelog
 
+## 26.19.10
+
+### Client
+
+- **No black frame when opening UI screens.** Replaced the 19
+  `Minecraft.setScreenAndShow(...)` call sites in the client's own Java
+  sources (8 files) with the new `ScreenSwitch.show(...)`, which only calls
+  `Gui.setScreen(...)`. In Minecraft 26.2, `setScreenAndShow` immediately forces
+  `renderFrame(false)`; `GameRenderer.extract` then computes
+  `readyForLevelRendering = resourcesLoaded && advanceGameTime && level != null`,
+  so that forced frame skips camera/level extraction and draws GUI only. The
+  HiOre simple/hardcore panels deliberately keep transparent margins (D47) and
+  `blurBackground() == false`, so the missing world appeared as a one-frame
+  black background; the same flash also reproduced with Iris disabled. Letting
+  the next normal frame render fixes it; this was neither a HiOre blur issue
+  nor an Iris issue. The bundled FlightAssistant fork's upstream
+  `setScreenSafe` helper is unchanged.
+- Covered the simple/hardcore panels and their swaps, EFB, flight-plan
+  list/map/profile and the cross-mod HiOre entry point. No layout, dependency,
+  FMTM, protocol, navdata or config change; server remains
+  **26.2.13+mc26.2**.
+- Verified with `gradle clean build` (Vue AOT 1 file, 60 unit tests) and an
+  isolated Iris profile: 26.19.9 showed 3 dark frames in 16 valid opens with
+  shaders and 3 in 10 opens without shaders; 26.19.10 showed 0 dark frames in
+  40 opens (simple, hardcore, EFB, mod hub; 10 each).
+
 ## 26.19.9
 
 ### Client

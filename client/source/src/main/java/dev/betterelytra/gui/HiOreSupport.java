@@ -100,6 +100,6 @@ public final class HiOreSupport {
         // already unmounted it by the time this panel closes. Re-showing that stale screen object
         // is not supported by every mod (FMTM's garage remounts an empty scene), which caused an
         // empty screen to appear and required a second ESC. Closing goes straight back to the game.
-        minecraft.setScreenAndShow(new HiOreSimpleScreen(null));
+        ScreenSwitch.show(minecraft, new HiOreSimpleScreen(null));
     }
 }

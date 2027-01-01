@@ -82,7 +82,7 @@ public final class FlightPlanMapScreen extends Screen {
                 .bounds(center - 54, y, 96, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("高度剖面"), button -> {
             if (this.minecraft != null) {
-                this.minecraft.setScreenAndShow(new FlightPlanProfileScreen(this, this.draft));
+                ScreenSwitch.show(this.minecraft, new FlightPlanProfileScreen(this, this.draft));
             }
         }).bounds(center + 46, y, 76, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("取消"), button -> this.onClose())
@@ -627,7 +627,7 @@ public final class FlightPlanMapScreen extends Screen {
         PlanManager.setCurrent(this.draft);
         FlightPlanAdapter.activate(this.draft);
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(this.parent);
+            ScreenSwitch.show(this.minecraft, this.parent);
         }
     }
 
@@ -701,7 +701,7 @@ public final class FlightPlanMapScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(this.parent);
+            ScreenSwitch.show(this.minecraft, this.parent);
         }
     }
 }

@@ -55,7 +55,7 @@ public final class FlightPlanListScreen extends Screen {
         int buttonY = this.height - 30;
         Button load = Button.builder(Component.literal("载入选中"), button -> {
             if (this.selected != null && PlanManager.loadNamed(this.selected.displayName()) && this.minecraft != null) {
-                this.minecraft.setScreenAndShow(this.parent);
+                ScreenSwitch.show(this.minecraft, this.parent);
             }
         }).bounds(center - 160, buttonY, 100, 20).build();
         load.active = this.selected != null;
@@ -107,7 +107,7 @@ public final class FlightPlanListScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(this.parent);
+            ScreenSwitch.show(this.minecraft, this.parent);
         }
     }
 }

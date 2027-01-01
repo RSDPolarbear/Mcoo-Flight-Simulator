@@ -6,6 +6,7 @@ import dev.betterelytra.config.BetterElytraConfig;
 import dev.betterelytra.config.Defaults;
 import dev.betterelytra.gui.HiOreSupport;
 import dev.betterelytra.gui.HardcorePanelScreen;
+import dev.betterelytra.gui.ScreenSwitch;
 import dev.betterelytra.hud.AirportDistanceHud;
 import dev.betterelytra.map.TerrainSyncClient;
 import dev.betterelytra.map.TerrainTileStore;
@@ -164,7 +165,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             }
             while (openMenuKey.consumeClick()) {
                 if (minecraft.gui.screen() == null && menuOpenCooldown <= 0) {
-                    minecraft.setScreenAndShow(createConfiguredScreen(null));
+                    ScreenSwitch.show(minecraft, createConfiguredScreen(null));
                 }
             }
             if (menuOpenCooldown > 0) {
@@ -172,7 +173,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             }
             while (efbKey.consumeClick()) {
                 if (minecraft.gui.screen() == null && efbOpenCooldown <= 0) {
-                    minecraft.setScreenAndShow(new dev.betterelytra.gui.EfbScreen(null));
+                    ScreenSwitch.show(minecraft, new dev.betterelytra.gui.EfbScreen(null));
                 }
             }
             if (efbOpenCooldown > 0) {
@@ -267,7 +268,7 @@ public final class BetterElytraFlightClient implements ClientModInitializer {
             };
             BetterElytraFlight.LOGGER.info("debug screen '{}' -> {}", target, screen);
             if (screen != null) {
-                minecraft.setScreenAndShow(screen);
+                ScreenSwitch.show(minecraft, screen);
             }
         }
     }

@@ -416,7 +416,7 @@ public final class HardcorePanelScreen extends HiOreScreen {
         addButton(content, ctx, x0, y0 + 48, cardWidth - 8, 20, "FlightAssistant 设置", () -> {
             Screen screen = FlightAssistantBridge.createConfigScreen(Minecraft.getInstance().gui.screen());
             if (screen != null) {
-                Minecraft.getInstance().setScreenAndShow(screen);
+                ScreenSwitch.show(Minecraft.getInstance(), screen);
             }
         });
     }
@@ -577,7 +577,7 @@ public final class HardcorePanelScreen extends HiOreScreen {
     }
 
     private void openScreen(Screen screen) {
-        Minecraft.getInstance().setScreenAndShow(screen);
+        ScreenSwitch.show(Minecraft.getInstance(), screen);
     }
 
     private void saveCurrentPlan() {
@@ -687,7 +687,7 @@ public final class HardcorePanelScreen extends HiOreScreen {
     private void switchToSimple() {
         this.config.uiMode = "simple";
         this.config.save();
-        Minecraft.getInstance().setScreenAndShow(BetterElytraFlightClient.createConfiguredScreen(null));
+        ScreenSwitch.show(Minecraft.getInstance(), BetterElytraFlightClient.createConfiguredScreen(null));
     }
 
     @Override
@@ -705,6 +705,6 @@ public final class HardcorePanelScreen extends HiOreScreen {
     @Override
     public void onClose() {
         this.config.save();
-        Minecraft.getInstance().setScreenAndShow(null);
+        ScreenSwitch.show(Minecraft.getInstance(), null);
     }
 }

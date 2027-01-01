@@ -809,7 +809,7 @@ public final class EfbScreen extends Screen {
                     && mx >= this.actionX() && mx <= this.actionX() + this.actionW()
                     && my >= this.actionY() && my <= this.actionY() + this.actionH()) {
                 if (this.minecraft != null) {
-                    this.minecraft.setScreenAndShow(new FlightPlanMapScreen(this));
+                    ScreenSwitch.show(this.minecraft, new FlightPlanMapScreen(this));
                 }
                 return true;
             }
@@ -867,7 +867,7 @@ public final class EfbScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(this.parent);
+            ScreenSwitch.show(this.minecraft, this.parent);
         }
     }
 

@@ -2,7 +2,7 @@
 
 > **第一次用 / 遇到问题**：先看 [`docs/用户手册.md`](docs/用户手册.md)（安装、按键、两个面板、HUD、飞行计划、
 > 自动驾驶、盲降、与飞机模组联动、按现象排查）；也可以直接看配图 PDF
-> [`docs/用户手册-26.19.9.pdf`](docs/用户手册-26.19.9.pdf)（含面板 / 航图 / HUD 截图）。
+> [`docs/用户手册-26.19.10.pdf`](docs/用户手册-26.19.10.pdf)（含面板 / 航图 / HUD 截图）。
 > 开发交接、当前 UI 尺寸和已知问题见 [`HANDOFF.md`](HANDOFF.md)。
 
 一个面向 Minecraft **26.2 / Fabric** 的客户端飞行模拟整合模组：把 Airbus 高度呼号与
@@ -84,7 +84,7 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
 
 ## 安装
 
-1. 把 `mcoo-flight-simulator-26.19.9+mc26.2.jar` 放进 `mods/`。
+1. 把 `mcoo-flight-simulator-26.19.10+mc26.2.jar` 放进 `mods/`。
 2. 安装 HiOre **26.74.100+（HiOre 2.0）** 到 `mods/`；简单面板（含 FA 子标签）、硬核面板与
    模组中心都需要它，缺失时模组不会加载。
 3. **删除**原来的 `airbus-callouts-*.jar`（本模组已经包含更完整的 Airbus 呼号，
@@ -113,6 +113,7 @@ FlightAssistant 的飞行辅助收进同一个 jar、同一套设置界面。未
   - 26.19.7 起 PCL / Mod Menu 模组列表使用新的 Mcoo Flight Simulator 三角飞行标志（`icon.png`，128×128）
   - 26.19.8 起 HiOre「切换模组」抽屉中本模组的条目也使用该 logo 作为图标（不再显示三横线）
   - 26.19.9 起模组图标与切换抽屉改用同标志的**白色透明底**版本（由 `mcoo-flight-simulator-white.svg` 渲染为 128×128 透明 PNG），在深色 PCL / Mod Menu / HiOre 抽屉中显示白色 logo
+  - 26.19.10 起打开 / 切换模组界面统一改为下一帧正常显示，修复 Minecraft 26.2 强制切屏帧跳过世界渲染导致透明面板闪一帧黑背景的问题（与 Iris / 光影包无关）
   - **硬核**：飞机电门面板，所有模块平铺在同一块面板上，没有标签页/子层级
 - 硬核面板的操作：
   - 开关：点击拨动

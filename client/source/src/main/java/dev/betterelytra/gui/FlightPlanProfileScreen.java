@@ -269,7 +269,7 @@ public final class FlightPlanProfileScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreenAndShow(this.parent);
+            ScreenSwitch.show(this.minecraft, this.parent);
         }
     }
 
